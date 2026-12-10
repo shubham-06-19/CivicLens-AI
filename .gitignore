@@ -1,0 +1,55 @@
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+secrets/
+
+# Local data and generated artifacts
+datasets/**
+!datasets/.gitkeep
+!datasets/README.md
+data/
+artifacts/
+outputs/
+*.sqlite
+*.sqlite3
+*.db
+
+# Model weights and large binary files
+models/**
+!models/.gitkeep
+*.gguf
+*.ggml
+*.safetensors
+*.ckpt
+*.pt
+*.pth
+*.onnx
+*.bin
+*.model
+
+# Common development artifacts
+.DS_Store
+Thumbs.db
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+node_modules/
+dist/
+build/
+coverage/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+*.log
+
+# IDE and local environment state
+.idea/
+.vscode/
+.tool-versions.local
