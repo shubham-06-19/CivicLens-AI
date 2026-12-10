@@ -24,6 +24,16 @@ Project initialization only. Application functionality has not been implemented.
 
 Prerequisites and setup instructions will be documented here as implementation decisions are made. See [`.env.example`](.env.example) for the names of configuration values; copy it to `.env` and supply values locally when needed. Never commit secrets.
 
+## Proposed runtime strategy
+
+- Run the backend on Java 21 LTS, selected through Gradle toolchains or a Java 21 container image.
+- Run Python processing with Python 3.12 inside its container.
+- Run the frontend with Node.js 24 LTS inside its container.
+- Select ARM64-compatible container images and dependencies for development and deployment.
+- Evaluate Ollama and alternative local inference runtimes in feasibility experiments before choosing a runtime or downloading model weights.
+
+These are proposed project runtimes; the current host versions are recorded in the task evidence and will not be changed as part of initialization.
+
 ## Development
 
 Read [`AGENTS.md`](AGENTS.md) before making changes. Record validation evidence and model usage as described in [`evidence/evidence-index.md`](evidence/evidence-index.md).
