@@ -4,6 +4,19 @@
 - **Date:** 2026-12-10
 - **Summary:** Verified repository Git identity, Docker connectivity, RAM, repository hygiene, and required artifacts. Documented a proposed ARM64 container runtime strategy and license candidates. No host software was changed, no model was downloaded, and no application functionality was implemented.
 
+### Repository hierarchy follow-up (2026-12-10)
+
+- Created and filesystem-verified all 104 requested nested directories across backend, processor, frontend, database, infrastructure, datasets, models, experiments, benchmarks, scripts, tests, docs, evidence, and GitHub templates.
+- Added 104 `.gitkeep` placeholders to the empty leaf directories so the hierarchy is representable in Git.
+- Updated `README.md` with the actual hierarchy and component responsibilities. Updated `.gitignore` so dataset fixtures/manifests and model manifests can be tracked while local datasets and model weights remain ignored.
+- Rechecked Docker using `docker info`: daemon remains inaccessible with permission denied on `/var/run/docker.sock`.
+- Rechecked physical RAM with `system_profiler SPHardwareDataType`: 16 GB. `sysctl` remains restricted.
+- Git identity remains repository-local `Shubham Choudhary` / `YOUR_GITHUB_EMAIL`; the email is still a placeholder.
+- Runtime proposal remains Java 21, Python 3.12, Node.js 24 in containers with ARM64-compatible images and dependencies; no host changes, Ollama install, model download, application code, or build framework was added.
+- License candidates remain MIT and Apache 2.0; MIT is recommended for simplicity, pending owner approval.
+- Validation for this follow-up: all 104 required directory paths verified on disk, none missing; `.gitkeep` checks passed for empty leaf directories; fixture/manifest and private data/model ignore cases behaved as intended; `git diff --check` passed; staged-content credential-pattern scan found no secret pattern. Docker remains blocked by socket permissions as noted above.
+- Git contribution is pending for this follow-up because normal sandbox writes to `.git/index.lock` are denied; the validation and commit are being retried through the approved Git operation path.
+
 ## Environment remediation results
 
 | Check | Observed result |

@@ -12,6 +12,10 @@ secrets/
 datasets/**
 !datasets/.gitkeep
 !datasets/README.md
+!datasets/manifests/
+!datasets/manifests/**
+!datasets/fixtures/
+!datasets/fixtures/**
 data/
 artifacts/
 outputs/
@@ -22,6 +26,8 @@ outputs/
 # Model weights and large binary files
 models/**
 !models/.gitkeep
+!models/manifests/
+!models/manifests/**
 *.gguf
 *.ggml
 *.safetensors
