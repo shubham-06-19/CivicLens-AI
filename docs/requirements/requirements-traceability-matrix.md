@@ -28,3 +28,7 @@ Status is `Proposed` for every row: requirements are documented, but no applicat
 - Non-functional catalog: 15/15 requirements indexed by the matrix.
 - Total: 85/85 requirements mapped to a validation approach; **0/85 implemented or passed** at discovery baseline.
 - Per-requirement acceptance and known limitations are in the canonical catalogs; there are no orphan requirement IDs by design.
+
+## CL-D01-003D validation update
+
+`CL-WATER-FR-002`, `CL-WATER-FR-003`, and `CL-WATER-FR-004` have exploratory PoC evidence for index calculation, invalid/cloud masking, and observed pixel-area calculation. This does not constitute production acceptance: threshold accuracy is unvalidated and no lake-specific reference boundary was applied. See `evidence/CL-D01-003D.md`.
