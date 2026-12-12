@@ -34,3 +34,19 @@ Status is `Proposed` for every row: requirements are documented, but no applicat
 `CL-WATER-FR-002`, `CL-WATER-FR-003`, and `CL-WATER-FR-004` have exploratory PoC evidence for index calculation, invalid/cloud masking, and observed pixel-area calculation. This does not constitute production acceptance: threshold accuracy is unvalidated and no lake-specific reference boundary was applied. See `evidence/CL-D01-003D.md`.
 
 Historical comparison PoC evidence also exercises `CL-COMMON-FR-012` for two observations on a common valid grid. It is PoC-validated only, not production-implemented or scientifically accuracy-validated. See `evidence/CL-D01-003E.md`.
+
+### CL-D01-003F Flood PoC status
+
+The EOS-04 work provides limited PoC evidence, not production acceptance. The formal requirement status fields remain `Proposed`; the evidence below describes scope exercised by this experiment only.
+
+| Requirement | Flood PoC evidence status | Scope and outstanding acceptance |
+|---|---|---|
+| CL-FLOOD-FR-001 | Partially PoC-validated | Authenticated acquisition and calibration of a fixed compatible baseline/event pair were exercised. Automatic suitable-scene selection and production connector behavior are not implemented. |
+| CL-FLOOD-FR-002 | Exploratory PoC-validated | HH/HV low-backscatter change classes, area and uncertainty outputs were exercised; independent accuracy validation is **NOT_EXECUTED**. |
+| CL-FLOOD-FR-003 | Not validated | Invalid, layover and shadow observations are masked, but there is no independently sourced permanent-water layer or validated permanent-water exclusion. |
+| CL-FLOOD-FR-004 | Exploratory PoC-validated | Projected candidate pixel-area accounting and coverage were exercised; the reported area is not validated observed inundation and is not a production publication. |
+| CL-FLOOD-FR-005 | Not implemented | Rainfall and terrain context were not acquired or analyzed. |
+| CL-FLOOD-FR-006 | Partially PoC-validated | Two dates were compared on one aligned grid; there is no validated progression timeline or multi-event evaluation. |
+| CL-FLOOD-FR-007–009 | Not implemented | Susceptibility, progression forecasting and infrastructure exposure were not implemented. |
+
+The complete suite passed **42 tests** on 2026-12-12, but these deterministic tests do not establish classification accuracy. See [consolidated Flood evidence](../../evidence/CL-D01-003F.md).

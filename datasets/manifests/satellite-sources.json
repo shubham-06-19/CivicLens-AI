@@ -5,7 +5,12 @@
   "catalogue": "https://earth-search.aws.element84.com/v1",
   "collection": "sentinel-2-l2a",
   "query": {
-    "bbox_west_south_east_north": [72.895, 19.115, 72.925, 19.14],
+    "bbox_west_south_east_north": [
+      72.895,
+      19.115,
+      72.925,
+      19.14
+    ],
     "datetime": "2025-01-01T00:00:00Z/2025-03-31T23:59:59Z",
     "max_cloud_cover_percent": 20,
     "max_results": 5
@@ -18,24 +23,92 @@
     "result_file": "experiments/satellite/output/catalogue-results.json",
     "result_file_ignored_by_git": true,
     "scenes": [
-      {"id": "S2B_43QBB_20250327_0_L2A", "datetime": "2025-03-27T05:53:43.077000Z", "cloud_cover_percent": 4.22195, "green": "green", "nir": "nir", "quality": "scl"},
-      {"id": "S2C_43QBB_20250322_0_L2A", "datetime": "2025-03-22T05:54:03.900000Z", "cloud_cover_percent": 0.013653, "green": "green", "nir": "nir", "quality": "scl"},
-      {"id": "S2B_43QBB_20250317_0_L2A", "datetime": "2025-03-17T05:53:43.108000Z", "cloud_cover_percent": 9.30126, "green": "green", "nir": "nir", "quality": "scl"},
-      {"id": "S2A_43QBB_20250314_0_L2A", "datetime": "2025-03-14T05:53:53.367000Z", "cloud_cover_percent": 0.003105, "green": "green", "nir": "nir", "quality": "scl"},
-      {"id": "S2C_43QBB_20250312_0_L2A", "datetime": "2025-03-12T05:54:03.670000Z", "cloud_cover_percent": 0.00081, "green": "green", "nir": "nir", "quality": "scl"}
+      {
+        "id": "S2B_43QBB_20250327_0_L2A",
+        "datetime": "2025-03-27T05:53:43.077000Z",
+        "cloud_cover_percent": 4.22195,
+        "green": "green",
+        "nir": "nir",
+        "quality": "scl"
+      },
+      {
+        "id": "S2C_43QBB_20250322_0_L2A",
+        "datetime": "2025-03-22T05:54:03.900000Z",
+        "cloud_cover_percent": 0.013653,
+        "green": "green",
+        "nir": "nir",
+        "quality": "scl"
+      },
+      {
+        "id": "S2B_43QBB_20250317_0_L2A",
+        "datetime": "2025-03-17T05:53:43.108000Z",
+        "cloud_cover_percent": 9.30126,
+        "green": "green",
+        "nir": "nir",
+        "quality": "scl"
+      },
+      {
+        "id": "S2A_43QBB_20250314_0_L2A",
+        "datetime": "2025-03-14T05:53:53.367000Z",
+        "cloud_cover_percent": 0.003105,
+        "green": "green",
+        "nir": "nir",
+        "quality": "scl"
+      },
+      {
+        "id": "S2C_43QBB_20250312_0_L2A",
+        "datetime": "2025-03-12T05:54:03.670000Z",
+        "cloud_cover_percent": 0.00081,
+        "green": "green",
+        "nir": "nir",
+        "quality": "scl"
+      }
     ]
-  }
-  ,"raster_acquisition": {
+  },
+  "raster_acquisition": {
     "status": "PASSED",
     "scene_id": "S2C_43QBB_20250312_0_L2A",
     "observation_datetime": "2025-03-12T05:54:03.670000Z",
-    "bbox_wgs84": [72.895, 19.115, 72.925, 19.140],
+    "bbox_wgs84": [
+      72.895,
+      19.115,
+      72.925,
+      19.14
+    ],
     "duration_seconds": 8.711,
-    "grid": {"width": 319, "height": 281, "crs": "EPSG:32643", "pixel_size_m": 10},
+    "grid": {
+      "width": 319,
+      "height": 281,
+      "crs": "EPSG:32643",
+      "pixel_size_m": 10
+    },
     "outputs": {
-      "green": {"path": "experiments/satellite/output/rasters/green.tif", "dtype": "uint16", "nodata": 0, "valid_pixels": 89639, "scale": 0.0001, "offset": -0.1, "correction_applied": false},
-      "nir": {"path": "experiments/satellite/output/rasters/nir.tif", "dtype": "uint16", "nodata": 0, "valid_pixels": 89639, "scale": 0.0001, "offset": -0.1, "correction_applied": false},
-      "scl": {"path": "experiments/satellite/output/rasters/scl.tif", "dtype": "uint8", "nodata": 0, "valid_pixels": 89040, "source_resolution_m": 20, "resampling": "nearest"}
+      "green": {
+        "path": "experiments/satellite/output/rasters/green.tif",
+        "dtype": "uint16",
+        "nodata": 0,
+        "valid_pixels": 89639,
+        "scale": 0.0001,
+        "offset": -0.1,
+        "correction_applied": false
+      },
+      "nir": {
+        "path": "experiments/satellite/output/rasters/nir.tif",
+        "dtype": "uint16",
+        "nodata": 0,
+        "valid_pixels": 89639,
+        "scale": 0.0001,
+        "offset": -0.1,
+        "correction_applied": false
+      },
+      "scl": {
+        "path": "experiments/satellite/output/rasters/scl.tif",
+        "dtype": "uint8",
+        "nodata": 0,
+        "valid_pixels": 89040,
+        "source_resolution_m": 20,
+        "resampling": "nearest"
+      }
     },
     "alignment_verified": true,
     "limitations": "Local generated rasters are ignored and not committed."
@@ -56,5 +129,156 @@
     "percentage_change": -7.2149,
     "conservation_identity_passed": true,
     "limitations": "Exploratory; no independently validated accuracy or lake boundary. Invalid pixels excluded; no causal inference."
+  },
+  "flood_poc": {
+    "status": "EXPLORATORY_ONLY",
+    "provider": "ISRO/NRSC Bhoonidhi",
+    "collection": "EOS-04_SAR-MRS_L2B",
+    "authentication": "Owner-configured credentials used locally; credential values and access tokens are not recorded.",
+    "aoi_bbox_epsg4326": [
+      94.85,
+      27.35,
+      94.98,
+      27.5
+    ],
+    "observations": {
+      "baseline": {
+        "scene_id": "E04_SAR_MRS_22MAY2024_143233755667_12533_STUC00ZTD_16054_6_DH_D_R_N27672_E095662",
+        "datetime": "2024-05-22T23:37:55Z",
+        "mode": "MRS",
+        "polarizations": [
+          "HH",
+          "HV"
+        ],
+        "pass": "descending",
+        "look_direction": "right",
+        "rtc_applied": true,
+        "gamma0_calibration_constant_db": {
+          "HH": 67.655,
+          "HV": 67.655
+        },
+        "noise_bias": {
+          "HH": 16258.068,
+          "HV": 12451.634
+        }
+      },
+      "event": {
+        "scene_id": "E04_SAR_MRS_25JUN2024_177233750989_13047_STUC00ZTD_16870_6_DH_D_R_N27672_E095655",
+        "datetime": "2024-06-25T23:37:50Z",
+        "mode": "MRS",
+        "polarizations": [
+          "HH",
+          "HV"
+        ],
+        "pass": "descending",
+        "look_direction": "right",
+        "rtc_applied": true,
+        "gamma0_calibration_constant_db": {
+          "HH": 67.652,
+          "HV": 67.652
+        },
+        "noise_bias": {
+          "HH": 14982.754,
+          "HV": 11938.71
+        }
+      }
+    },
+    "calibration": {
+      "formula": "(DN^2 - IMAGE_NOISE_BIAS_pol) / 10^(Calibration_Constant_Gamma0_pol_dB / 10)",
+      "output": "dimensionless linear Gamma0",
+      "log_conversion": "10*log10 only for finite valid positive Gamma0; negative calibrated values retained",
+      "quality_codes": {
+        "128": "valid",
+        "16": "layover",
+        "64": "radar shadow",
+        "0": "outside coverage"
+      }
+    },
+    "analysis_grid": {
+      "width": 729,
+      "height": 935,
+      "crs": "EPSG:32646",
+      "pixel_size_m": 18,
+      "pixel_area_m2": 324
+    },
+    "geometry_assessment": {
+      "relative_orbit_field_available": false,
+      "beam_subswath_ids_available": false,
+      "baseline_repeat_cycle_diagnostic": "Two 17-day EOS-04 MRS cycles; imaging orbit difference 514 equals 2*257, derived diagnostic rather than provider relative-orbit value.",
+      "common_valid_pixels_before_angle_log_masks": 659304,
+      "selected_lia_difference_tolerance_deg": 2.0,
+      "geometry_compatible_pixels": 658903
+    },
+    "analysis": {
+      "algorithm": "Pooled Otsu HH/HV low-backscatter candidates, validity-aware 3x3 median, HH-change P95 cutoff, common validity and LIA mask.",
+      "threshold_db": {
+        "HH": -13.508689503883943,
+        "HV": -19.357019156217575
+      },
+      "hh_change_cutoff_db": 5.162784004211424,
+      "usable_pixels": 635739,
+      "unknown_inside_aoi_pixels": 23747,
+      "outside_aoi_pixels": 22129,
+      "potential_new_inundation_pixels": 6522,
+      "potential_new_inundation_area_m2": 2113128,
+      "potential_water_loss_pixels": 928,
+      "potential_water_loss_area_m2": 300672,
+      "unresolved_transition_pixels": 7537,
+      "unresolved_transition_area_m2": 2441988,
+      "area_conservation_passed": true,
+      "execution_seconds": 3.822
+    },
+    "independent_reference": {
+      "accuracy_validation": "NOT_EXECUTED",
+      "exploratory_comparison": {
+        "provider": "Copernicus EMS Global Flood Monitoring (GFM), EODC STAC",
+        "collection": "GFM",
+        "item_id": "ENSEMBLE_FLOOD_20240701T114121_VV_AS020M_E042N024T3",
+        "observation_datetime": "2024-07-01T11:41:21Z",
+        "asset_key": "ensemble_flood_extent",
+        "resolution_m": 20,
+        "time_offset_hours_after_eos04": 132.0586111111111,
+        "common_valid_pixels": 428497,
+        "common_valid_coverage_percent": 78.67324943909344,
+        "precision": 0.1465457083042568,
+        "recall": 0.013587835651892591,
+        "f1": 0.024869729985788725,
+        "iou": 0.01259143782228085,
+        "absolute_area_disagreement_m2": 5608800,
+        "qualification": "Temporally incompatible product comparison with substantial disagreement; not validated accuracy. GFM STAC license field conflicts with CEMS terms; raw reference is not redistributed."
+      },
+      "nrsc_assam_map": {
+        "map_id": "2024/FL/AS/21/01072024",
+        "sensor": "RISAT-1A MRS",
+        "observation_date": "2024-07-01",
+        "dibrugarh_district_covered": true,
+        "aoi_specific_gis_download_obtained": false,
+        "license": "No open redistribution license confirmed; map states preliminary and no ground verification."
+      }
+    },
+    "provider_failures_and_rejections": [
+      {
+        "provider": "Microsoft Planetary Computer",
+        "product": "sentinel-1-rtc",
+        "result": "Asset signing returned HTTP 404; inaccessible products were not retried."
+      },
+      {
+        "provider": "Bhoonidhi EOS-04",
+        "product": "2024-06-16 candidate baseline",
+        "result": "Rejected for analysis after measured mean common-valid local-incidence-angle difference of 10.7313 degrees; replaced by the 2024-05-22 repeat-cycle candidate."
+      },
+      {
+        "provider": "Bhoonidhi EOS-04",
+        "product": "2024-06-08 candidate",
+        "result": "Catalogue reported Online=N; no raster members retrieved."
+      }
+    ],
+    "local_outputs": "experiments/satellite/output/flood/ (ignored by Git); no imagery, GFM data, signed URLs, or credentials included in this manifest.",
+    "limitations": [
+      "Otsu low-backscatter classes are exploratory and are not independently validated as water.",
+      "Relative-orbit and explicit beam/sub-swath metadata were unavailable.",
+      "The AOI lacks a validated floodplain boundary; no forecast, causal, or lake-specific claim is supported.",
+      "Independent accuracy validation NOT_EXECUTED because the available GFM comparison is 132 hours later and disagrees substantially; NRSC/ASDMA geospatial extent was not publicly obtained for the AOI."
+    ]
   }
 }

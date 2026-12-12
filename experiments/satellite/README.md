@@ -48,3 +48,20 @@ Run `.venv/bin/python experiments/satellite/water_detection.py`. On the acquired
 ## Historical water comparison
 
 Run `.venv/bin/python experiments/satellite/water_comparison.py`. Existing observation masks are ordered by date and compared only on their common valid pixels; unknown remains distinct from non-water. For March 12 and March 22, 2025 scenes, the exploratory threshold 0.0 yielded 89,017 comparable pixels (99.3061% coverage), earlier/later water area 773,400/717,600 m², expansion 206,700 m², depletion 262,500 m², and net -55,800 m² (-7.2149%). No validated lake boundary was used, so results are not lake-specific; see [`water-comparison.md`](../../docs/algorithms/water-comparison.md). Outputs remain ignored under `output/historical/comparison/`.
+
+## EOS-04 Flood PoC (exploratory only)
+
+The Flood experiment uses two authenticated Bhoonidhi EOS-04 MRS Level-2B observations over `[94.85, 27.35, 94.98, 27.50]`: the repeat-cycle baseline from 2024-05-22 and event observation from 2024-06-25. `bhoonidhi_client.py` handles authentication and bounded ZIP-member byte ranges; `flood_raster_acquisition.py` extracts selected members, applies product Gamma0 calibration, crops and aligns rasters; `flood_detection.py` creates exploratory classes and area summaries. Flood and test outputs are under ignored `experiments/satellite/output/`.
+
+Calibration uses the EOS-04 Level-2B product formula `(DN² - IMAGE_NOISE_BIAS_pol) / 10^(Calibration_Constant_Gamma0_pol_dB / 10)` and outputs dimensionless linear Gamma0. Noise-bias subtraction can produce negative values; they are retained, while logarithmic conversion is limited to positive values. Product quality code 128 is valid, 16 is layover, 64 is radar shadow, and 0 is outside coverage. Common-valid masks, local-incidence-angle compatibility, AOI membership and log-domain validity are applied before classification.
+
+Reproduce the deterministic analysis from already acquired local imagery with:
+
+```sh
+.venv/bin/python -B experiments/satellite/flood_detection.py
+.venv/bin/python -m pytest experiments/satellite/ -q
+```
+
+The selected exploratory settings are dual-polarization HH/HV Otsu thresholds (-13.5087 / -19.3570 dB), a validity-aware 3×3 median in dB, 2° local-incidence-angle difference, and an HH-change cutoff of 5.1628 dB (P95). On the existing 729 × 935 grid (EPSG:32646, 18 m, 324 m²/pixel), the result labels 6,522 pixels / 2,113,128 m² as **potential** newly inundated, 928 pixels / 300,672 m² as potential loss, and 23,747 AOI pixels as unknown. A further 7,537 pixels / 2,441,988 m² are unresolved transitions. The AOI contains 659,486 pixel centers; 635,739 were usable after all analysis masks. Area is not extrapolated through unknowns or outside the AOI. See [`flood-detection.md`](../../docs/algorithms/flood-detection.md) and the consolidated [`CL-D01-003F evidence`](../../evidence/CL-D01-003F.md).
+
+Flood status is **EXPLORATORY_ONLY**. The independent GFM cross-product comparison used a reference six calendar days later and showed substantial disagreement; it is not accuracy validation. Independent accuracy validation is **NOT_EXECUTED**. No floodplain-specific boundary, ground truth, forecast, causal explanation or production service is claimed. Relative-orbit metadata and explicit beam/sub-swath identifiers were unavailable. Earlier Microsoft Planetary Computer Sentinel-1 RTC asset signing returned HTTP 404; Bhoonidhi EOS-04 access was used instead. Credentials, original products, GFM data, and generated rasters/analysis outputs remain local and ignored.
