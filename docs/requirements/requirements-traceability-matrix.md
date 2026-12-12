@@ -50,3 +50,18 @@ The EOS-04 work provides limited PoC evidence, not production acceptance. The fo
 | CL-FLOOD-FR-007–009 | Not implemented | Susceptibility, progression forecasting and infrastructure exposure were not implemented. |
 
 The complete suite passed **42 tests** on 2026-12-12, but these deterministic tests do not establish classification accuracy. See [consolidated Flood evidence](../../evidence/CL-D01-003F.md).
+
+### CL-D01-003G Heat PoC status
+
+The fixed Landsat 8 and Sentinel-2 observations provide limited, exploratory PoC evidence only; all six formal requirements remain `Proposed` and are not production-implemented.
+
+| Requirement | Heat PoC evidence status | Scope and outstanding acceptance |
+|---|---|---|
+| CL-HEAT-FR-001 | Partially PoC-validated | A bounded Landsat L2SP ST_B10/QA/uncertainty window acquisition and one Sentinel-2 B04/B08/SCL AOI read were exercised. Automatic provider selection, licensing review, and production connector behavior remain outstanding. |
+| CL-HEAT-FR-002 | PoC-validated for conversion only | Product scale conversion was verified from metadata and existing Kelvin raster converted to Celsius once. Independent surface-temperature validation and production provenance workflow remain outstanding. |
+| CL-HEAT-FR-003 | Exploratory PoC-validated | QA-masked land-only P90 relative hotspots were generated. Thresholds are not independently validated and do not describe health risk. |
+| CL-HEAT-FR-004 | PoC-validated for NDVI calculation only | Scaled Sentinel-2 B04/B08 NDVI and SCL masking were tested and calculated on the 30 m thermal grid. Independent reference raster validation remains outstanding. |
+| CL-HEAT-FR-005 | Exploratory PoC-validated | A descriptive P90-hot/P25-low-NDVI overlap was produced with a three-day acquisition difference. This does not establish causality. |
+| CL-HEAT-FR-006 | Not implemented | No historical thermal comparison, trend, mitigation recommendation, or forecast is included. |
+
+The full satellite suite passed **50 tests, 0 failed** on 2026-12-12. These tests verify deterministic code behavior only; they do not establish hotspot accuracy or health outcomes. See [consolidated Heat PoC evidence](../../evidence/CL-D01-003G.md).

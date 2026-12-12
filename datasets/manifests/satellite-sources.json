@@ -280,5 +280,226 @@
       "The AOI lacks a validated floodplain boundary; no forecast, causal, or lake-specific claim is supported.",
       "Independent accuracy validation NOT_EXECUTED because the available GFM comparison is 132 hours later and disagrees substantially; NRSC/ASDMA geospatial extent was not publicly obtained for the AOI."
     ]
+  },
+  "heat_poc": {
+    "task_id": "CL-D01-003G-01",
+    "status": "PASSED",
+    "preferred_provider": {
+      "name": "Earth Search (Element 84)",
+      "endpoint": "https://earth-search.aws.element84.com/v1",
+      "collection": "landsat-c2-l2",
+      "bounded_search": "2025-03-01/2025-05-31",
+      "matching_l2sp_items": 10,
+      "selected_scene": "LC08_L2SP_148047_20250309_02_T1",
+      "scene_cloud_cover_percent": 1.49,
+      "asset_keys": [
+        "lwir11",
+        "qa_pixel",
+        "qa"
+      ],
+      "access_blocker": "Selected Earth Search assets are S3 requester-pays; AWS signing credentials were not configured. GDAL failed locally before raster transfer. No billable S3 request was issued.",
+      "collection_license_metadata": "Earth Search collection metadata reports proprietary; no redistribution was attempted."
+    },
+    "single_fallback": {
+      "provider": "Microsoft Planetary Computer",
+      "endpoint": "https://planetarycomputer.microsoft.com/api/stac/v1",
+      "collection": "landsat-c2-l2",
+      "reason": "Earth Search raster access blocked by requester-pays without local AWS signing credentials.",
+      "unsigned_asset_access_http_status": 409,
+      "sas_token_http_status": 200,
+      "token_handling": "Short-lived SAS token and signed URLs were held in memory only and not logged or persisted.",
+      "scene_id": "LC08_L2SP_148047_20250309_02_T1",
+      "product_id": "LC81480472025068LGN00",
+      "platform": "landsat-8",
+      "processing_level": "L2SP",
+      "observation_datetime": "2025-03-09T05:33:51.147208Z",
+      "scene_cloud_cover_percent": 1.49,
+      "cloud_cover_land_percent": 0,
+      "aoi_bbox_epsg4326": [
+        72.895,
+        19.115,
+        72.925,
+        19.14
+      ],
+      "assets": {
+        "lwir11": {
+          "product_band": "ST_B10",
+          "dtype": "uint16",
+          "nodata": 0,
+          "unit": "Kelvin",
+          "scale": 0.00341802,
+          "offset": 149,
+          "native_resolution_m": 30
+        },
+        "qa_pixel": {
+          "dtype": "uint16",
+          "rasterio_nodata": null,
+          "stac_nodata": 1,
+          "unit": "bit index",
+          "masked_bits": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        },
+        "qa": {
+          "product_band": "ST_QA uncertainty equivalent",
+          "dtype": "int16",
+          "nodata": -9999,
+          "unit": "Kelvin",
+          "scale": 0.01,
+          "offset": 0
+        }
+      },
+      "grid": {
+        "width": 108,
+        "height": 94,
+        "crs": "EPSG:32643",
+        "pixel_size_m": 30,
+        "aoi_window_pixels": 10152,
+        "all_output_grids_identical": true
+      },
+      "quality": {
+        "valid_pixels": 10152,
+        "invalid_pixels": 0,
+        "valid_coverage_percent": 100.0,
+        "qa_exclusion_flag_counts": {
+          "fill": 0,
+          "dilated_cloud": 0,
+          "cirrus": 0,
+          "cloud": 0,
+          "cloud_shadow": 0,
+          "snow_ice": 0
+        }
+      },
+      "statistics": {
+        "surface_temperature_dn": {
+          "minimum": 45183,
+          "maximum": 51518,
+          "mean": 47600.306639085895,
+          "median": 47673.0
+        },
+        "surface_temperature_kelvin": {
+          "minimum": 303.4364013671875,
+          "maximum": 325.08953857421875,
+          "mean": 311.6987975941952,
+          "median": 311.947265625
+        },
+        "uncertainty_kelvin": {
+          "minimum": 1.5099999904632568,
+          "maximum": 3.1499998569488525,
+          "mean": 1.758400277383596,
+          "median": 1.75
+        }
+      },
+      "sentinel2_pairing": {
+        "scene_id": "S2C_43QBB_20250312_0_L2A",
+        "datetime": "2025-03-12T05:54:03.670000Z",
+        "date_difference_days": 3,
+        "scene_cloud_cover_percent": 0.00081
+      },
+      "ranged_raster_payload_bytes": 344064,
+      "cropped_geotiff_output_bytes": 56761,
+      "execution_seconds": 5.895,
+      "outputs_directory": "experiments/satellite/output/heat/rasters/",
+      "outputs_ignored_by_git": true
+    },
+    "official_product_references": [
+      "https://www.usgs.gov/faqs/how-do-i-use-a-scale-factor-landsat-level-2-science-products",
+      "https://www.usgs.gov/landsat-missions/landsat-collection-2-quality-assessment-bands",
+      "https://www.usgs.gov/media/files/landsat-8-9-collection-2-level-2-science-product-guide/"
+    ],
+    "limitations": [
+      "No hotspot detection or risk inference was performed.",
+      "The current output is one date only; temporal comparison and NDVI have not yet been performed.",
+      "Landsat ST is surface temperature, not air temperature.",
+      "Earth Search source assets require requester-pays signing in this runtime; Planetary Computer was used as the single bounded fallback."
+    ]
+  },
+  "heat_analysis_poc": {
+    "task_id": "CL-D01-003G",
+    "status": "EXPLORATORY_ONLY",
+    "temperature": {
+      "scene_id": "LC08_L2SP_148047_20250309_02_T1",
+      "date": "2025-03-09",
+      "grid": {
+        "width": 108,
+        "height": 94,
+        "crs": "EPSG:32643",
+        "resolution_m": 30
+      },
+      "valid_pixels": 10152,
+      "invalid_pixels": 0,
+      "valid_coverage_percent": 100.0,
+      "units": "degrees Celsius",
+      "conversion": "existing scaled Kelvin raster - 273.15; product scale not reapplied",
+      "statistics": {
+        "minimum": 30.286407470703125,
+        "maximum": 51.939544677734375,
+        "mean": 38.548805236816406,
+        "median": 38.797271728515625,
+        "p05": 30.915313720703125,
+        "p95": 46.313507080078125
+      },
+      "hotspot_method": "land-only P90; QA_PIXEL water bit excluded",
+      "threshold_c": 47.173126220703125,
+      "hotspot_pixels": 277,
+      "hotspot_area_m2": 249300
+    },
+    "vegetation": {
+      "scene_id": "S2C_43QBB_20250312_0_L2A",
+      "date": "2025-03-12",
+      "date_difference_days": 3,
+      "assets": {
+        "red": "B04",
+        "nir": "B08",
+        "quality": "SCL"
+      },
+      "source_resolution_m": {
+        "red": 10,
+        "nir": 10,
+        "scl": 20
+      },
+      "analysis_grid_resolution_m": 30,
+      "reflectance_scale": 0.0001,
+      "reflectance_offset": -0.1,
+      "scale_applied_once": true,
+      "aggregation": "red/NIR average; SCL nearest-neighbour",
+      "accepted_scl_classes": [
+        4,
+        5
+      ],
+      "excluded_water_class": 6,
+      "valid_ndvi_pixels": 2762,
+      "ndvi_statistics": {
+        "minimum": -0.029207861050963402,
+        "maximum": 0.9996263384819031,
+        "mean": 0.5842374563217163,
+        "median": 0.5788261890411377,
+        "p05": 0.21777434200048448,
+        "p95": 0.9520936518907547
+      },
+      "low_vegetation_percentile": 25,
+      "low_vegetation_threshold_ndvi": 0.3899095430970192
+    },
+    "overlap": {
+      "temperature_percentile": 90,
+      "temperature_threshold_c": 47.173126220703125,
+      "common_valid_pixels": 2762,
+      "hot_low_vegetation_pixels": 124,
+      "area_m2": 111600
+    },
+    "outputs_ignored_by_git": true,
+    "limitations": [
+      "One date only; no historical trend or forecast.",
+      "Relative hotspots are not independently validated health-risk zones.",
+      "Land surface temperature is not air temperature or individual exposure.",
+      "Optical observation is three days after thermal observation.",
+      "Optical bands and SCL were aggregated/resampled to 30 m; no finer thermal resolution is implied.",
+      "Overlap is descriptive and does not establish causation."
+    ]
   }
 }

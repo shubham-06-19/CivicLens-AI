@@ -19,6 +19,8 @@ This index links evidence for project tasks. Add records only after the work has
 | CL-D01-003F-04B | 2026-12-12 | [Independent flood reference assessment](CL-D01-003F-04B.md) | Retrieved and aligned a real Copernicus GFM extent layer; compared it with resolved EOS-04 classes over 78.6732% common AOI coverage | Product-to-product metrics are exploratory: GFM date is six calendar days later, algorithms differ, catalogue license field conflicts with CEMS terms; no ground truth or NRSC GIS layer |
 | CL-D01-003F | 2026-12-12 | [Consolidated EOS-04 Flood PoC evidence](CL-D01-003F.md) | Consolidates acquisition, geometry, exploratory analysis, regression and reference-assessment records | Flood remains EXPLORATORY_ONLY; independent accuracy validation NOT_EXECUTED |
 | CL-D01-003F-05 | 2026-12-12 | [Flood PoC closure record](CL-D01-003F-05.md) | Full satellite suite 42 passed, 0 failed; README, algorithm, manifest, traceability and risks updated | No independent accuracy validation; no production or Heat work |
+| CL-D01-003G-01 | 2026-12-12 | [Landsat surface-temperature acquisition record](CL-D01-003G-01.md) | Acquired real Landsat 8 ST_B10, QA_PIXEL and ST_QA AOI windows; 30 m grid, 100% QA-valid coverage | Earth Search assets were requester-pays; one Planetary Computer fallback used; one date only, no hotspots or NDVI analysis |
+| CL-D01-003G | 2026-12-12 | [Consolidated Heat PoC completion record](CL-D01-003G.md) | Retrieved only Sentinel-2 red/NIR/SCL AOI windows, calculated Celsius, NDVI and exploratory hotspot overlap; full suite 50/50 passed | LST is not air temperature or individual exposure; three-day optical/thermal difference; relative hotspots unvalidated |
 
 ## Model usage
 
