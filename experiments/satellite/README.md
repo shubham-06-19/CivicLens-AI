@@ -21,3 +21,16 @@ The `.venv/` directory is local and ignored by Git. `requirements.txt` pins the 
 ### Validated environment (2026-12-12)
 
 The smoke script reported 6 passed and 0 failed; the focused pytest file reported 2 passed and 0 failed. Runtime GDAL was 3.9.3. See [`environment-feasibility.md`](../../docs/feasibility/environment-feasibility.md) and [`evidence/CL-D01-003A.md`](../../evidence/CL-D01-003A.md) for debugging details and limitations. Docker remains a separate unresolved deployment blocker; local Python execution is validated.
+
+## Sentinel-2 catalogue discovery
+
+Run the bounded Powai query (metadata only; no imagery download):
+
+```sh
+MPLCONFIGDIR=work/matplotlib-cache .venv/bin/python experiments/satellite/catalog_search.py
+MPLCONFIGDIR=work/matplotlib-cache .venv/bin/python -m pytest -q experiments/satellite/test_catalog_search.py experiments/satellite/test_environment_check.py
+```
+
+The default search uses Earth Search v1, `sentinel-2-l2a`, bbox `72.895,19.115,72.925,19.140`, dates `2025-01-01` through `2025-03-31`, at most 20% scene cloud, and at most five results. Override these with `--endpoint`, `--collection`, `--bbox`, `--start`, `--end`, `--max-cloud`, `--limit`, and `--output`.
+
+Actual scene metadata is written to ignored `experiments/satellite/output/catalogue-results.json`. The non-sensitive source manifest is tracked at `datasets/manifests/satellite-sources.json`. The five queried items identify `green` (B03), `nir` (B08), and `scl` quality assets. This validates catalogue discovery only, not raster reading, water detection, or measured lake extent.

@@ -1,0 +1,28 @@
+{
+  "manifest_version": 1,
+  "task_id": "CL-D01-003B",
+  "provider": "Earth Search (Element 84)",
+  "catalogue": "https://earth-search.aws.element84.com/v1",
+  "collection": "sentinel-2-l2a",
+  "query": {
+    "bbox_west_south_east_north": [72.895, 19.115, 72.925, 19.14],
+    "datetime": "2025-01-01T00:00:00Z/2025-03-31T23:59:59Z",
+    "max_cloud_cover_percent": 20,
+    "max_results": 5
+  },
+  "authentication": "No authentication was used for the public catalogue search.",
+  "licensing_note": "Sentinel-2 data are described as free and open in the AWS Registry of Open Data listing; review provider and Copernicus attribution/terms before redistribution. This manifest contains metadata only, no imagery.",
+  "execution": {
+    "status": "PASSED",
+    "runtime": "Python 3.9.6; pystac-client 0.8.3",
+    "result_file": "experiments/satellite/output/catalogue-results.json",
+    "result_file_ignored_by_git": true,
+    "scenes": [
+      {"id": "S2B_43QBB_20250327_0_L2A", "datetime": "2025-03-27T05:53:43.077000Z", "cloud_cover_percent": 4.22195, "green": "green", "nir": "nir", "quality": "scl"},
+      {"id": "S2C_43QBB_20250322_0_L2A", "datetime": "2025-03-22T05:54:03.900000Z", "cloud_cover_percent": 0.013653, "green": "green", "nir": "nir", "quality": "scl"},
+      {"id": "S2B_43QBB_20250317_0_L2A", "datetime": "2025-03-17T05:53:43.108000Z", "cloud_cover_percent": 9.30126, "green": "green", "nir": "nir", "quality": "scl"},
+      {"id": "S2A_43QBB_20250314_0_L2A", "datetime": "2025-03-14T05:53:53.367000Z", "cloud_cover_percent": 0.003105, "green": "green", "nir": "nir", "quality": "scl"},
+      {"id": "S2C_43QBB_20250312_0_L2A", "datetime": "2025-03-12T05:54:03.670000Z", "cloud_cover_percent": 0.00081, "green": "green", "nir": "nir", "quality": "scl"}
+    ]
+  }
+}

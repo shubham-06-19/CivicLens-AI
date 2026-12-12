@@ -8,6 +8,7 @@ This index links evidence for project tasks. Add records only after the work has
 | CL-D01-001-FIX | 2026-12-10 | [Remediation and initialization record](CL-D01-001-FIX.md) | Environment remediation, runtime proposal, and creation of 104 nested directories | Docker daemon socket inaccessible; Git email remains the supplied placeholder; license pending owner approval |
 | CL-D01-002 | 2026-12-12 | [Requirements engineering record](CL-D01-002.md) | Product baseline, 70 functional and 15 non-functional requirements, traceability and delivery planning | All requirements proposed; official rules, data-provider feasibility, and technical stack remain unverified |
 | CL-D01-003A-DEBUG | 2026-12-12 | [Python environment validation record](CL-D01-003A.md) | Diagnosed GeoTIFF cleanup assertion; smoke suite 6/6 and regression tests 2/2 passed | Python 3.9.6; Docker daemon inaccessible; HTTPS warning due to LibreSSL |
+| CL-D01-003B | 2026-12-12 | [Satellite catalogue integration record](CL-D01-003B.md) | Real Earth Search returned five Sentinel-2 L2A scenes with green, NIR and SCL assets | Catalogue discovery only; no raster acquisition/analysis; licensing review still needed |
 
 ## Model usage
 
