@@ -45,6 +45,7 @@ __pycache__/
 *.py[cod]
 .venv/
 venv/
+.python-version.local
 node_modules/
 dist/
 build/
