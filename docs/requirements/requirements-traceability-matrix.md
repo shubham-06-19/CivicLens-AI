@@ -1,0 +1,30 @@
+# Requirements traceability matrix
+
+Status is `Proposed` for every row: requirements are documented, but no application code or acceptance evidence exists. The matrix indexes all 70 functional requirements and 15 non-functional requirements to their validation method and planned artifacts. Requirement details and acceptance conditions remain canonical in the linked catalogs.
+
+| Requirement IDs | Domain | Priority | Validation / planned evidence | Requirement detail |
+|---|---|---|---|---|
+| CL-COMMON-FR-001–017 | Common | P0 | API, schema, job, map, report, audit, and provider integration tests; evidence provenance walkthrough | [Functional requirements](functional-requirements.md) |
+| CL-ROADS-FR-001–007 | Roads | P1 | Licensed provider discovery, labeled image evaluation, duplicate review, map acceptance | [Functional requirements](functional-requirements.md) |
+| CL-FLOOD-FR-001–009 | Flood | P0 | Satellite event case study, permanent-water fixture, reference area, independent retrospective validation | [Functional requirements](functional-requirements.md) |
+| CL-WATER-FR-001–006 | Water | P0 | Real small-AOI acquisition, index reference raster, cloud mask, labeled area comparison, map workflow | [Functional requirements](functional-requirements.md) |
+| CL-HEAT-FR-001–006 | Heat | P0 | Product scale-factor check, reference raster, hotspot/NDVI overlay, historical comparison review | [Functional requirements](functional-requirements.md) |
+| CL-NUTRITION-FR-001–008 | Nutrition | P0 | Synthetic/non-identifying image evaluation, duplicate fixtures, privacy, discrepancy review workflow | [Functional requirements](functional-requirements.md) |
+| CL-SANITATION-FR-001–003 | Sanitation | P1 | Licensed/authorized image evaluation, provenance and human review | [Functional requirements](functional-requirements.md) |
+| CL-EDUCATION-FR-001–003 | Education | P1 | Non-identifying facility fixtures, declaration comparison, role/review audit | [Functional requirements](functional-requirements.md) |
+| CL-DEVELOPMENT-FR-001–004 | Development | P1 | Source feasibility, curated before/after review, milestone and map workflow | [Functional requirements](functional-requirements.md) |
+| CL-INTELLIGENCE-FR-001–007 | Intelligence | P0 | Permission isolation, grounded-answer suite, unsupported-query adversarial tests, report citation audit | [Functional requirements](functional-requirements.md) |
+| CL-COMMON-NFR-001–003 | Common | P0 | Auth/security tests, privacy threat review, upload lifecycle tests | [Non-functional requirements](non-functional-requirements.md) |
+| CL-COMMON-NFR-004–005 | Common | P0 | Provenance audit and tamper/integrity test | [Non-functional requirements](non-functional-requirements.md) |
+| CL-COMMON-NFR-006–008 | Common | P0 | ARM64 clean deployment, resource benchmark, job failure/retry tests | [Non-functional requirements](non-functional-requirements.md) |
+| CL-COMMON-NFR-009–011 | Common | P0 | Architecture/dependency review, accessibility review, log and observability tests | [Non-functional requirements](non-functional-requirements.md) |
+| CL-COMMON-NFR-012 | Common | P1 | Backup restore drill and migration checks | [Non-functional requirements](non-functional-requirements.md) |
+| CL-COMMON-NFR-013–014 | Common | P0 | Provider/cost audit; adversarial grounding and citation test | [Non-functional requirements](non-functional-requirements.md) |
+| CL-COMMON-NFR-015 | Common | P1 | Reproducible benchmark on declared hardware and data | [Non-functional requirements](non-functional-requirements.md) |
+
+## Coverage summary
+
+- Functional catalog: 70/70 requirements indexed by the matrix.
+- Non-functional catalog: 15/15 requirements indexed by the matrix.
+- Total: 85/85 requirements mapped to a validation approach; **0/85 implemented or passed** at discovery baseline.
+- Per-requirement acceptance and known limitations are in the canonical catalogs; there are no orphan requirement IDs by design.
