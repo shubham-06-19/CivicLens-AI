@@ -39,8 +39,12 @@ Actual scene metadata is written to ignored `experiments/satellite/output/catalo
 
 Run `.venv/bin/python experiments/satellite/raster_acquisition.py` to choose the lowest-cloud scene from the saved catalogue results and read only the AOI windows from its COG assets. Outputs are local and ignored under `experiments/satellite/output/rasters/`. Green is the reference grid; NIR is bilinearly resampled to it, while categorical SCL uses nearest-neighbour. Reflectance scale/offset are retained as metadata and not applied to stored values. Run all checks with `.venv/bin/python -m pytest -q experiments/satellite/test_*.py`.
 
-Validated acquisition: scene `S2C_43QBB_20250312_0_L2A`, 2025-03-12, 319×281 at 10 m, EPSG:32643, 8.711 seconds. All three rasters align; data are uint16 for reflectance and uint8 for SCL. This is raster acquisition only: no NDWI or water-area calculation has been implemented.
+Validated acquisition: scene `S2C_43QBB_20250312_0_L2A`, 2025-03-12, 319×281 at 10 m, EPSG:32643, 8.711 seconds. All three rasters align; data are uint16 for reflectance and uint8 for SCL.
 
 ## Exploratory water analysis
 
 Run `.venv/bin/python experiments/satellite/water_detection.py`. On the acquired scene, threshold 0.0 yielded 7,737 water pixels (773,700 m² / 0.7737 km²) among 89,037 valid pixels (602 unknown). Sensitivity from NDWI thresholds -0.1 through 0.3 was non-increasing. These exploratory values are not accuracy-validated, and the AOI includes land outside the lake. Outputs are ignored under `output/water/`.
+
+## Historical water comparison
+
+Run `.venv/bin/python experiments/satellite/water_comparison.py`. Existing observation masks are ordered by date and compared only on their common valid pixels; unknown remains distinct from non-water. For March 12 and March 22, 2025 scenes, the exploratory threshold 0.0 yielded 89,017 comparable pixels (99.3061% coverage), earlier/later water area 773,400/717,600 m², expansion 206,700 m², depletion 262,500 m², and net -55,800 m² (-7.2149%). No validated lake boundary was used, so results are not lake-specific; see [`water-comparison.md`](../../docs/algorithms/water-comparison.md). Outputs remain ignored under `output/historical/comparison/`.

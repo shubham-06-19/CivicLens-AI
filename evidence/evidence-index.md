@@ -11,6 +11,7 @@ This index links evidence for project tasks. Add records only after the work has
 | CL-D01-003B | 2026-12-12 | [Satellite catalogue integration record](CL-D01-003B.md) | Real Earth Search returned five Sentinel-2 L2A scenes with green, NIR and SCL assets | Catalogue discovery only; no raster acquisition/analysis; licensing review still needed |
 | CL-D01-003C | 2026-12-12 | [Real raster acquisition record](CL-D01-003C.md) | Retrieved and aligned real Green, NIR and SCL AOI raster windows; 11 satellite tests passed | No NDWI or area calculation yet; generated raster files remain local/ignored |
 | CL-D01-003D | 2026-12-12 | [Water analysis record](CL-D01-003D.md) | Exploratory NDWI and surface area from acquired raster; suite 16/16 passed | Threshold unvalidated; AOI includes non-lake land |
+| CL-D01-003E | 2026-12-12 | [Historical comparison record](CL-D01-003E.md) | Two real observations compared on common valid pixels; conservation identity and 21 tests passed | Exploratory NDWI, no validated lake boundary, no causal interpretation |
 
 ## Model usage
 

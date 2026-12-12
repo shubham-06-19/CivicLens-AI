@@ -32,3 +32,5 @@ Status is `Proposed` for every row: requirements are documented, but no applicat
 ## CL-D01-003D validation update
 
 `CL-WATER-FR-002`, `CL-WATER-FR-003`, and `CL-WATER-FR-004` have exploratory PoC evidence for index calculation, invalid/cloud masking, and observed pixel-area calculation. This does not constitute production acceptance: threshold accuracy is unvalidated and no lake-specific reference boundary was applied. See `evidence/CL-D01-003D.md`.
+
+Historical comparison PoC evidence also exercises `CL-COMMON-FR-012` for two observations on a common valid grid. It is PoC-validated only, not production-implemented or scientifically accuracy-validated. See `evidence/CL-D01-003E.md`.

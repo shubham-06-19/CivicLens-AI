@@ -38,6 +38,23 @@
       "scl": {"path": "experiments/satellite/output/rasters/scl.tif", "dtype": "uint8", "nodata": 0, "valid_pixels": 89040, "source_resolution_m": 20, "resampling": "nearest"}
     },
     "alignment_verified": true,
-    "limitations": "Local generated rasters are ignored and not committed. NDWI and water area are not computed in this task."
+    "limitations": "Local generated rasters are ignored and not committed."
+  },
+  "historical_comparison": {
+    "status": "POC_VALIDATED",
+    "threshold": 0.0,
+    "common_valid_pixels": 89017,
+    "coverage_percent": 99.3061,
+    "earlier_scene": "S2C_43QBB_20250312_0_L2A",
+    "later_scene": "S2C_43QBB_20250322_0_L2A",
+    "earlier_water_area_m2": 773400,
+    "later_water_area_m2": 717600,
+    "stable_water_area_m2": 510900,
+    "expansion_area_m2": 206700,
+    "depletion_area_m2": 262500,
+    "net_change_m2": -55800,
+    "percentage_change": -7.2149,
+    "conservation_identity_passed": true,
+    "limitations": "Exploratory; no independently validated accuracy or lake boundary. Invalid pixels excluded; no causal inference."
   }
 }
