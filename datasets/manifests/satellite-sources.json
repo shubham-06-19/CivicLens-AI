@@ -1,6 +1,6 @@
 {
   "manifest_version": 1,
-  "task_id": "CL-D01-003B",
+  "task_id": "CL-D01-003C",
   "provider": "Earth Search (Element 84)",
   "catalogue": "https://earth-search.aws.element84.com/v1",
   "collection": "sentinel-2-l2a",
@@ -24,5 +24,20 @@
       {"id": "S2A_43QBB_20250314_0_L2A", "datetime": "2025-03-14T05:53:53.367000Z", "cloud_cover_percent": 0.003105, "green": "green", "nir": "nir", "quality": "scl"},
       {"id": "S2C_43QBB_20250312_0_L2A", "datetime": "2025-03-12T05:54:03.670000Z", "cloud_cover_percent": 0.00081, "green": "green", "nir": "nir", "quality": "scl"}
     ]
+  }
+  ,"raster_acquisition": {
+    "status": "PASSED",
+    "scene_id": "S2C_43QBB_20250312_0_L2A",
+    "observation_datetime": "2025-03-12T05:54:03.670000Z",
+    "bbox_wgs84": [72.895, 19.115, 72.925, 19.140],
+    "duration_seconds": 8.711,
+    "grid": {"width": 319, "height": 281, "crs": "EPSG:32643", "pixel_size_m": 10},
+    "outputs": {
+      "green": {"path": "experiments/satellite/output/rasters/green.tif", "dtype": "uint16", "nodata": 0, "valid_pixels": 89639, "scale": 0.0001, "offset": -0.1, "correction_applied": false},
+      "nir": {"path": "experiments/satellite/output/rasters/nir.tif", "dtype": "uint16", "nodata": 0, "valid_pixels": 89639, "scale": 0.0001, "offset": -0.1, "correction_applied": false},
+      "scl": {"path": "experiments/satellite/output/rasters/scl.tif", "dtype": "uint8", "nodata": 0, "valid_pixels": 89040, "source_resolution_m": 20, "resampling": "nearest"}
+    },
+    "alignment_verified": true,
+    "limitations": "Local generated rasters are ignored and not committed. NDWI and water area are not computed in this task."
   }
 }

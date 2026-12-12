@@ -60,3 +60,6 @@ coverage/
 .idea/
 .vscode/
 .tool-versions.local
+
+# Local catalogue and raster experiment outputs
+experiments/satellite/output/

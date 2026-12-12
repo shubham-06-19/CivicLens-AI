@@ -34,3 +34,9 @@ MPLCONFIGDIR=work/matplotlib-cache .venv/bin/python -m pytest -q experiments/sat
 The default search uses Earth Search v1, `sentinel-2-l2a`, bbox `72.895,19.115,72.925,19.140`, dates `2025-01-01` through `2025-03-31`, at most 20% scene cloud, and at most five results. Override these with `--endpoint`, `--collection`, `--bbox`, `--start`, `--end`, `--max-cloud`, `--limit`, and `--output`.
 
 Actual scene metadata is written to ignored `experiments/satellite/output/catalogue-results.json`. The non-sensitive source manifest is tracked at `datasets/manifests/satellite-sources.json`. The five queried items identify `green` (B03), `nir` (B08), and `scl` quality assets. This validates catalogue discovery only, not raster reading, water detection, or measured lake extent.
+
+## Real raster-window acquisition
+
+Run `.venv/bin/python experiments/satellite/raster_acquisition.py` to choose the lowest-cloud scene from the saved catalogue results and read only the AOI windows from its COG assets. Outputs are local and ignored under `experiments/satellite/output/rasters/`. Green is the reference grid; NIR is bilinearly resampled to it, while categorical SCL uses nearest-neighbour. Reflectance scale/offset are retained as metadata and not applied to stored values. Run all checks with `.venv/bin/python -m pytest -q experiments/satellite/test_*.py`.
+
+Validated acquisition: scene `S2C_43QBB_20250312_0_L2A`, 2025-03-12, 319×281 at 10 m, EPSG:32643, 8.711 seconds. All three rasters align; data are uint16 for reflectance and uint8 for SCL. This is raster acquisition only: no NDWI or water-area calculation has been implemented.
