@@ -1,0 +1,145 @@
+openapi: 3.1.0
+info:
+  title: CivicLens API
+  version: 1.0.0
+  description: Proposed public contract; not an implemented service.
+servers:
+  - url: /api/v1
+security:
+  - bearerAuth: []
+paths:
+  /{domain}/analyses:
+    post:
+      operationId: submitAnalysis
+      parameters:
+        - in: path
+          name: domain
+          required: true
+          schema: {type: string, enum: [water, flood, heat, nutrition, roads, intelligence, sanitation, education, development]}
+        - in: header
+          name: Idempotency-Key
+          required: true
+          schema: {type: string, minLength: 8, maxLength: 128}
+        - in: header
+          name: X-Correlation-ID
+          required: false
+          schema: {type: string, maxLength: 128}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/AnalysisRequest'}
+      responses:
+        '202':
+          description: Accepted for asynchronous processing
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/JobAccepted'}
+        '401': {$ref: '#/components/responses/Problem'}
+        '403': {$ref: '#/components/responses/Problem'}
+        '409': {$ref: '#/components/responses/Problem'}
+        '422': {$ref: '#/components/responses/Problem'}
+        '429': {$ref: '#/components/responses/Problem'}
+  /jobs/{jobId}:
+    get:
+      operationId: getJob
+      parameters:
+        - in: path
+          name: jobId
+          required: true
+          schema: {type: string, format: uuid}
+      responses:
+        '200':
+          description: Current authorized job state
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Job'}
+        '404': {$ref: '#/components/responses/Problem'}
+  /jobs/{jobId}/cancellation:
+    post:
+      operationId: cancelJob
+      parameters:
+        - in: path
+          name: jobId
+          required: true
+          schema: {type: string, format: uuid}
+      responses:
+        '202': {description: Cancellation requested}
+        '404': {$ref: '#/components/responses/Problem'}
+        '409': {$ref: '#/components/responses/Problem'}
+  /findings/{findingId}:
+    get:
+      operationId: getFinding
+      parameters:
+        - in: path
+          name: findingId
+          required: true
+          schema: {type: string, format: uuid}
+      responses:
+        '200':
+          description: Authorized immutable finding with provenance
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Finding'}
+        '404': {$ref: '#/components/responses/Problem'}
+components:
+  securitySchemes:
+    bearerAuth: {type: http, scheme: bearer, bearerFormat: JWT}
+  schemas:
+    AnalysisRequest:
+      type: object
+      additionalProperties: false
+      required: [areaId, parameterVersion]
+      properties:
+        areaId: {type: string, format: uuid}
+        sourceObservationIds: {type: array, items: {type: string, format: uuid}, maxItems: 100}
+        parameters: {type: object}
+        parameterVersion: {type: string, minLength: 1, maxLength: 64}
+    JobAccepted:
+      type: object
+      required: [jobId, state, statusUrl, correlationId]
+      properties:
+        jobId: {type: string, format: uuid}
+        state: {const: QUEUED}
+        statusUrl: {type: string}
+        correlationId: {type: string}
+    Job:
+      type: object
+      required: [jobId, state, progress, attempt, createdAt]
+      properties:
+        jobId: {type: string, format: uuid}
+        state: {type: string, enum: [QUEUED, RUNNING, RETRY_WAIT, SUCCEEDED, FAILED, CANCEL_REQUESTED, CANCELLED]}
+        progress: {type: integer, minimum: 0, maximum: 100}
+        attempt: {type: integer, minimum: 0}
+        createdAt: {type: string, format: date-time}
+        error: {oneOf: [{type: object}, {type: 'null'}]}
+        resultUrl: {type: string}
+    Finding:
+      type: object
+      required: [id, domain, status, provenance, coverage]
+      properties:
+        id: {type: string, format: uuid}
+        domain: {type: string}
+        status: {type: string, enum: [exploratory, validated, rejected]}
+        coverage: {type: number, minimum: 0, maximum: 1}
+        provenance: {type: array, items: {type: object}}
+        uncertainty: {type: object}
+        geometry: {type: object}
+        values: {type: object}
+    Problem:
+      type: object
+      required: [type, title, status, code, correlationId, retryable]
+      properties:
+        type: {type: string, format: uri-reference}
+        title: {type: string}
+        status: {type: integer}
+        detail: {type: string}
+        code: {type: string}
+        correlationId: {type: string}
+        retryable: {type: boolean}
+  responses:
+    Problem:
+      description: RFC 9457 style safe error
+      content:
+        application/problem+json:
+          schema: {$ref: '#/components/schemas/Problem'}
