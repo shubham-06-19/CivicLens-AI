@@ -1,0 +1,1 @@
+export function validPolygon(points:number[][]){if(points.length<3||points.some(([x,y])=>!Number.isFinite(x)||!Number.isFinite(y)||Math.abs(x)>180||Math.abs(y)>90))return false;const ring=[...points,points[0]];let area=0;for(let i=0;i<ring.length-1;i++)area+=ring[i][0]*ring[i+1][1]-ring[i+1][0]*ring[i][1];return Math.abs(area)>1e-8}
