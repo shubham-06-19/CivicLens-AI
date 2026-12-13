@@ -1,0 +1,10 @@
+# Python 3.12 container runtime pins
+fastapi==0.115.12
+uvicorn[standard]==0.34.0
+pydantic==2.10.6
+numpy==2.2.4
+rasterio==1.4.3
+pyproj==3.7.1
+shapely==2.1.0
+Pillow==11.1.0
+ImageHash==4.3.2
