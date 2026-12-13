@@ -8,6 +8,11 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.oauth2.core.*;
 import org.springframework.security.oauth2.jwt.*;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
+import org.springframework.core.convert.converter.Converter;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import java.util.stream.Collectors;
 
 @Configuration
 public class SecurityConfig {
@@ -15,7 +20,18 @@ public class SecurityConfig {
     SecurityFilterChain api(HttpSecurity http) throws Exception {
         return http.csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth.requestMatchers("/actuator/health/**").permitAll().anyRequest().authenticated())
-                .oauth2ResourceServer(oauth -> oauth.jwt(Customizer.withDefaults())).build();
+                .oauth2ResourceServer(oauth -> oauth.jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter()))).build();
+    }
+
+    @Bean Converter<Jwt, org.springframework.security.authentication.AbstractAuthenticationToken> jwtAuthenticationConverter(){
+        JwtAuthenticationConverter converter=new JwtAuthenticationConverter();
+        converter.setJwtGrantedAuthoritiesConverter(jwt -> {
+            Object raw=jwt.getClaims().get("roles");
+            if(!(raw instanceof java.util.Collection<?> roles)) return java.util.List.of();
+            return roles.stream().map(Object::toString).filter(r->java.util.Set.of("viewer","analyst","reviewer","admin").contains(r))
+                    .map(r->new SimpleGrantedAuthority("ROLE_"+r.toUpperCase())).collect(Collectors.toList());
+        });
+        return converter;
     }
 
     @Bean
