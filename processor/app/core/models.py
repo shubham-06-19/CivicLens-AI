@@ -14,8 +14,8 @@ class ArtifactRef(BaseModel):
 
 class ExecutionRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    execution_id: str = Field(min_length=1, max_length=128)
-    job_id: str = Field(min_length=1, max_length=128)
+    execution_id: str = Field(pattern=r"^[A-Za-z0-9_-]{1,128}$")
+    job_id: str = Field(pattern=r"^[A-Za-z0-9_-]{1,128}$")
     domain: str = Field(pattern=r"^[a-z][a-z0-9_-]{0,63}$")
     operation: str = Field(pattern=r"^[a-z][a-z0-9_-]{0,63}$")
     contract_version: str = Field(min_length=1, max_length=64)

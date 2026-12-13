@@ -14,6 +14,11 @@ store=LocalArtifactStore(os.getenv("ARTIFACT_ROOT", "/var/lib/civiclens/artifact
 results={}; tasks={}; request_hashes={}; semaphore=asyncio.Semaphore(int(os.getenv("MAX_CONCURRENT_EXECUTIONS", "1")))
 TIMEOUT=int(os.getenv("PROCESSOR_TIMEOUT_SECONDS", "900"))
 
+def authorize(authorization):
+    token=os.getenv("PROCESSOR_SERVICE_TOKEN")
+    if not token: raise HTTPException(503,detail="Processor service authentication is not configured")
+    if authorization != "Bearer "+token: raise HTTPException(401,detail="Unauthorized")
+
 async def diagnostic(req, context):
     context.check_cancelled()
     data={"diagnostic": True, "executionId": req.execution_id, "contractVersion": req.contract_version}
@@ -48,8 +53,7 @@ async def ready(): return {"status":"ready","registeredProcessors":len(registry.
 
 @app.post("/internal/v1/executions",status_code=202)
 async def submit(req: ExecutionRequest, authorization: str | None=Header(default=None)):
-    token=os.getenv("PROCESSOR_SERVICE_TOKEN")
-    if token and authorization != "Bearer "+token: raise HTTPException(401,detail="Unauthorized")
+    authorize(authorization)
     digest=__import__('hashlib').sha256(req.model_dump_json().encode()).hexdigest()
     if req.execution_id in request_hashes:
         if request_hashes[req.execution_id]!=digest: raise HTTPException(409,detail="Execution identifier conflict")
@@ -60,7 +64,9 @@ async def submit(req: ExecutionRequest, authorization: str | None=Header(default
     return {"executionId":req.execution_id,"state":result.state,"correlationId":req.correlation_id}
 
 @app.get("/internal/v1/executions/{execution_id}")
-async def get_execution(execution_id: str):
+async def get_execution(execution_id: str, authorization: str | None=Header(default=None)):
+    # Internal result retrieval is service-authenticated just like submission.
+    authorize(authorization)
     if execution_id not in results: raise HTTPException(404,detail="Execution not found")
     return results[execution_id]
 
