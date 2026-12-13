@@ -1,0 +1,74 @@
+"""Private internal processing API; execution is asynchronous and diagnostic only."""
+import asyncio, os, uuid
+from datetime import datetime, timezone
+from fastapi import FastAPI, Header, HTTPException
+from fastapi.responses import JSONResponse
+from app.core.models import ExecutionRequest, ExecutionResult, ExecutionState, ProcessingError
+from app.core.artifacts import LocalArtifactStore
+from app.core.registry import ProcessorRegistry
+from app.core.errors import ProcessorError
+
+app=FastAPI(title="CivicLens Processor", version="1.0.0")
+registry=ProcessorRegistry()
+store=LocalArtifactStore(os.getenv("ARTIFACT_ROOT", "/var/lib/civiclens/artifacts"), int(os.getenv("MAX_ARTIFACT_BYTES", str(512*1024*1024))))
+results={}; tasks={}; request_hashes={}; semaphore=asyncio.Semaphore(int(os.getenv("MAX_CONCURRENT_EXECUTIONS", "1")))
+TIMEOUT=int(os.getenv("PROCESSOR_TIMEOUT_SECONDS", "900"))
+
+def authorize(authorization):
+    token=os.getenv("PROCESSOR_SERVICE_TOKEN")
+    if not token: raise HTTPException(503,detail="Processor service authentication is not configured")
+    if authorization != "Bearer "+token: raise HTTPException(401,detail="Unauthorized")
+
+async def diagnostic(req, context):
+    context.check_cancelled()
+    data={"diagnostic": True, "executionId": req.execution_id, "contractVersion": req.contract_version}
+    ref=store.put("diagnostics/{}/result.json".format(req.execution_id), __import__('json').dumps(data,sort_keys=True).encode(), "application/json", "diag-"+req.execution_id)
+    return {"diagnostic":True,"output_artifacts":[ref.model_dump()]}
+registry.register("smoke","diagnostic",diagnostic)
+
+class Context:
+    def __init__(self, req): self.execution_id=req.execution_id; self.correlation_id=req.correlation_id
+    def check_cancelled(self): return None
+
+async def run(req, result):
+    result.state=ExecutionState.RUNNING
+    try:
+        fn=registry.resolve(req.domain,req.operation)
+        left=(req.deadline_at-datetime.now(timezone.utc)).total_seconds()
+        if left<=0: raise ProcessorError("DEADLINE_EXCEEDED","Execution deadline passed",True)
+        async with semaphore: out=await asyncio.wait_for(fn(req,Context(req)),min(TIMEOUT,left))
+        result.output_artifacts=out.pop("output_artifacts",[]); result.result=out; result.state=ExecutionState.SUCCEEDED
+    except asyncio.TimeoutError:
+        result.state=ExecutionState.FAILED; result.error=ProcessingError(code="EXECUTION_TIMEOUT",safe_message="Execution timed out",retryable=True,correlation_id=req.correlation_id)
+    except ProcessorError as e:
+        result.state=ExecutionState.FAILED; result.error=ProcessingError(code=e.code,safe_message=e.safe_message,retryable=e.retryable,correlation_id=req.correlation_id)
+    except Exception:
+        result.state=ExecutionState.FAILED; result.error=ProcessingError(code="PROCESSING_FAILED",safe_message="Processor failed",correlation_id=req.correlation_id)
+
+@app.get("/health/live")
+async def live(): return {"status":"live"}
+
+@app.get("/health/ready")
+async def ready(): return {"status":"ready","registeredProcessors":len(registry._items)}
+
+@app.post("/internal/v1/executions",status_code=202)
+async def submit(req: ExecutionRequest, authorization: str | None=Header(default=None)):
+    authorize(authorization)
+    digest=__import__('hashlib').sha256(req.model_dump_json().encode()).hexdigest()
+    if req.execution_id in request_hashes:
+        if request_hashes[req.execution_id]!=digest: raise HTTPException(409,detail="Execution identifier conflict")
+        return {"executionId":req.execution_id,"state":results[req.execution_id].state,"correlationId":req.correlation_id}
+    request_hashes[req.execution_id]=digest
+    result=ExecutionResult(execution_id=req.execution_id,job_id=req.job_id,state=ExecutionState.ACCEPTED,correlation_id=req.correlation_id); results[req.execution_id]=result
+    tasks[req.execution_id]=asyncio.create_task(run(req,result))
+    return {"executionId":req.execution_id,"state":result.state,"correlationId":req.correlation_id}
+
+@app.get("/internal/v1/executions/{execution_id}")
+async def get_execution(execution_id: str, authorization: str | None=Header(default=None)):
+    # Internal result retrieval is service-authenticated just like submission.
+    authorize(authorization)
+    if execution_id not in results: raise HTTPException(404,detail="Execution not found")
+    return results[execution_id]
+
+@app.exception_handler(ProcessorError)
+async def processor_error(_, exc): return JSONResponse(422,{"type":"about:blank","title":"Processing request failed","status":422,"code":exc.code,"correlationId":"unknown","retryable":exc.retryable})
