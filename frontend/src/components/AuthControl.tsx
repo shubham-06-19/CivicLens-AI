@@ -1,0 +1,2 @@
+import {useEffect,useState} from 'react';import {auth,authEnabled} from '../services/auth';
+export function AuthControl(){const [signedIn,setSignedIn]=useState(false);useEffect(()=>{void auth?.getUser().then(user=>setSignedIn(Boolean(user&&!user.expired)))},[]);if(!authEnabled)return <span className="auth-status" role="status">Sign-in not configured</span>;return signedIn?<button className="chip" onClick={()=>void auth?.signoutRedirect()}>Sign out</button>:<button className="chip" onClick={()=>void auth?.signinRedirect()}>Sign in</button>}
