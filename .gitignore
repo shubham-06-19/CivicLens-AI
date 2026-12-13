@@ -45,6 +45,7 @@ __pycache__/
 *.py[cod]
 .venv/
 venv/
+.venv-vision/
 .python-version.local
 node_modules/
 dist/
@@ -63,3 +64,5 @@ coverage/
 
 # Local catalogue and raster experiment outputs
 experiments/satellite/output/
+experiments/vision/output/roads/
+experiments/vision/output/benchmark/

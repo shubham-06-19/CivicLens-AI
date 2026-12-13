@@ -5,11 +5,11 @@ Status is `Proposed` for every row: requirements are documented, but no applicat
 | Requirement IDs | Domain | Priority | Validation / planned evidence | Requirement detail |
 |---|---|---|---|---|
 | CL-COMMON-FR-001–017 | Common | P0 | API, schema, job, map, report, audit, and provider integration tests; evidence provenance walkthrough | [Functional requirements](functional-requirements.md) |
-| CL-ROADS-FR-001–007 | Roads | P1 | Licensed provider discovery, labeled image evaluation, duplicate review, map acceptance | [Functional requirements](functional-requirements.md) |
+| CL-ROADS-FR-001–007 | Roads | P1 | Licensed provider discovery, labeled image evaluation, duplicate review, map acceptance | [Functional requirements](functional-requirements.md); visual feasibility PoC does not validate road classification or production detectors |
 | CL-FLOOD-FR-001–009 | Flood | P0 | Satellite event case study, permanent-water fixture, reference area, independent retrospective validation | [Functional requirements](functional-requirements.md) |
 | CL-WATER-FR-001–006 | Water | P0 | Real small-AOI acquisition, index reference raster, cloud mask, labeled area comparison, map workflow | [Functional requirements](functional-requirements.md) |
 | CL-HEAT-FR-001–006 | Heat | P0 | Product scale-factor check, reference raster, hotspot/NDVI overlay, historical comparison review | [Functional requirements](functional-requirements.md) |
-| CL-NUTRITION-FR-001–008 | Nutrition | P0 | Synthetic/non-identifying image evaluation, duplicate fixtures, privacy, discrepancy review workflow | [Functional requirements](functional-requirements.md) |
+| CL-NUTRITION-FR-001–008 | Nutrition | P0 | Licensed labeled meal evaluation, duplicate fixtures, privacy, discrepancy review workflow | [Functional requirements](functional-requirements.md); Indian food classification DOMAIN_CLASSIFICATION_NOT_VALIDATED |
 | CL-SANITATION-FR-001–003 | Sanitation | P1 | Licensed/authorized image evaluation, provenance and human review | [Functional requirements](functional-requirements.md) |
 | CL-EDUCATION-FR-001–003 | Education | P1 | Non-identifying facility fixtures, declaration comparison, role/review audit | [Functional requirements](functional-requirements.md) |
 | CL-DEVELOPMENT-FR-001–004 | Development | P1 | Source feasibility, curated before/after review, milestone and map workflow | [Functional requirements](functional-requirements.md) |

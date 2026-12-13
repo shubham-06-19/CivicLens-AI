@@ -1,0 +1,16 @@
+{
+  "task_id": "CL-D01-004C",
+  "model": "facebook/dinov2-small",
+  "revision": "ed25f3a31f01632728cabb09d1542f84ab7b0056",
+  "license": "Apache-2.0",
+  "loaded_weights": "model.safetensors",
+  "loaded_weights_bytes": 88249960,
+  "loaded_weights_sha256": "ae1e99fcefd534ed978cdeb8326f08030c96e28b7a81ffcbc98a857c84d14be1",
+  "repository_snapshot_bytes": 176552592,
+  "snapshot_note": "Contains both safetensors and PyTorch serializations of the same checkpoint.",
+  "cpu_benchmark": {"images": 20, "successes": 20, "failures": 0, "dimensions": 384, "initialization_seconds": 2.858, "first_inference_seconds": 0.18, "warm_median_seconds": 0.068, "p95_seconds": 0.086, "peak_rss_mb": 307.7},
+  "offline_inference": true,
+  "domain_classification": "DOMAIN_CLASSIFICATION_NOT_VALIDATED",
+  "production_detectors": "PRODUCTION_DETECTORS_NOT_IMPLEMENTED",
+  "artifacts": "experiments/vision/output/benchmark/vision-benchmark.json (local, ignored)"
+}

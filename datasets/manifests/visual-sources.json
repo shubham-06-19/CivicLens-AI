@@ -1,0 +1,16 @@
+{
+  "task_id": "CL-D01-004B-R1",
+  "source": "Mapillary Graph API",
+  "area": "Powai, Mumbai",
+  "query_bbox_wgs84": [72.895, 19.115, 72.925, 19.14],
+  "acquired_count": 20,
+  "capture_dates": ["2015-06-29", "2022-05-15"],
+  "coverage_bbox_wgs84": [72.907613, 19.120943, 72.917261, 19.130023],
+  "asset_type": "provider 1024-pixel thumbnails",
+  "license": "CC BY-SA 4.0",
+  "attribution_required": true,
+  "share_alike_required": true,
+  "attribution_and_ids": "experiments/vision/output/roads/acquisition-manifest.json (local, ignored; not redistributed)",
+  "git_policy": "images and generated contact sheet excluded from Git",
+  "classification_labels_available": false
+}

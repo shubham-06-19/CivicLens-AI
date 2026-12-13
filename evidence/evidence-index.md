@@ -21,7 +21,11 @@ This index links evidence for project tasks. Add records only after the work has
 | CL-D01-003F-05 | 2026-12-12 | [Flood PoC closure record](CL-D01-003F-05.md) | Full satellite suite 42 passed, 0 failed; README, algorithm, manifest, traceability and risks updated | No independent accuracy validation; no production or Heat work |
 | CL-D01-003G-01 | 2026-12-12 | [Landsat surface-temperature acquisition record](CL-D01-003G-01.md) | Acquired real Landsat 8 ST_B10, QA_PIXEL and ST_QA AOI windows; 30 m grid, 100% QA-valid coverage | Earth Search assets were requester-pays; one Planetary Computer fallback used; one date only, no hotspots or NDVI analysis |
 | CL-D01-003G | 2026-12-12 | [Consolidated Heat PoC completion record](CL-D01-003G.md) | Retrieved only Sentinel-2 red/NIR/SCL AOI windows, calculated Celsius, NDVI and exploratory hotspot overlap; full suite 50/50 passed | LST is not air temperature or individual exposure; three-day optical/thermal difference; relative hotspots unvalidated |
+| CL-D01-004A | 2026-12-12 | [CPU visual AI feasibility record](CL-D01-004A.md) | Selected DINOv2-S/14, conditional MobileNetV3-Small fallback and pHash duplicate triage | Selection does not establish domain accuracy; see CL-D01-004 closure |
+| CL-D01-004B | 2026-12-12 | [Road imagery acquisition feasibility record](CL-D01-004B.md) | KartaView sample had no records; authenticated Mapillary retry acquired and validated 20 attributed Powai thumbnails | CC BY-SA 4.0 attribution/ShareAlike applies; coverage is a small sample and capture dates span 2015–2022 |
+| CL-D01-004C | 2026-12-12 | [CPU visual AI inference benchmark](CL-D01-004C.md) | Pinned DINOv2-S/14 generated 20 normalized CPU embeddings; offline reload passed; exact and pHash duplicate checks ran | General similarity only; no CivicLens class accuracy validation; pHash crop miss observed; one-host latency/RSS |
 
 ## Model usage
 
 See [`model-usage.csv`](model-usage.csv). An empty file with a header means no model usage has been recorded yet.
+| CL-D01-004 | 2026-12-13 | [Consolidated visual AI feasibility closure](CL-D01-004.md) | CPU embedding/offline PoC and duplicate checks documented; 56 reported regression tests passed | DOMAIN_CLASSIFICATION_NOT_VALIDATED; PRODUCTION_DETECTORS_NOT_IMPLEMENTED; macOS LibreSSL warning; Mapillary CC BY-SA obligations apply |

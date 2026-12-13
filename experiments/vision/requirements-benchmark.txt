@@ -1,0 +1,8 @@
+# Isolated ARM64 macOS CPU feasibility environment; Python 3.9.6
+torch==2.2.2
+transformers==4.46.3
+Pillow==11.3.0
+ImageHash==4.3.2
+numpy==1.26.4
+
+pytest==8.3.5
