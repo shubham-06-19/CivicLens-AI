@@ -1,6 +1,6 @@
 # Requirements traceability matrix
 
-Status is `Proposed` for every row: requirements are documented, but no application code or acceptance evidence exists. The matrix indexes all 70 functional requirements and 15 non-functional requirements to their validation method and planned artifacts. Requirement details and acceptance conditions remain canonical in the linked catalogs.
+The formal product requirement status remains `Proposed` unless a task record explicitly marks limited PoC evidence. This does not mean that no foundation code exists: CL-D01-006D implements and integration-tests shared infrastructure through a diagnostic-only workflow. The matrix indexes all 70 functional requirements and 15 non-functional requirements to validation methods and planned artifacts; it does not promote domain requirements to production acceptance. Requirement details and acceptance conditions remain canonical in the linked catalogs.
 
 | Requirement IDs | Domain | Priority | Validation / planned evidence | Requirement detail |
 |---|---|---|---|---|
@@ -26,7 +26,7 @@ Status is `Proposed` for every row: requirements are documented, but no applicat
 
 - Functional catalog: 70/70 requirements indexed by the matrix.
 - Non-functional catalog: 15/15 requirements indexed by the matrix.
-- Total: 85/85 requirements mapped to a validation approach; **0/85 implemented or passed** at discovery baseline.
+- Total: 85/85 requirements mapped to a validation approach. The baseline counts below are historical; the foundation integration update at the end records current exercised infrastructure scope. Domain acceptance remains separately tracked and is not implied by these checks.
 - Per-requirement acceptance and known limitations are in the canonical catalogs; there are no orphan requirement IDs by design.
 
 ## CL-D01-003D validation update
@@ -65,3 +65,7 @@ The fixed Landsat 8 and Sentinel-2 observations provide limited, exploratory PoC
 | CL-HEAT-FR-006 | Not implemented | No historical thermal comparison, trend, mitigation recommendation, or forecast is included. |
 
 The full satellite suite passed **50 tests, 0 failed** on 2026-12-12. These tests verify deterministic code behavior only; they do not establish hotspot accuracy or health outcomes. See [consolidated Heat PoC evidence](../../evidence/CL-D01-003G.md).
+
+### CL-D01-006D integrated foundation status
+
+The local integrated diagnostic path exercises authentication, AOI validation, durable job submission/idempotency, backend-to-processor service identity, diagnostic execution, artifact checksum verification, and persisted artifact/evidence/finding retrieval. This is core infrastructure evidence only. It does not complete or validate any of the nine domain requirements; Water, Flood and Heat PoCs remain exploratory, and the remaining domain modules are not implemented. Common authentication, job, artifact, finding and evidence APIs are implemented as foundation capabilities, while production hardening, long-running recovery, and full OpenAPI conformance remain outstanding. See [CL-D01-006D integration evidence](../../evidence/CL-D01-006D.md) for executed checks and their limits.

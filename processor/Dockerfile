@@ -17,8 +17,14 @@ RUN export GDAL_VERSION="$(gdal-config --version)" \
     && python -m pip install --no-cache-dir --upgrade pip==25.0.1 \
     && python -m pip install --no-cache-dir --retries 5 --timeout 120 -r requirements-dev.txt
 
+RUN groupadd --system --gid 2000 artifactshare \
+    && usermod --append --groups artifactshare processor \
+    && chown -R processor:artifactshare /var/lib/civiclens \
+    && chmod 2770 /var/lib/civiclens/artifacts
+
 COPY app ./app
 COPY tests ./tests
+RUN python -m pytest tests -q
 USER processor
 EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=3s --start-period=10s --retries=3 \

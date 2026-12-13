@@ -107,10 +107,10 @@ Tests: unit validation/algorithm; architecture dependency/no-cycle tests; Testco
 
 | Component | Requested runtime/design | Compatibility status and action |
 |---|---|---|
-| Java / Spring Boot | Java 21; select Spring Boot 3.x compatible release | Spring Boot official current system requirements state Java 17+; Java 21 fits. Pin supported 3.x line and Gradle wrapper in build spike; not compiled here. |
-| Gradle | Wrapper pinned with Spring Boot plugin | Java 21 supported by recent Gradle; exact wrapper/plugin combo must be checked and build-tested. |
-| Python/FastAPI | Python 3.12 | Current FastAPI metadata supports Python 3.12; lock FastAPI/Pydantic/Uvicorn together and test scientific binary wheels in ARM64 container. |
-| PostgreSQL/PostGIS | PostgreSQL with compatible PostGIS image | Official PostGIS image supports PostgreSQL major versions; select pinned matching tag, verify extensions and ARM64 manifest. |
+| Java / Spring Boot | Java 25; Spring Boot 3.5.3 | Authorized CL-D01-006D runtime amendment; Maven build and tests are recorded in integration evidence. |
+| Maven | Maven 3.9.14 | Authorized CL-D01-006D replacement for the original Gradle proposal; build verification is recorded in integration evidence. |
+| Python/FastAPI | Python 3.12.9 | Processor image uses this pinned patch; package compatibility and tests are recorded in processor/integration evidence. |
+| PostgreSQL/PostGIS | PostgreSQL 17 + PostGIS 3.5 | Integration uses `postgis/postgis:17-3.5`; local ARM64 host uses explicit `linux/amd64` emulation and migration evidence is recorded in CL-D01-006D. |
 | Flyway | Java migration runner aligned to PostgreSQL driver | Compatibility depends on selected Flyway/PG versions; verify migration smoke test before pin. |
 | Node/React/TS | Node 24 LTS; React+TypeScript | Pin Node image and package lock; verify selected Vite/toolchain engine constraints. |
 | MapLibre GL JS | TypeScript/WebGL browser library | TypeScript supported; verify browser/WebGL fallback and exact package version in frontend spike. |

@@ -1,6 +1,6 @@
 # CivicLens AI
 
-CivicLens AI is an open-source hackathon project with a submission deadline of December 22, 2026. This repository is in initialization: it contains structure and governance, but no production application code or build framework yet.
+CivicLens AI is an open-source hackathon project with a submission deadline of December 22, 2026. The repository contains an integrated application foundation and validated feasibility PoCs. Domain algorithms and production domain acceptance remain outstanding.
 
 ## Repository hierarchy and responsibilities
 
@@ -58,19 +58,19 @@ evidence/                  Discovery through deployment task records and support
 
 Empty leaf directories contain `.gitkeep` placeholders until real project artifacts are added.
 
-## Proposed runtime strategy
+## Runtime baseline
 
-- Backend: Java 21 LTS via Gradle toolchains or a Java 21 container image.
-- Processor: Python 3.12 inside its processing container.
-- Frontend: Node.js 24 LTS inside its frontend container.
-- Use ARM64-compatible container images and dependencies.
-- Select Ollama or another local inference runtime only after feasibility experiments.
+- Backend: Java 25 and Maven.
+- Processor: Python 3.12.9 in its container.
+- Frontend: Node.js 24 in its container.
+- PostgreSQL 17 with PostGIS 3.5. The local PostGIS container uses `linux/amd64` emulation on ARM64; other supported containers run natively.
+- Processing and visual inference are CPU-only; paid APIs and GPUs are not required.
 
-These are proposed project/container versions. Host software is not changed as part of initialization.
+These are integration task runtime targets. See the deployment architecture and task evidence for executed checks.
 
 ## Getting started
 
-Setup instructions will be added when implementation choices are made. See [`.env.example`](.env.example) for placeholder configuration names; keep real values in local `.env` files, which are ignored by Git. Read [`AGENTS.md`](AGENTS.md) before contributing.
+For a local stack, run `scripts/setup/bootstrap-local.sh`, then `docker compose up --build -d`. Run `docker compose --profile test run --build --rm backend-integration-tests` for real PostGIS tests and `python3 scripts/testing/e2e-diagnostic.py` for the end-to-end path. The local Keycloak realm uses browser authorization-code/PKCE; the CLI harness uses a separate local-only test client. Stop with `docker compose down`; retain or remove persistent volumes explicitly with Docker Compose options. Operational notes are in [`docs/architecture/deployment-and-data-flow.md`](docs/architecture/deployment-and-data-flow.md). `.env` is ignored; bootstrap preserves existing provider credentials and appends generated local secrets only when missing. Read [`AGENTS.md`](AGENTS.md) before contributing.
 
 ## Evidence and governance
 

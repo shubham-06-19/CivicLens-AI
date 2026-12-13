@@ -25,4 +25,14 @@ management:
 civiclens:
   security:
     issuer-uri: ${OIDC_ISSUER_URI:}
+    jwk-set-uri: ${OIDC_JWK_SET_URI:}
     audience: ${OIDC_AUDIENCE:civiclens-api}
+    principal-claim: ${OIDC_PRINCIPAL_CLAIM:sub}
+  artifacts:
+    root: ${ARTIFACT_ROOT:/var/lib/civiclens/artifacts}
+  processor:
+    base-url: ${PROCESSOR_BASE_URL:http://processor:8000}
+    token-url: ${PROCESSOR_TOKEN_URL:http://keycloak:8080/realms/civiclens/protocol/openid-connect/token}
+    client-id: ${PROCESSOR_CLIENT_ID:}
+    client-secret: ${PROCESSOR_CLIENT_SECRET:}
+    shared-secret: ${PROCESSOR_CALLBACK_SECRET:}

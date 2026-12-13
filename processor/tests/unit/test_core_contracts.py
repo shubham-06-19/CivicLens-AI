@@ -1,4 +1,5 @@
 import hashlib
+import stat
 import pytest
 from app.core.artifacts import LocalArtifactStore
 from app.core.errors import ProcessorError
@@ -20,6 +21,7 @@ def test_artifact_write_read_and_path_traversal(tmp_path):
     store=LocalArtifactStore(tmp_path)
     ref=store.put("tenant/water/a.bin",b"abc","application/octet-stream","a")
     assert store.read(ref)==b"abc" and ref.sha256==hashlib.sha256(b"abc").hexdigest()
+    assert stat.S_IMODE((tmp_path / ref.key).stat().st_mode)==0o640
     with pytest.raises(ProcessorError): store.put("../escape",b"x","text/plain","x")
 
 

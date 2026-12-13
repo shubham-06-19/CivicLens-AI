@@ -44,9 +44,9 @@ public class AreaController {
                 id, req.name(), geometry, auth.getName());
         jdbc.update("insert into core.audit_event(id,actor_id,action,resource_type,resource_id,correlation_id) values(?,?,?,?,?,?)",
                 UUID.randomUUID(), auth.getName(), "area.created", "area", id.toString(), correlation == null ? UUID.randomUUID().toString() : correlation);
-        return new Area(id, req.name(), "EPSG:4326");
+        return new Area(id, req.name(), req.geometry());
     }
 
     public record Request(@NotBlank @Size(max=160) String name, @jakarta.validation.constraints.NotNull JsonNode geometry) {}
-    public record Area(UUID id, String name, String crs) {}
+    public record Area(UUID id, String name, JsonNode geometry) {}
 }

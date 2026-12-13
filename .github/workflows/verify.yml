@@ -1,0 +1,47 @@
+name: verify
+on:
+  push:
+  pull_request:
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    services:
+      postgis:
+        image: postgis/postgis:17-3.5
+        env:
+          POSTGRES_DB: civiclens
+          POSTGRES_USER: civiclens
+          POSTGRES_PASSWORD: test-only-password
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U civiclens -d civiclens"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '25', cache: maven}
+      - run: mvn -B -ntp -f backend/pom.xml clean verify -Dciviclens.db.integration=true
+        env:
+          DATABASE_URL: jdbc:postgresql://localhost:5432/civiclens
+          DATABASE_USER: civiclens
+          DATABASE_PASSWORD: test-only-password
+  processor:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12.9', cache: pip, cache-dependency-path: processor/requirements-dev.txt}
+      - run: python -m pip install -r processor/requirements-dev.txt
+      - run: python -m pytest processor/tests -q
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '24', cache: npm, cache-dependency-path: frontend/package-lock.json}
+      - run: npm ci
+        working-directory: frontend
+      - run: npm run typecheck && npm test && npm run lint && npm run build
+        working-directory: frontend

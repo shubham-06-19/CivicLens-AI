@@ -19,14 +19,15 @@ import java.util.stream.Collectors;
 @Configuration @EnableMethodSecurity
 public class SecurityConfig {
     @Bean
-    SecurityFilterChain api(HttpSecurity http) throws Exception {
+    SecurityFilterChain api(HttpSecurity http, Converter<Jwt, org.springframework.security.authentication.AbstractAuthenticationToken> authenticationConverter) throws Exception {
         return http.csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth.requestMatchers("/actuator/health/**","/internal/v1/**").permitAll().anyRequest().authenticated())
-                .oauth2ResourceServer(oauth -> oauth.jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter()))).build();
+                .oauth2ResourceServer(oauth -> oauth.jwt(jwt -> jwt.jwtAuthenticationConverter(authenticationConverter))).build();
     }
 
-    @Bean Converter<Jwt, org.springframework.security.authentication.AbstractAuthenticationToken> jwtAuthenticationConverter(){
+    @Bean Converter<Jwt, org.springframework.security.authentication.AbstractAuthenticationToken> jwtAuthenticationConverter(@Value("${civiclens.security.principal-claim:sub}") String principalClaim){
         JwtAuthenticationConverter converter=new JwtAuthenticationConverter();
+        converter.setPrincipalClaimName(principalClaim);
         converter.setJwtGrantedAuthoritiesConverter(jwt -> {
             Object raw=jwt.getClaims().get("roles");
             if(!(raw instanceof java.util.Collection<?> roles)) return java.util.List.of();
@@ -38,9 +39,12 @@ public class SecurityConfig {
 
     @Bean
     JwtDecoder jwtDecoder(@Value("${civiclens.security.issuer-uri:}") String issuer,
+                          @Value("${civiclens.security.jwk-set-uri:}") String jwkSetUri,
                           @Value("${civiclens.security.audience:civiclens-api}") String audience) {
         if (issuer == null || issuer.isBlank()) return token -> { throw new JwtException("OIDC issuer is not configured"); };
-        NimbusJwtDecoder decoder = JwtDecoders.fromIssuerLocation(issuer);
+        NimbusJwtDecoder decoder = jwkSetUri == null || jwkSetUri.isBlank()
+                ? JwtDecoders.fromIssuerLocation(issuer)
+                : NimbusJwtDecoder.withJwkSetUri(jwkSetUri).build();
         OAuth2TokenValidator<Jwt> defaults = JwtValidators.createDefaultWithIssuer(issuer);
         decoder.setJwtValidator(jwt -> {
             OAuth2TokenValidatorResult result = defaults.validate(jwt);

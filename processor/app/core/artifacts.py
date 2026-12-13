@@ -27,6 +27,10 @@ class LocalArtifactStore:
         target.parent.mkdir(parents=True, exist_ok=True)
         fd, tmp_name = tempfile.mkstemp(prefix=".upload-", dir=str(target.parent))
         try:
+            # Backend and processor share a private group on the Compose volume.
+            # Preserve data confidentiality from other container users while allowing
+            # the backend to validate and stream processor outputs.
+            os.fchmod(fd, 0o640)
             with os.fdopen(fd, "wb") as f:
                 f.write(data); f.flush(); os.fsync(f.fileno())
             os.replace(tmp_name, target)

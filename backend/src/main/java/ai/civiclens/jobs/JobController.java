@@ -25,6 +25,14 @@ public class JobController {
   audit(auth,"analysis.submitted","analysis_job",receipt.id().toString(),correlation);
   return ResponseEntity.accepted().location(URI.create("/api/v1/jobs/"+receipt.id())).body(Map.of("jobId",receipt.id(),"state",receipt.state(),"statusUrl","/api/v1/jobs/"+receipt.id(),"correlationId",correlation==null?"generated":correlation));
  }
+ @PreAuthorize("hasAnyRole('ANALYST','ADMIN')")
+ @PostMapping("/diagnostics/analyses") public ResponseEntity<?> submitDiagnostic(@RequestHeader("Idempotency-Key") String key,@RequestHeader(value="X-Correlation-ID",required=false) String correlation,@Valid @RequestBody Request body,Authentication auth){
+  requireAreaAccess(body.areaId(),auth);
+  String requestCorrelation=correlation==null?UUID.randomUUID().toString():correlation;
+  var receipt=jobs.submit("smoke",body.areaId(),key,body.parameterVersion()==null?"diagnostic-v1":body.parameterVersion(),body.parameters()==null?Map.of():body.parameters(),requestCorrelation);
+  audit(auth,"diagnostic.submitted","analysis_job",receipt.id().toString(),requestCorrelation);
+  return ResponseEntity.accepted().location(URI.create("/api/v1/jobs/"+receipt.id())).body(Map.of("jobId",receipt.id(),"state",receipt.state(),"statusUrl","/api/v1/jobs/"+receipt.id(),"correlationId",requestCorrelation));
+ }
  @PreAuthorize("hasAnyRole(\'VIEWER\',\'ANALYST\',\'REVIEWER\',\'ADMIN\')")
  @GetMapping("/jobs/{id}") public JobService.JobView get(@PathVariable UUID id,Authentication auth,@RequestHeader(value="X-Correlation-ID",required=false) String correlation){requireJobAccess(id,auth);audit(auth,"analysis.read","analysis_job",id.toString(),correlation);return jobs.get(id);}
  @PreAuthorize("hasAnyRole(\'ANALYST\',\'ADMIN\')")

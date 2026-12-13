@@ -1,5 +1,5 @@
 """Private internal processing API; execution is asynchronous and diagnostic only."""
-import asyncio, os, uuid
+import asyncio, os, uuid, json, base64, logging
 from datetime import datetime, timezone
 from fastapi import FastAPI, Header, HTTPException
 from fastapi.responses import JSONResponse
@@ -7,17 +7,44 @@ from app.core.models import ExecutionRequest, ExecutionResult, ExecutionState, P
 from app.core.artifacts import LocalArtifactStore
 from app.core.registry import ProcessorRegistry
 from app.core.errors import ProcessorError
+from urllib.parse import urlencode
+from urllib.request import Request, urlopen
 
 app=FastAPI(title="CivicLens Processor", version="1.0.0")
+logger=logging.getLogger(__name__)
 registry=ProcessorRegistry()
 store=LocalArtifactStore(os.getenv("ARTIFACT_ROOT", "/var/lib/civiclens/artifacts"), int(os.getenv("MAX_ARTIFACT_BYTES", str(512*1024*1024))))
 results={}; tasks={}; request_hashes={}; semaphore=asyncio.Semaphore(int(os.getenv("MAX_CONCURRENT_EXECUTIONS", "1")))
 TIMEOUT=int(os.getenv("PROCESSOR_TIMEOUT_SECONDS", "900"))
 
-def authorize(authorization):
-    token=os.getenv("PROCESSOR_SERVICE_TOKEN")
-    if not token: raise HTTPException(503,detail="Processor service authentication is not configured")
-    if authorization != "Bearer "+token: raise HTTPException(401,detail="Unauthorized")
+def introspect_service_token(token: str) -> dict:
+    url=os.getenv("PROCESSOR_TOKEN_INTROSPECTION_URL")
+    client_id=os.getenv("PROCESSOR_CLIENT_ID")
+    client_secret=os.getenv("PROCESSOR_CLIENT_SECRET")
+    if not url or not client_id or not client_secret:
+        raise RuntimeError("Processor OIDC introspection is not configured")
+    body=urlencode({"token":token,"token_type_hint":"access_token"}).encode()
+    basic=base64.b64encode(f"{client_id}:{client_secret}".encode()).decode()
+    request=Request(url,data=body,headers={"Authorization":"Basic "+basic,"Content-Type":"application/x-www-form-urlencoded"})
+    with urlopen(request,timeout=3) as response:
+        return json.loads(response.read())
+
+async def authorize(authorization):
+    if not authorization or not authorization.startswith("Bearer "):
+        raise HTTPException(401,detail="Unauthorized")
+    token=authorization[7:]
+    if not token or len(token)>16384:
+        raise HTTPException(401,detail="Unauthorized")
+    try:
+        claims=await asyncio.to_thread(introspect_service_token,token)
+    except Exception:
+        raise HTTPException(503,detail="Processor identity service is unavailable") from None
+    audience=claims.get("aud",[])
+    if isinstance(audience,str): audience=[audience]
+    valid=(claims.get("active") is True and claims.get("iss")==os.getenv("OIDC_ISSUER")
+           and "civiclens-processor" in audience
+           and claims.get("client_id")==os.getenv("PROCESSOR_CLIENT_ID"))
+    if not valid: raise HTTPException(401,detail="Unauthorized")
 
 async def diagnostic(req, context):
     context.check_cancelled()
@@ -43,6 +70,7 @@ async def run(req, result):
     except ProcessorError as e:
         result.state=ExecutionState.FAILED; result.error=ProcessingError(code=e.code,safe_message=e.safe_message,retryable=e.retryable,correlation_id=req.correlation_id)
     except Exception:
+        logger.exception("Diagnostic or processor execution failed for %s", req.execution_id)
         result.state=ExecutionState.FAILED; result.error=ProcessingError(code="PROCESSING_FAILED",safe_message="Processor failed",correlation_id=req.correlation_id)
 
 @app.get("/health/live")
@@ -53,20 +81,20 @@ async def ready(): return {"status":"ready","registeredProcessors":len(registry.
 
 @app.post("/internal/v1/executions",status_code=202)
 async def submit(req: ExecutionRequest, authorization: str | None=Header(default=None)):
-    authorize(authorization)
+    await authorize(authorization)
     digest=__import__('hashlib').sha256(req.model_dump_json().encode()).hexdigest()
     if req.execution_id in request_hashes:
         if request_hashes[req.execution_id]!=digest: raise HTTPException(409,detail="Execution identifier conflict")
-        return {"executionId":req.execution_id,"state":results[req.execution_id].state,"correlationId":req.correlation_id}
+        return {"execution_id":req.execution_id,"state":results[req.execution_id].state,"correlation_id":req.correlation_id}
     request_hashes[req.execution_id]=digest
     result=ExecutionResult(execution_id=req.execution_id,job_id=req.job_id,state=ExecutionState.ACCEPTED,correlation_id=req.correlation_id); results[req.execution_id]=result
     tasks[req.execution_id]=asyncio.create_task(run(req,result))
-    return {"executionId":req.execution_id,"state":result.state,"correlationId":req.correlation_id}
+    return {"execution_id":req.execution_id,"state":result.state,"correlation_id":req.correlation_id}
 
 @app.get("/internal/v1/executions/{execution_id}")
 async def get_execution(execution_id: str, authorization: str | None=Header(default=None)):
     # Internal result retrieval is service-authenticated just like submission.
-    authorize(authorization)
+    await authorize(authorization)
     if execution_id not in results: raise HTTPException(404,detail="Execution not found")
     return results[execution_id]
 
