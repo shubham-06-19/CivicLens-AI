@@ -29,3 +29,4 @@ This index links evidence for project tasks. Add records only after the work has
 
 See [`model-usage.csv`](model-usage.csv). An empty file with a header means no model usage has been recorded yet.
 | CL-D01-004 | 2026-12-13 | [Consolidated visual AI feasibility closure](CL-D01-004.md) | CPU embedding/offline PoC and duplicate checks documented; 56 reported regression tests passed | DOMAIN_CLASSIFICATION_NOT_VALIDATED; PRODUCTION_DETECTORS_NOT_IMPLEMENTED; macOS LibreSSL warning; Mapillary CC BY-SA obligations apply |
+| CL-D01-005A | 2026-12-13 | [System architecture design record](CL-D01-005A.md) | Proposed modular monolith, Python processing boundary, durable jobs, deployment/data flows, ADRs and parallel ownership | Compatibility assumptions and detailed contracts remain for CL-D01-005B; no production implementation |
