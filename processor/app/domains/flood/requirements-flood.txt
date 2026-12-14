@@ -1,0 +1,2 @@
+# Additional plotting dependency for the existing Flood PoC preview renderer.
+matplotlib==3.10.1
