@@ -1,0 +1,8 @@
+# Build the ordinary foundation processor image first, then layer only Flood's
+# plotting requirement and package entrypoint on top of that already-built image.
+FROM civiclens-processor:006b
+USER root
+RUN python -m pip install --no-cache-dir matplotlib==3.10.1
+COPY processor/app/domains/flood /srv/processor/app/domains/flood
+USER processor
+CMD ["uvicorn", "app.domains.flood.runtime:app", "--host", "0.0.0.0", "--port", "8000"]

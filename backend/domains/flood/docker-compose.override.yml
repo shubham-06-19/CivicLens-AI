@@ -1,0 +1,53 @@
+# Run with: docker compose -p civiclens-flood -f docker-compose.yml -f backend/domains/flood/docker-compose.override.yml up --build
+# Compose project-scoped volumes/network isolate this development stack.
+services:
+  database:
+    ports: ["127.0.0.1:55432:5432"]
+  keycloak:
+    command: ["start-dev", "--import-realm", "--http-port=8080", "--hostname=http://localhost:8280", "--hostname-strict=false"]
+    ports: ["127.0.0.1:8280:8080"]
+  processor:
+    image: civiclens-processor:flood-local
+    build:
+      context: .
+      dockerfile: processor/app/domains/flood/Dockerfile.flood
+    environment:
+      FLOOD_EXPERIMENTS_DIR: /srv/experiments/satellite
+      FLOOD_RASTER_DIR: /srv/experiments/satellite/output/flood/rasters
+      FLOOD_GEOMETRY_ASSESSMENT: /srv/experiments/satellite/output/flood/geometry-assessment.json
+      FLOOD_WORK_ROOT: /tmp/civiclens-flood
+      BHOONIDHI_USERNAME: ${BHOONIDHI_USERNAME:-}
+      BHOONIDHI_PASSWORD: ${BHOONIDHI_PASSWORD:-}
+    command: ["uvicorn", "app.domains.flood.runtime:app", "--host", "0.0.0.0", "--port", "8000"]
+    volumes:
+      - ./experiments/satellite:/srv/experiments/satellite:ro
+      - ./experiments/satellite/output/flood:/srv/experiments/satellite/output/flood:rw
+  backend:
+    ports: ["127.0.0.1:8288:8080"]
+    environment:
+      OIDC_ISSUER_URI: http://localhost:8280/realms/civiclens
+      OIDC_JWK_SET_URI: http://keycloak:8080/realms/civiclens/protocol/openid-connect/certs
+  frontend:
+    image: civiclens-frontend:flood-local
+    build:
+      context: .
+      dockerfile: frontend/src/features/flood/Dockerfile.flood
+      args:
+        VITE_API_BASE_URL: ""
+        VITE_OIDC_ISSUER: http://localhost:8280/realms/civiclens
+        VITE_OIDC_CLIENT_ID: civiclens-frontend
+    ports: ["127.0.0.1:5273:5173"]
+  flood-keycloak-redirect:
+    image: python:3.12.9-slim
+    depends_on:
+      keycloak-bootstrap: {condition: service_completed_successfully}
+    entrypoint: ["python", "/flood/update_redirect.py"]
+    environment:
+      KEYCLOAK_BASE_URL: http://keycloak:8080
+      KEYCLOAK_ADMIN_USERNAME: ${KEYCLOAK_ADMIN_USERNAME:-admin}
+      KEYCLOAK_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?Run scripts/setup/bootstrap-local.sh first}
+      FRONTEND_REDIRECT_URI: http://localhost:5273/*
+    volumes:
+      - ./backend/domains/flood/update_redirect.py:/flood/update_redirect.py:ro
+    restart: "no"
+    networks: [private]
