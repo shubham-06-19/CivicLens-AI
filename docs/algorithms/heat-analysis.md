@@ -1,4 +1,8 @@
-# Heat surface-temperature and vegetation PoC
+# Heat surface-temperature and vegetation analysis
+
+## Status
+
+The Heat implementation remains **EXPLORATORY_ONLY**. It computes surface temperature and vegetation indices from observations; it is not air temperature, individual exposure, validated health risk or a causal heat/vegetation assessment. Historical trends and recommendations are not implemented.
 
 ## Scope
 
@@ -13,18 +17,20 @@ Relative hotspots are valid land pixels at or above the AOI land-temperature 90t
 ## Reproduction
 
 ```sh
-.venv/bin/python -B experiments/satellite/heat_vegetation_acquisition.py
-MPLCONFIGDIR=work/matplotlib-cache .venv/bin/python -B experiments/satellite/heat_analysis.py
-.venv/bin/python -m pytest experiments/satellite/ -q
+PYTHONPATH=processor /path/to/python -m app.domains.heat.run_cached \
+  --input-root experiments/satellite/output/heat \
+  --output-root experiments/satellite/output/heat
 ```
+
+The processor acquisition adapter retains bounded Landsat and Sentinel-2 STAC window access for date-driven jobs. It uses Earth Search first and a single signed Planetary Computer fallback for requester-pays Landsat assets. This session executed the cached-data path, not a new provider request. See the task-specific [Heat execution record](../../evidence/CL-D02-009.md).
 
 The vegetation command reads only B04, B08 and SCL windows for the already selected S2 scene. Local acquisitions and analysis outputs under `experiments/satellite/output/heat/` are ignored by Git.
 
 ## Observed PoC results
 
-The Landsat grid is 108 × 94, EPSG:32643, 30 m. All 10,152 pixels passed the available QA/read-mask checks. Celsius statistics were min 30.2864, max 51.9395, mean 38.5488, median 38.7973, p05 30.9153, and p95 46.3135. The land-only P90 hotspot threshold was 47.1731 °C, yielding 277 cells (249,300 m²).
+The existing pre-task PoC outputs reported a 108 × 94, EPSG:32643, 30 m thermal raster with 10,152 valid pixels; see CL-D01-003G evidence for those results. The new execution clips with `geometry_mask(all_touched=False)` to the requested WGS84 AOI polygon, so its denominator is 9,711 pixel centres. All 9,711 thermal cells passed QA and the configured ST_QA ≤3 K mask. Celsius statistics were min 30.2864, max 51.9395, mean 38.4038, median 38.6742, p05 30.8982, and p95 46.2503. Land-only P90 was 44.8362 °C, yielding 890 cells (801,000 m²).
 
-The Sentinel-2 B04/B08 windows were 319 × 281 at 10 m and SCL was 159 × 140 at 20 m, all EPSG:32643. After aggregation and quality filtering, 2,762 pixels had valid NDVI on the common thermal grid. NDVI min/max/mean/median were -0.0292/0.9996/0.5842/0.5788. The P25 low-vegetation threshold was 0.3899. The exploratory overlap contained 124 cells (111,600 m²).
+For the new execution, NDVI was valid in 2,670 pixels on the common thermal grid (27.4946% of the clipped AOI grid). The NDVI median was 0.5814; P25 low-vegetation threshold was 0.3922. Hot/low-vegetation overlap contained 239 cells (215,100 m²). The previously recorded 2,762 valid NDVI pixels and 124-cell overlap used a different AOI pixel denominator and remain historical PoC results, not the output of this feature run.
 
 ## Limitations
 

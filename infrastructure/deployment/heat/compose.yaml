@@ -1,0 +1,30 @@
+name: civiclens-heat-poc
+services:
+  heat-processor:
+    build:
+      context: ../../../processor
+      dockerfile: Dockerfile
+    command: ["uvicorn", "app.domains.heat.heat_service:app", "--host", "0.0.0.0", "--port", "8000"]
+    environment:
+      ARTIFACT_ROOT: /var/lib/civiclens/artifacts
+      HEAT_INPUT_ROOT: /var/lib/civiclens/heat-input
+      OIDC_ISSUER: ${OIDC_ISSUER:?Set OIDC_ISSUER in local environment}
+      PROCESSOR_TOKEN_INTROSPECTION_URL: ${PROCESSOR_TOKEN_INTROSPECTION_URL:?Set private token introspection URL}
+      PROCESSOR_CLIENT_ID: ${PROCESSOR_CLIENT_ID:?Set local processor client id}
+      PROCESSOR_CLIENT_SECRET: ${PROCESSOR_CLIENT_SECRET:?Set local processor client secret}
+      MAX_ARTIFACT_BYTES: 268435456
+    expose: ["8000"]
+    volumes:
+      - ${HEAT_INPUT_DIR:-../../../experiments/satellite/output/heat}:/var/lib/civiclens/heat-input:ro
+      - heat-artifacts:/var/lib/civiclens/artifacts
+    networks: [heat-private]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/ready', timeout=2)"]
+      interval: 10s
+      timeout: 3s
+      retries: 6
+networks:
+  heat-private:
+    driver: bridge
+volumes:
+  heat-artifacts:
