@@ -1,0 +1,25 @@
+{
+  "domain": "water",
+  "provider": "Earth Search by Element 84; public Sentinel-2 COG assets on AWS Registry of Open Data",
+  "stac_endpoint": "https://earth-search.aws.element84.com/v1",
+  "collection": "sentinel-2-l2a",
+  "catalogue_operation": "POST /search",
+  "asset_keys": {
+    "green": ["green", "B03", "B3"],
+    "nir": ["nir", "B08", "B8"],
+    "scene_classification": ["scl", "SCL"]
+  },
+  "access": "public STAC and remote Cloud Optimized GeoTIFF range/window reads; provider availability and quotas may change",
+  "license": "Copernicus Sentinel data are free, full and open under the Sentinel Data Legal Notice; preserve source attribution and review current terms before redistribution",
+  "attribution": "Contains modified Copernicus Sentinel data [observation year], accessed through Earth Search",
+  "official_references": [
+    "https://registry.opendata.aws/sentinel-2-l2a-cogs/",
+    "https://cds.climate.copernicus.eu/licences/ec-sentinel",
+    "https://github.com/Element84/earth-search"
+  ],
+  "validated_existing_observations": [
+    {"scene_id":"S2C_43QBB_20250312_0_L2A","datetime":"2025-03-12T05:54:03.670000Z","crs":"EPSG:32643","resolution_m":10,"size_px":[319,281]},
+    {"scene_id":"S2C_43QBB_20250322_0_L2A","datetime":"2025-03-22T05:54:03.900000Z","crs":"EPSG:32643","resolution_m":10,"size_px":[319,281]}
+  ],
+  "restrictions": ["Do not persist signed or temporary asset URLs", "Do not commit local imagery or generated rasters", "Do not claim independent accuracy validation"]
+}
