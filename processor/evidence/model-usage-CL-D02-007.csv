@@ -1,0 +1,2 @@
+date,task_id,provider,model,purpose,artifact_or_output,notes
+2026-12-15,CL-D02-007,OpenAI,Codex GPT-6,Water vertical-slice implementation and test authoring,processor/evidence/CL-D02-007.md,Exact reasoning effort unavailable; no learned model or inference API was used on satellite data

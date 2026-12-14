@@ -1,0 +1,132 @@
+name: civiclens-water
+
+services:
+  database:
+    image: postgis/postgis:17-3.5
+    platform: linux/amd64
+    environment:
+      POSTGRES_DB: civiclens
+      POSTGRES_USER: civiclens
+      POSTGRES_PASSWORD: ${DATABASE_PASSWORD:?Generate the ignored .env with scripts/setup/bootstrap-local.sh}
+    volumes: [water-database:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U civiclens -d civiclens"]
+      interval: 5s
+      timeout: 4s
+      retries: 20
+    networks: [water-private]
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.3.3
+    command: ["start-dev", "--import-realm", "--http-port=8080", "--hostname=http://localhost:18180", "--hostname-strict=false"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN_USERNAME:-admin}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?Generate the ignored .env with scripts/setup/bootstrap-local.sh}
+      KC_HEALTH_ENABLED: "true"
+      KC_METRICS_ENABLED: "true"
+    ports: ["127.0.0.1:18180:8080"]
+    volumes: [./keycloak/realm:/opt/keycloak/data/import:ro]
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/9000'"]
+      interval: 5s
+      timeout: 4s
+      retries: 30
+      start_period: 30s
+    networks: [water-private]
+
+  keycloak-bootstrap:
+    image: python:3.12.9-slim
+    depends_on: {keycloak: {condition: service_healthy}}
+    entrypoint: ["python", "/bootstrap/bootstrap.py"]
+    environment:
+      KEYCLOAK_BASE_URL: http://keycloak:8080
+      KEYCLOAK_ADMIN_USERNAME: ${KEYCLOAK_ADMIN_USERNAME:-admin}
+      KEYCLOAK_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?Generate the ignored .env with scripts/setup/bootstrap-local.sh}
+      PROCESSOR_CLIENT_SECRET: ${PROCESSOR_CLIENT_SECRET:?Generate the ignored .env with scripts/setup/bootstrap-local.sh}
+      DEV_ANALYST_USERNAME: ${DEV_ANALYST_USERNAME:-civiclens-analyst}
+      DEV_ANALYST_PASSWORD: ${DEV_ANALYST_PASSWORD:?Generate the ignored .env with scripts/setup/bootstrap-local.sh}
+      DEV_VIEWER_USERNAME: ${DEV_VIEWER_USERNAME:-civiclens-viewer}
+      DEV_VIEWER_PASSWORD: ${DEV_VIEWER_PASSWORD:?Generate the ignored .env with scripts/setup/bootstrap-local.sh}
+    volumes:
+      - ../../infrastructure/docker/keycloak/bootstrap.py:/bootstrap/bootstrap.py:ro
+    restart: "no"
+    networks: [water-private]
+
+  processor:
+    build:
+      context: ../..
+      dockerfile: processor/Dockerfile
+    command: ["uvicorn", "app.domains.water.bootstrap:app", "--host", "0.0.0.0", "--port", "8000"]
+    environment:
+      ARTIFACT_ROOT: /var/lib/civiclens/artifacts
+      OIDC_ISSUER: http://localhost:18180/realms/civiclens
+      PROCESSOR_TOKEN_INTROSPECTION_URL: http://keycloak:8080/realms/civiclens/protocol/openid-connect/token/introspect
+      PROCESSOR_CLIENT_ID: civiclens-backend
+      PROCESSOR_CLIENT_SECRET: ${PROCESSOR_CLIENT_SECRET:?Generate the ignored .env with scripts/setup/bootstrap-local.sh}
+      PROCESSOR_TIMEOUT_SECONDS: 900
+      MAX_CONCURRENT_EXECUTIONS: 1
+    volumes: [water-artifacts:/var/lib/civiclens/artifacts]
+    depends_on: {keycloak-bootstrap: {condition: service_completed_successfully}}
+    expose: ["8000"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/ready',timeout=2)"]
+      interval: 10s
+      timeout: 4s
+      retries: 10
+    networks: [water-private]
+
+  backend:
+    build: {context: ../.., dockerfile: backend/Dockerfile}
+    environment:
+      SERVER_PORT: 8080
+      DATABASE_URL: jdbc:postgresql://database:5432/civiclens
+      DATABASE_USER: civiclens
+      DATABASE_PASSWORD: ${DATABASE_PASSWORD:?Generate the ignored .env with scripts/setup/bootstrap-local.sh}
+      OIDC_ISSUER_URI: http://localhost:18180/realms/civiclens
+      OIDC_JWK_SET_URI: http://keycloak:8080/realms/civiclens/protocol/openid-connect/certs
+      OIDC_AUDIENCE: civiclens-api
+      OIDC_PRINCIPAL_CLAIM: civiclens_subject
+      ARTIFACT_ROOT: /var/lib/civiclens/artifacts
+      PROCESSOR_BASE_URL: http://processor:8000
+      PROCESSOR_TOKEN_URL: http://keycloak:8080/realms/civiclens/protocol/openid-connect/token
+      PROCESSOR_CLIENT_ID: civiclens-backend
+      PROCESSOR_CLIENT_SECRET: ${PROCESSOR_CLIENT_SECRET:?Generate the ignored .env with scripts/setup/bootstrap-local.sh}
+      PROCESSOR_CALLBACK_SECRET: ${PROCESSOR_CALLBACK_SECRET:?Generate the ignored .env with scripts/setup/bootstrap-local.sh}
+      CIVICLENS_JOBS_DISPATCH_INTERVAL_MS: 1000
+    volumes: [water-artifacts:/var/lib/civiclens/artifacts]
+    depends_on:
+      database: {condition: service_healthy}
+      keycloak-bootstrap: {condition: service_completed_successfully}
+      processor: {condition: service_healthy}
+    ports: ["127.0.0.1:18080:8080"]
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "http://127.0.0.1:8080/actuator/health/readiness"]
+      interval: 10s
+      timeout: 4s
+      retries: 12
+      start_period: 45s
+    networks: [water-private]
+
+  frontend:
+    build:
+      context: ../..
+      dockerfile: frontend/Dockerfile
+      args:
+        VITE_API_BASE_URL: ""
+        VITE_OIDC_ISSUER: http://localhost:18180/realms/civiclens
+        VITE_OIDC_CLIENT_ID: civiclens-frontend
+    ports: ["127.0.0.1:15173:5173"]
+    depends_on: {backend: {condition: service_healthy}}
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:5173/"]
+      interval: 10s
+      timeout: 4s
+      retries: 10
+    networks: [water-private]
+
+volumes:
+  water-database:
+  water-artifacts:
+networks:
+  water-private:
+    driver: bridge
