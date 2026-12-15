@@ -1,0 +1,10 @@
+import React from 'react';
+import ReactDOM from 'react-dom/client';
+import {BrowserRouter,Route,Routes,Navigate} from 'react-router-dom';
+import {AppShell} from '../../layouts/AppShell';
+import {AuthCallback} from '../../pages/AuthCallback';
+import {SanitationDashboard} from './SanitationDashboard';
+import '../../styles/tokens.css';
+import '../../styles/app.css';
+import '../../styles/responsive.css';
+ReactDOM.createRoot(document.getElementById('root')!).render(<React.StrictMode><BrowserRouter><Routes><Route path="/auth/callback" element={<AuthCallback/>}/><Route element={<AppShell/>}><Route index element={<Navigate to="/sanitation" replace/>}/><Route path="sanitation" element={<SanitationDashboard/>}/></Route></Routes></BrowserRouter></React.StrictMode>);

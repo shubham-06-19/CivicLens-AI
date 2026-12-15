@@ -1,0 +1,3 @@
+date,task_id,provider,model,purpose,artifact_or_output,notes
+2026-12-16,CL-D03-016,Meta,facebook/dinov2-small@ed25f3a31f01632728cabb09d1542f84ab7b0056,Offline CPU embeddings for licensed Sanitation workflow examples,evidence/CL-D03-016.md,Apache-2.0; similarity only; no validated waste detector
+2026-12-16,CL-D03-016,OpenAI,Codex GPT-6 based (exact revision and reasoning effort unavailable),Implementation and test authoring,evidence/CL-D03-016.md,No additional language model inference used in the application
