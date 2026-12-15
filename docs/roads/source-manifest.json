@@ -1,0 +1,18 @@
+{
+  "source": "Mapillary Graph API",
+  "catalogue": "https://graph.mapillary.com/images",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "attribution_guidance": "https://help.mapillary.com/hc/en-us/articles/115001770409-CC-BY-SA-license-for-open-data",
+  "sample_origin": "CL-D01-004B-R1 local acquisition manifest, ignored in the original checkout",
+  "query_bbox_wgs84": [72.895, 19.115, 72.925, 19.14],
+  "sample_bbox_wgs84": [72.907613003535, 19.120943465352, 72.917260437383, 19.130023028679],
+  "capture_start": "2015-06-29T13:28:41.008000Z",
+  "capture_end": "2022-05-15T04:00:09.538000Z",
+  "images": 20,
+  "sequences": 8,
+  "bytes": 1292066,
+  "asset_type": "1024-pixel thumbnails",
+  "metadata_and_hashes": "Original local acquisition-manifest.json; retained outside Git with images",
+  "live_access": "Not executed for CL-D03-013 because MAPILLARY_ACCESS_TOKEN was empty or absent"
+}

@@ -1,0 +1,2 @@
+date,task_id,provider,model,purpose,artifact_or_output,notes
+2026-12-15,CL-D03-013,Meta,facebook/dinov2-small at ed25f3a31f01632728cabb09d1542f84ab7b0056,Offline CPU embeddings and similarity benchmark on 20 Mapillary images,evidence/CL-D03-013.md,Apache-2.0; similarity only; no road defect detector
