@@ -34,6 +34,7 @@ This index links evidence for project tasks. Add records only after the work has
 | CL-D02-010 | 2026-12-15 | [Atmospheric Intelligence vertical-slice record](CL-D02-010.md) | Acquired two real S5P-PAL AER_OT granules; generated regional AOT artifacts and passed 11 processor unit tests, backend and frontend checks | Exploratory AOT only; 3 common comparison cells, source redistribution rights unresolved, no AQI/surface PM or independent accuracy validation, and shared app registrations/Docker integration pending |
 | CL-D02-011 | 2026-12-15 | [Four-domain integration record](CL-D02-011.md) | Registered Water, Flood, Heat and Atmosphere processors, API result adapters and frontend routes; corrected real Water NDWI validity and comparison | Docker daemon socket absent; Compose services, migrations and authenticated domain workflows not executed; Water common coverage 16.0901%; Atmosphere source data/rights unavailable |
 | CL-D02-011-R2 | 2026-12-15 | [OIDC and runtime acceptance](CL-D02-011-R2.md) | Fixed exact callback registration and verified four authenticated domain jobs, persisted findings and artifact integrity | Exploratory workflows; source and scientific limitations remain; Flood and Heat use cached real data |
+| CL-D03-012 | 2026-12-15 | [Nutrition Intelligence record](CL-D03-012.md) | Authorized image submission, assisted menu review, duplicate and similarity workflows | Food classification remains unvalidated and requires human review |
 
 ## Model usage
 
