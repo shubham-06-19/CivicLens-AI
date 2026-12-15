@@ -1,0 +1,6 @@
+.intelligence-page{display:grid;gap:1rem}
+.intelligence-page form{display:grid;gap:.7rem}
+.intelligence-page textarea,.intelligence-page select{font:inherit;padding:.7rem;border:1px solid #9aa8b8;border-radius:.4rem;max-width:100%}
+.intelligence-page textarea{min-height:5rem}
+.intelligence-source{border-top:1px solid #9aa8b8;padding:1rem 0;overflow-wrap:anywhere}
+.intelligence-source button{margin:.2rem}
