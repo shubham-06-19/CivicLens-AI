@@ -1,0 +1,27 @@
+{
+  "purpose": "Licensed Mapillary workflow examples, not labeled waste evidence",
+  "images": [
+    {
+      "image_id": "4170586106297769",
+      "captured_at": "2016-11-18T04:35:34.369000Z",
+      "longitude": 72.907613003535,
+      "latitude": 19.120943465352,
+      "sha256": "ce8eb4c5b3b7b914bcd559b0c485f1f13db517087a6162b3dc6ddb4ed440501a",
+      "attribution": "4170586106297769 by agarcia (Mapillary), licensed under CC BY-SA 4.0; source https://www.mapillary.com/app/?pKey=4170586106297769",
+      "source_url": "https://www.mapillary.com/app/?pKey=4170586106297769",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/"
+    },
+    {
+      "image_id": "400583095089615",
+      "captured_at": "2022-05-15T04:00:09.538000Z",
+      "longitude": 72.911287299997,
+      "latitude": 19.123393699998,
+      "sha256": "27630265fd9749f16311eb86b8ca0116d3cc81b2f7b7a2de00ed7e36698bf97b",
+      "attribution": "400583095089615 by varunbhakhri (Mapillary), licensed under CC BY-SA 4.0; source https://www.mapillary.com/app/?pKey=400583095089615",
+      "source_url": "https://www.mapillary.com/app/?pKey=400583095089615",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/"
+    }
+  ]
+}
