@@ -1,0 +1,2 @@
+date,task_id,provider,model,purpose,artifact_or_output,notes
+2026-12-16,CL-D03-017,Meta,facebook/dinov2-small,Offline CPU facility image embedding,experiments/education/source-manifest.json,Revision ed25f3a31f01632728cabb09d1542f84ab7b0056; Apache-2.0; validation results in evidence/CL-D03-017.md

@@ -1,0 +1,5 @@
+# Optional CPU inference runtime, installed in the processor image by central integration.
+# The validated local benchmark used torch 2.2.2 and transformers 4.46.3 on Python 3.9.
+# The Python 3.12 container pin below requires its own integration verification.
+torch==2.6.0
+transformers==4.46.3
