@@ -12,3 +12,4 @@ date,task_id,provider,model,purpose,artifact_or_output,notes
 2026-12-15,CL-D03-012,Meta,facebook/dinov2-small@ed25f3a31f01632728cabb09d1542f84ab7b0056,Offline CPU similarity features for two attributed food photographs and a duplicate workflow,evidence/CL-D03-012.md,Apache-2.0; no food classifier or recognition confidence validated
 2026-12-15,CL-D03-012,OpenAI,Codex GPT-6,Nutrition implementation and test authoring,evidence/CL-D03-012.md,Exact reasoning effort unavailable
 2026-12-15,CL-D03-014,OpenAI,Codex (GPT-6 based; exact revision and reasoning effort not exposed),Implement and validate evidence-grounded civic intelligence,evidence/CL-D03-014.md,No local language model inference executed; Ollama adapter tested with a mock server
+2026-12-16,CL-D03-018,OpenAI,Codex (GPT-6 based; exact revision and reasoning effort not exposed),Implement and verify Development intelligence,evidence/CL-D03-018.md,Deterministic spectral processing; no inference model used
