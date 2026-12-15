@@ -23,6 +23,16 @@ def test_ndwi_formula_and_zero_denominator_leave_invalid_unknown():
     assert np.isnan(ndwi[0,1])
 
 
+def test_ndwi_excludes_negative_corrected_reflectance_without_clipping():
+    green=np.array([[.2,-.01,0.0]],dtype=np.float32)
+    nir=np.array([[.1,.02,0.0]],dtype=np.float32)
+    ndwi,valid=calculate_ndwi(green,nir,np.ones_like(green,dtype=bool))
+    assert valid.tolist()==[[True,False,False]]
+    assert ndwi[0,0] == pytest.approx(1/3,abs=1e-7)
+    assert np.isnan(ndwi[0,1]) and np.isnan(ndwi[0,2])
+    assert np.all((-1 <= ndwi[valid]) & (ndwi[valid] <= 1))
+
+
 def test_scl_and_raster_masks_exclude_cloud_invalid_and_nodata():
     scl=np.array([[2,4,5,6,3,8,11,0]],dtype=np.uint8)
     raster_mask=np.array([[255,1,1,1,1,1,1,1]],dtype=np.uint8)

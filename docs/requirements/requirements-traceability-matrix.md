@@ -68,4 +68,13 @@ The full satellite suite passed **50 tests, 0 failed** on 2026-12-12. These test
 
 ### CL-D01-006D integrated foundation status
 
-The local integrated diagnostic path exercises authentication, AOI validation, durable job submission/idempotency, backend-to-processor service identity, diagnostic execution, artifact checksum verification, and persisted artifact/evidence/finding retrieval. This is core infrastructure evidence only. It does not complete or validate any of the nine domain requirements; Water, Flood and Heat PoCs remain exploratory, and the remaining domain modules are not implemented. Common authentication, job, artifact, finding and evidence APIs are implemented as foundation capabilities, while production hardening, long-running recovery, and full OpenAPI conformance remain outstanding. See [CL-D01-006D integration evidence](../../evidence/CL-D01-006D.md) for executed checks and their limits.
+The earlier core diagnostic workflow is foundation evidence only. CL-D02-011 adds shared registrations, API route contracts, result adapters and frontend routes for Water, Flood, Heat and Atmosphere, but the current environment could not run the Compose stack. The current task therefore does not establish a domain end-to-end workflow or production acceptance. Water remains exploratory with corrected 16.0901% common coverage; Flood remains EXPLORATORY_ONLY with independent validation NOT_EXECUTED; Heat remains an exploratory surface-temperature overlay; Atmosphere remains exploratory AOT with only three common comparison cells and unresolved redistribution terms. The other five domains remain unimplemented. Authentication, jobs, artifact/findings/evidence and backend services remain foundation capabilities, while domain runtime integration is unverified. See [CL-D02-011 evidence](../../evidence/CL-D02-011.md).
+
+### CL-D02-011 domain integration status
+
+| Domain | Integration code status | Local real-data check | Workflow/production status |
+|---|---|---|---|
+| Water | Processor, API, result mapper and route registered | Cached real rasters reprocessed; 14,423 common cells, area conservation passed | No authenticated job/E2E run; exploratory, low 16.0901% comparison coverage |
+| Flood | Processor, API, result mapper and route registered | Existing cached real EOS-04 analysis available; no rerun in this task | No authenticated job/E2E run; EXPLORATORY_ONLY; independent accuracy NOT_EXECUTED |
+| Heat | Processor, API, result mapper and route registered | Cached real Landsat/Sentinel analysis results are documented in CL-D02-009 | No authenticated job/E2E run; EXPLORATORY_ONLY; polygon clipping yields a different denominator than the prior rectangular-window PoC |
+| Atmosphere | Processor, API, result mapper and route registered | No local granule products available in this checkout; no new download | No authenticated job/E2E run; 3 common cells in recorded pair; no reliable trend; redistribution terms unresolved |

@@ -94,6 +94,7 @@ def compact_result(metadata: dict[str, Any]) -> dict[str, Any]:
         "grid": metadata["input_validation"].get("grid"),
         "pixelAreaM2": metadata["pixel_area_m2"],
         "validAnalysisArea": areas["valid_analysis_area"],
+        "validCoveragePercent": metadata["input_validation"]["common_valid_observation_coverage_percent_of_aoi_pixels"],
         "unknownObservationArea": areas["unknown_observation_area"],
         "counts": classification["counts"],
         "potentialNewInundationArea": areas["potential_new_inundation_area"],

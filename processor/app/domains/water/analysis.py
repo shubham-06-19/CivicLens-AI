@@ -32,8 +32,20 @@ def reflectance(values: np.ndarray, scale: float, offset: float) -> np.ndarray:
 def calculate_ndwi(green: np.ndarray, nir: np.ndarray, valid: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     if green.shape != nir.shape or green.shape != valid.shape:
         raise ValueError("green, NIR, and validity arrays must have identical shapes")
+    # Float32 scale/offset arithmetic can put an exact theoretical zero a few
+    # ulps below zero (for example DN=1000 at scale .0001 and offset -.1).
+    # Normalize only this representational residual; physically negative values
+    # farther than one float32 epsilon remain invalid.
+    epsilon = np.finfo(np.float32).eps
+    green = np.where((green < 0) & (green >= -epsilon), 0.0, green)
+    nir = np.where((nir < 0) & (nir >= -epsilon), 0.0, nir)
     denominator = green + nir
-    valid = valid.astype(bool) & np.isfinite(green) & np.isfinite(nir) & np.isfinite(denominator) & (denominator != 0)
+    # NDWI is bounded in [-1, 1] only for non-negative band reflectances.
+    # Negative offset-corrected reflectance can make the denominator ill-conditioned
+    # and produce finite values outside that physical range; those observations are unknown.
+    # Use float32 epsilon because reflectance arrays and this sum are float32.
+    valid = (valid.astype(bool) & np.isfinite(green) & np.isfinite(nir) & np.isfinite(denominator)
+             & (green >= 0) & (nir >= 0) & (denominator > np.finfo(np.float32).eps))
     result = np.full(green.shape, np.nan, dtype=np.float32)
     np.divide(green - nir, denominator, out=result, where=valid)
     return result, valid
@@ -155,6 +167,12 @@ def analyze_arrays(green_dn: np.ndarray, nir_dn: np.ndarray, scl: np.ndarray,
     valid = make_valid_mask(green_mask, nir_mask, scl, scl_mask, geometry_mask)
     green = reflectance(green_dn, green_scale, green_offset)
     nir = reflectance(nir_dn, nir_scale, nir_offset)
+    candidate_valid = valid.copy()
+    epsilon = np.finfo(np.float32).eps
+    roundoff_reflectance = candidate_valid & (((green < 0) & (green >= -epsilon)) | ((nir < 0) & (nir >= -epsilon)))
+    negative_reflectance = candidate_valid & ((green < -epsilon) | (nir < -epsilon))
+    denominator = green + nir
+    near_zero_denominator = candidate_valid & (green >= 0) & (nir >= 0) & (denominator <= np.finfo(np.float32).eps)
     ndwi, valid = calculate_ndwi(green, nir, valid)
     mask = segment(ndwi, valid, threshold)
     area = pixel_area(profile["transform"])
@@ -185,6 +203,10 @@ def analyze_arrays(green_dn: np.ndarray, nir_dn: np.ndarray, scl: np.ndarray,
                "ndwi_statistics": ndwi_statistics,
                "ndwi_out_of_range_pixels": ndwi_out_of_range,
                "pixels_with_nonpositive_band_reflectance": nonpositive_reflectance,
+               "negative_reflectance_pixels": int(negative_reflectance.sum()),
+               "float32_roundoff_zeroed_band_values": int(roundoff_reflectance.sum()),
+               "near_zero_denominator_pixels": int(near_zero_denominator.sum()),
+               "invalid_reflectance_pixels": int(np.count_nonzero(candidate_valid & ~valid)),
                "reflectance_conversion": {"green": {"scale": green_scale, "offset": green_offset},
                                           "nir": {"scale": nir_scale, "offset": nir_offset},
                                           "applied_once": True},
@@ -192,9 +214,9 @@ def analyze_arrays(green_dn: np.ndarray, nir_dn: np.ndarray, scl: np.ndarray,
                "limitations": ["Exploratory NDWI threshold; not independently validated.",
                                "AOI may include land; area is not attributed exclusively to Powai Lake.",
                                "Invalid or cloud-obscured pixels remain unknown and are not extrapolated.",
-                               "The baseline scale/offset may yield negative reflectance; finite NDWI values outside [-1, 1] are retained by the existing PoC formula and need a domain-scientific review before accuracy claims.",
+                               "Pixels with negative corrected reflectance or a denominator no larger than float32 epsilon are excluded as unknown; NDWI is bounded only for non-negative reflectances.",
                                "Surface-water extent is not water volume or potable-water quality."],
-               "algorithm_id": "sentinel2-ndwi", "algorithm_version": "1.0.0"}
+               "algorithm_id": "sentinel2-ndwi", "algorithm_version": "1.1.0"}
     profile = dict(profile)
     _raster_bytes(output / "ndwi.tif", ndwi, profile, "float32", np.nan)
     _raster_bytes(output / "water-mask.tif", mask, profile, "uint8", UNKNOWN)

@@ -1,4 +1,4 @@
-export type Domain = 'water'|'flood'|'heat'|'nutrition'|'roads'|'intelligence'|'sanitation'|'education'|'development';
+export type Domain = 'water'|'flood'|'heat'|'atmosphere'|'nutrition'|'roads'|'intelligence'|'sanitation'|'education'|'development';
 export type JobState = 'QUEUED'|'RUNNING'|'RETRY_WAIT'|'SUCCEEDED'|'FAILED'|'CANCEL_REQUESTED'|'CANCELLED';
 export interface Problem { type:string; title:string; status:number; detail?:string; code:string; correlationId:string; retryable:boolean }
 export interface Job { jobId:string; state:JobState; progress:number; attempt:number; createdAt:string; error?:Problem|null; resultUrl?:string }

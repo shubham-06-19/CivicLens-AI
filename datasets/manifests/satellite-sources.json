@@ -128,7 +128,8 @@
     "net_change_m2": -55800,
     "percentage_change": -7.2149,
     "conservation_identity_passed": true,
-    "limitations": "Exploratory; no independently validated accuracy or lake boundary. Invalid pixels excluded; no causal inference."
+    "limitations": "Exploratory; no independently validated accuracy or lake boundary. Invalid pixels excluded; no causal inference.",
+    "superseded_by": "water_corrected_integrated_validation"
   },
   "flood_poc": {
     "status": "EXPLORATORY_ONLY",
@@ -500,6 +501,54 @@
       "Optical observation is three days after thermal observation.",
       "Optical bands and SCL were aggregated/resampled to 30 m; no finer thermal resolution is implied.",
       "Overlap is descriptive and does not establish causation."
+    ]
+  },
+  "water_corrected_integrated_validation": {
+    "task_id": "CL-D02-011",
+    "status": "EXPLORATORY_ONLY",
+    "threshold": 0.0,
+    "method": "Apply Sentinel-2 scale 0.0001 and offset -0.1 once; exclude corrected negative reflectances; normalize only float32 epsilon-sized negative roundoff at theoretical zero; reject denominator <= float32 epsilon; preserve other invalid observations as unknown.",
+    "observations": [
+      {
+        "scene_id": "S2C_43QBB_20250312_0_L2A",
+        "datetime": "2025-03-12T05:54:03.670000Z",
+        "valid_pixels": 14852,
+        "negative_reflectance_pixels_excluded": 74188,
+        "float32_roundoff_zeroed_band_values": 93,
+        "water_pixels": 17,
+        "water_area_m2": 1700,
+        "valid_coverage_percent": 16.568681042849654
+      },
+      {
+        "scene_id": "S2C_43QBB_20250322_0_L2A",
+        "datetime": "2025-03-22T05:54:03.900000Z",
+        "valid_pixels": 18570,
+        "negative_reflectance_pixels_excluded": 70453,
+        "float32_roundoff_zeroed_band_values": 62,
+        "water_pixels": 36,
+        "water_area_m2": 3600,
+        "valid_coverage_percent": 20.716429232811613
+      }
+    ],
+    "comparison": {
+      "common_valid_pixels": 14423,
+      "common_valid_coverage_percent": 16.090094713238656,
+      "earlier_water_area_m2": 1500,
+      "later_water_area_m2": 3400,
+      "stable_water_area_m2": 1200,
+      "expansion_area_m2": 2200,
+      "depletion_area_m2": 300,
+      "net_change_m2": 1900,
+      "conservation_identity_passed": true,
+      "ndwi_out_of_range_pixels": 0,
+      "comparable_observation_area_m2": 8963900
+    },
+    "limitations": [
+      "Low valid coverage after rejecting negative corrected reflectance.",
+      "Threshold 0.0 is exploratory and independently unvalidated.",
+      "No validated lake boundary; not lake-specific.",
+      "No inference of causal environmental change.",
+      "Cached local rasters and generated outputs are ignored and not distributed."
     ]
   }
 }

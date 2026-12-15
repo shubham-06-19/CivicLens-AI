@@ -2,7 +2,7 @@ openapi: 3.1.0
 info:
   title: CivicLens API
   version: 1.0.0
-  description: Proposed public contract; not an implemented service.
+  description: Shared public API contract. Domain status and acceptance evidence remain recorded per domain.
 servers:
   - url: /api/v1
 security:
@@ -15,7 +15,7 @@ paths:
         - in: path
           name: domain
           required: true
-          schema: {type: string, enum: [water, flood, heat, nutrition, roads, intelligence, sanitation, education, development]}
+          schema: {type: string, enum: [water, flood, heat, atmosphere, nutrition, roads, intelligence, sanitation, education, development]}
         - in: header
           name: Idempotency-Key
           required: true
@@ -82,6 +82,51 @@ paths:
             application/json:
               schema: {$ref: '#/components/schemas/Finding'}
         '404': {$ref: '#/components/responses/Problem'}
+  /water/analysis-requests:
+    post:
+      operationId: submitWaterAnalysis
+      parameters:
+        - {in: header, name: Idempotency-Key, required: true, schema: {type: string, minLength: 8, maxLength: 128}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/WaterAnalysisRequest'}
+      responses:
+        '202': {description: Water analysis queued}
+        '401': {$ref: '#/components/responses/Problem'}
+        '403': {$ref: '#/components/responses/Problem'}
+        '422': {$ref: '#/components/responses/Problem'}
+  /flood/runs:
+    post:
+      operationId: submitExploratoryFloodRun
+      parameters:
+        - {in: header, name: Idempotency-Key, required: true, schema: {type: string, minLength: 8, maxLength: 128}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/FloodRunRequest'}
+      responses:
+        '202': {description: Exploratory Flood run queued}
+        '401': {$ref: '#/components/responses/Problem'}
+        '403': {$ref: '#/components/responses/Problem'}
+        '422': {$ref: '#/components/responses/Problem'}
+  /atmosphere/analyses:
+    post:
+      operationId: submitAtmosphereAnalysis
+      parameters:
+        - {in: header, name: Idempotency-Key, required: true, schema: {type: string, minLength: 8, maxLength: 128}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/AtmosphereAnalysisRequest'}
+      responses:
+        '202': {description: Atmospheric analysis queued}
+        '401': {$ref: '#/components/responses/Problem'}
+        '403': {$ref: '#/components/responses/Problem'}
+        '422': {$ref: '#/components/responses/Problem'}
 components:
   securitySchemes:
     bearerAuth: {type: http, scheme: bearer, bearerFormat: JWT}
@@ -95,6 +140,35 @@ components:
         sourceObservationIds: {type: array, items: {type: string, format: uuid}, maxItems: 100}
         parameters: {type: object}
         parameterVersion: {type: string, minLength: 1, maxLength: 64}
+    WaterAnalysisRequest:
+      type: object
+      required: [areaId, startDate, endDate]
+      properties:
+        areaId: {type: string, format: uuid}
+        startDate: {type: string, format: date}
+        endDate: {type: string, format: date}
+        threshold: {type: number, minimum: -1, maximum: 1}
+        maxCloudCover: {type: number, minimum: 0, maximum: 100}
+    FloodRunRequest:
+      type: object
+      required: [areaId, baselineSceneId, eventSceneId, incidenceToleranceDeg, speckleFilter, waterThresholdOffsetDb, changePercentile]
+      properties:
+        areaId: {type: string, format: uuid}
+        baselineSceneId: {type: string}
+        eventSceneId: {type: string}
+        incidenceToleranceDeg: {type: number, enum: [1, 2, 3]}
+        speckleFilter: {type: string, enum: [none, median3-db]}
+        waterThresholdOffsetDb: {type: number, minimum: -1, maximum: 1}
+        changePercentile: {type: number, enum: [90, 95, 99]}
+        acquireBaseline: {type: boolean}
+    AtmosphereAnalysisRequest:
+      type: object
+      required: [areaId, observationDate, product]
+      properties:
+        areaId: {type: string, format: uuid}
+        observationDate: {type: string, format: date}
+        comparisonDate: {type: [string, 'null'], format: date}
+        product: {type: string, enum: [AEROSOL_OPTICAL_THICKNESS]}
     JobAccepted:
       type: object
       required: [jobId, state, statusUrl, correlationId]

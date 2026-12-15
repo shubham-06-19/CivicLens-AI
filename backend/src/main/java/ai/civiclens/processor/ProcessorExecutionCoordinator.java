@@ -7,6 +7,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
+import org.springframework.jdbc.core.JdbcTemplate;
 
 import java.time.Duration;
 import java.util.ArrayList;
@@ -24,11 +25,15 @@ public class ProcessorExecutionCoordinator {
     private final ResultPersistenceService results;
     private final ObjectMapper mapper;
     private final long pollIntervalMs;
+    private final List<DomainResultMapper> domainMappers;
+    private final JdbcTemplate jdbc;
 
     public ProcessorExecutionCoordinator(JobService jobs, ProcessorClient processor,
             ProcessorServiceTokenProvider tokens, ResultPersistenceService results,
-            ObjectMapper mapper, @Value("${civiclens.processor.poll-interval-ms:300}") long pollIntervalMs) {
-        this.jobs=jobs; this.processor=processor; this.tokens=tokens; this.results=results; this.mapper=mapper; this.pollIntervalMs=pollIntervalMs;
+            ObjectMapper mapper, List<DomainResultMapper> domainMappers, JdbcTemplate jdbc,
+            @Value("${civiclens.processor.poll-interval-ms:300}") long pollIntervalMs) {
+        this.jobs=jobs; this.processor=processor; this.tokens=tokens; this.results=results; this.mapper=mapper;
+        this.domainMappers=domainMappers; this.jdbc=jdbc; this.pollIntervalMs=pollIntervalMs;
     }
 
     @Scheduled(fixedDelayString="${civiclens.jobs.dispatch-interval-ms:1000}")
@@ -44,6 +49,13 @@ public class ProcessorExecutionCoordinator {
         try {
             Map<String,Object> input=mapper.readValue(job.input(), mapper.getTypeFactory().constructMapType(Map.class,String.class,Object.class));
             @SuppressWarnings("unchecked") Map<String,Object> parameters = input.get("parameters") instanceof Map<?,?> p ? (Map<String,Object>)p : Map.of();
+            parameters = new java.util.HashMap<>(parameters);
+            if (List.of("water","flood","heat","atmosphere").contains(job.domain())) {
+                Map<String,Object> trustedArea=jdbc.queryForObject("select ST_AsGeoJSON(a.boundary),ST_XMin(Box3D(a.boundary)),ST_YMin(Box3D(a.boundary)),ST_XMax(Box3D(a.boundary)),ST_YMax(Box3D(a.boundary)) from core.analysis_job j join core.area_of_interest a on a.id=j.area_id where j.id=?",
+                        (rs,row)->Map.of("geometry",readGeometry(rs.getString(1)),"bbox",List.of(rs.getDouble(2),rs.getDouble(3),rs.getDouble(4),rs.getDouble(5))),job.id());
+                parameters.put("geometry",trustedArea.get("geometry")); parameters.put("bbox",trustedArea.get("bbox"));
+                parameters.put("aoiGeometry",trustedArea.get("geometry")); parameters.put("aoiGeoJson",trustedArea.get("geometry"));
+            }
             boolean diagnostic="smoke".equals(job.domain());
             String processorDomain=diagnostic?"smoke":job.domain();
             String operation=diagnostic?"diagnostic":job.operation();
@@ -84,30 +96,33 @@ public class ProcessorExecutionCoordinator {
     private void persist(JobService.ClaimedJob job,ProcessorClient.ExecutionResult response) throws Exception {
         var outputArtifacts=response.outputArtifacts()==null?List.<ProcessorClient.ProcessorArtifact>of():response.outputArtifacts();
         List<ProcessorResultController.Artifact> artifacts=new ArrayList<>();
-        List<ProcessorResultController.Evidence> evidence=new ArrayList<>();
         for (var artifact:outputArtifacts) {
             if (artifact.key()==null) throw new IllegalArgumentException("Processor artifact key is missing");
             String name=artifact.key().substring(artifact.key().lastIndexOf('/')+1);
             artifacts.add(new ProcessorResultController.Artifact(artifact.key(),artifact.sha256(),artifact.byteSize(),artifact.mediaType(),name));
-            evidence.add(new ProcessorResultController.Evidence(artifact.key(),null,null,null,null,null,
-                    "diagnostic-output",artifact.sha256(),"{\"diagnosticOnly\":true}"));
         }
-        List<ProcessorResultController.Finding> findings=List.of();
-        if (!evidence.isEmpty()) {
-            String properties=mapper.writeValueAsString(response.result()==null?Map.of():response.result());
-            findings=List.of(new ProcessorResultController.Finding("foundation_diagnostic","exploratory",null,
-                    properties,0.0,"{\"scientificAnalysis\":false,\"scope\":\"diagnostic-only\"}",
-                    "foundation.processor-diagnostic","1.0",evidence));
+        if ("smoke".equals(job.domain())) {
+            List<ProcessorResultController.Evidence> evidence=ResultMappingSupport.artifactEvidence(artifacts,"diagnostic-output:",mapper);
+            var finding=new ProcessorResultController.Finding("foundation_diagnostic","exploratory",null,
+                    ResultMappingSupport.json(mapper,response.result()),0.0,"{\"scientificAnalysis\":false,\"scope\":\"diagnostic-only\"}",
+                    "foundation.processor-diagnostic","1.0",evidence);
+            results.persist(job.id(),new ProcessorResultController.Result(job.executionId(),WORKER,
+                    ResultMappingSupport.json(mapper,Map.of("diagnosticOnly",true,"result",response.result())),artifacts,List.of(finding)));
+            return;
         }
-        Map<String,Object> runtime=Map.of("diagnosticOnly",true,"processorState",response.state(),
-                "executionId",response.executionId().toString(),"result",response.result()==null?Map.of():response.result());
-        results.persist(job.id(),new ProcessorResultController.Result(job.executionId(),WORKER,
-                mapper.writeValueAsString(runtime),artifacts,findings));
+        DomainResultMapper domainMapper=domainMappers.stream().filter(candidate->candidate.supports(job.domain())).findFirst()
+                .orElseThrow(()->new IllegalStateException("No result mapper registered for processor domain"));
+        var mapped=domainMapper.map(job.executionId(),WORKER,response.result()==null?Map.of():response.result(),artifacts,mapper);
+        results.persist(job.id(),mapped);
     }
 
     private void failSafely(JobService.ClaimedJob job,String code,boolean retryable) {
         try { jobs.fail(job.id(),job.executionId(),WORKER,code,retryable); }
         catch (RuntimeException ex) { log.info("Job {} was already finalized or recovered",job.id()); }
+    }
+    private Object readGeometry(String value) {
+        try { return mapper.readValue(value,Object.class); }
+        catch (Exception ex) { throw new IllegalStateException("Stored AOI geometry is invalid",ex); }
     }
     private String safeCode(String code) { return code!=null&&code.matches("[A-Z0-9_]{1,80}")?code:"PROCESSING_FAILED"; }
 }

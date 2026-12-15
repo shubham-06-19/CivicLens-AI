@@ -22,11 +22,11 @@ public class ResultPersistenceService {
     private final JdbcTemplate jdbc;
     private final ArtifactStore store;
     private final ObjectMapper mapper;
+    private final List<DomainResultPersistenceHook> domainHooks;
 
-    public ResultPersistenceService(JdbcTemplate jdbc, ArtifactStore store, ObjectMapper mapper) {
-        this.jdbc = jdbc;
-        this.store = store;
-        this.mapper = mapper;
+    public ResultPersistenceService(JdbcTemplate jdbc, ArtifactStore store, ObjectMapper mapper,
+            List<DomainResultPersistenceHook> domainHooks) {
+        this.jdbc = jdbc; this.store = store; this.mapper = mapper; this.domainHooks = domainHooks;
     }
 
     @Transactional
@@ -75,6 +75,7 @@ public class ResultPersistenceService {
         jdbc.update("insert into core.processor_result(execution_id,payload_sha256) values(?,?)",
                 result.executionId(), payloadHash);
         persistFindings(jobId, job.domain(), result.findings(), artifactIds);
+        for (var hook : domainHooks) if (hook.supports(job.domain())) hook.persist(jobId, result.resultJson());
 
         int executionUpdated = jdbc.update("""
                 update core.analysis_execution set status='SUCCEEDED',finished_at=now(),runtime_metadata=?::jsonb

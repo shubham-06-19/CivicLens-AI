@@ -1,0 +1,107 @@
+{
+  "provider": "Copernicus Sentinel-5P TROPOMI via S5P-PAL",
+  "catalogue": "https://data-portal.s5p-pal.com/api/s5p-l2",
+  "collection": "L2__AER_OT",
+  "product": "Aerosol Optical Thickness",
+  "aoi_bbox_wgs84": [
+    72.35,
+    18.45,
+    73.55,
+    19.55
+  ],
+  "measurement": "aerosol optical thickness",
+  "wavelength_nm": 494,
+  "units": "1",
+  "native_footprint_km": [
+    5.6,
+    3.6
+  ],
+  "aggregation_grid": {
+    "crs": "EPSG:32643",
+    "cell_size_m": 5000
+  },
+  "auth_test": "Unauthenticated STAC search and HTTPS product retrieval succeeded",
+  "licensing": "Portal identifies modified Copernicus Sentinel data and displays all rights reserved; raw and derived redistribution not cleared.",
+  "quality_policy": "Use qa_value > 0.5 if populated; if unavailable, accept only exact processing_quality_flags == 0 per product manual. All other values remain invalid.",
+  "observations": [
+    {
+      "role": "baseline",
+      "scene_id": "S5P_PAL__L2__AER_OT_20251001T081328_20251001T095458_41285_03_020300_20251010T011226",
+      "observed_at": "2025-10-01T08:13:28Z",
+      "orbit": 41285,
+      "processor_version": "02.03.00",
+      "bytes": 138777479,
+      "sha256": "b17e104b87cc17e5665caecb71a8300b59f1e2c3297920bf5d50b391accaf60a",
+      "aoi_source_pixels": 243,
+      "valid_source_pixels": 4,
+      "valid_source_coverage": 0.0164609053,
+      "valid_grid_cells": 4,
+      "aot_statistics": {
+        "min": 0.6001931429,
+        "max": 0.6982991695,
+        "mean": 0.6347095221,
+        "median": 0.620172888,
+        "p95": 0.6869161159
+      },
+      "median_precision": 0.4906675667
+    },
+    {
+      "role": "event",
+      "scene_id": "S5P_PAL__L2__AER_OT_20251017T081128_20251017T095258_41512_03_020300_20251026T001343",
+      "observed_at": "2025-10-17T08:11:28Z",
+      "orbit": 41512,
+      "processor_version": "02.03.00",
+      "bytes": 130664822,
+      "sha256": "eb46c851906b4bb635f3351247725d5c3d990284a0d04879dbf60f2671308422",
+      "aoi_source_pixels": 245,
+      "valid_source_pixels": 143,
+      "valid_source_coverage": 0.5836734694,
+      "valid_grid_cells": 143,
+      "grid_coverage": 0.22,
+      "aot_statistics": {
+        "min": 0.3406049311,
+        "max": 0.8120064735,
+        "mean": 0.5150939255,
+        "median": 0.4991157651,
+        "p95": 0.7234247565
+      },
+      "median_precision": 0.4203407168,
+      "relative_hotspot_threshold": 0.5803669095,
+      "relative_hotspot_cells": 36
+    }
+  ],
+  "comparison": {
+    "observation_interval_days": 16,
+    "orbit_number_difference": 227,
+    "common_valid_grid_cells": 3,
+    "common_coverage": 0.0046153846,
+    "event_minus_baseline_mean": -0.1494010091,
+    "event_minus_baseline_median": -0.1702062786,
+    "interpretation": "Descriptive only; common coverage is too sparse for a reliable regional trend."
+  },
+  "transfer": {
+    "total_bytes": 269442301,
+    "download_seconds_sum": 28.865,
+    "analysis_seconds": 1.954
+  },
+  "excluded_products": [
+    "NO2",
+    "SO2",
+    "CO",
+    "O3",
+    "AAI",
+    "CAMS PM2.5/PM10",
+    "INSAT-3DS fog/smoke"
+  ],
+  "raw_products_and_outputs": "Ignored local output only; not distributed with source.",
+  "shared_integration": {
+    "task_id": "CL-D02-011",
+    "processor_registered": true,
+    "backend_operation_and_result_mapper_registered": true,
+    "frontend_route_registered": true,
+    "end_to_end_runtime_verified": false,
+    "reason": "Docker daemon socket unavailable in current execution environment; source granules are not present in this checkout local output.",
+    "comparison_interpretation": "3 common 5 km cells (0.46%); descriptive only, no reliable regional trend.",
+    "redistribution_rights": "Unresolved; retain products and derivatives locally."
+  }
+}

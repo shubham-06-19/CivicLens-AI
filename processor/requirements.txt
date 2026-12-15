@@ -8,3 +8,4 @@ pyproj==3.7.1
 shapely==2.1.0
 Pillow==11.1.0
 ImageHash==4.3.2
+netCDF4==1.7.2

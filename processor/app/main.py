@@ -1,4 +1,4 @@
-"""Private internal processing API; execution is asynchronous and diagnostic only."""
+"""Private asynchronous processing API with explicit domain processor registration."""
 import asyncio, os, uuid, json, base64, logging
 from datetime import datetime, timezone
 from fastapi import FastAPI, Header, HTTPException
@@ -53,6 +53,17 @@ async def diagnostic(req, context):
     return {"diagnostic":True,"output_artifacts":[ref.model_dump()]}
 registry.register("smoke","diagnostic",diagnostic)
 
+# Domain registrations are explicit and share the same scoped artifact store.
+from app.domains.water.processor import process_water
+from app.domains.flood.processor import register as register_flood
+from app.domains.heat.plugin import register as register_heat
+from app.domains.atmosphere.processor import register_atmosphere_processors
+
+registry.register("water", "analysis", process_water)
+register_flood(registry, store)
+register_heat(registry)
+register_atmosphere_processors(registry, store)
+
 class Context:
     def __init__(self, req): self.execution_id=req.execution_id; self.correlation_id=req.correlation_id
     def check_cancelled(self): return None
@@ -70,7 +81,7 @@ async def run(req, result):
     except ProcessorError as e:
         result.state=ExecutionState.FAILED; result.error=ProcessingError(code=e.code,safe_message=e.safe_message,retryable=e.retryable,correlation_id=req.correlation_id)
     except Exception:
-        logger.exception("Diagnostic or processor execution failed for %s", req.execution_id)
+        logger.exception("Processor execution failed for %s", req.execution_id)
         result.state=ExecutionState.FAILED; result.error=ProcessingError(code="PROCESSING_FAILED",safe_message="Processor failed",correlation_id=req.correlation_id)
 
 @app.get("/health/live")

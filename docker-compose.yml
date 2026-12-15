@@ -69,8 +69,12 @@ services:
       PROCESSOR_CLIENT_SECRET: ${PROCESSOR_CLIENT_SECRET:?Run scripts/setup/bootstrap-local.sh first}
       PROCESSOR_TIMEOUT_SECONDS: 900
       MAX_CONCURRENT_EXECUTIONS: 1
+      HEAT_INPUT_ROOT: /opt/civiclens/satellite/output/heat
+      FLOOD_EXPERIMENTS_DIR: /opt/civiclens/satellite
+      FLOOD_RASTER_DIR: /opt/civiclens/satellite/output/flood/rasters
     volumes:
       - artifacts:/var/lib/civiclens/artifacts
+      - ./experiments/satellite:/opt/civiclens/satellite:ro
     depends_on:
       keycloak-bootstrap: {condition: service_completed_successfully}
     expose: ["8000"]

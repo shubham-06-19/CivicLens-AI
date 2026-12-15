@@ -4,19 +4,23 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
+import ai.civiclens.processor.DomainResultPersistenceHook;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.Map;
 import java.util.UUID;
 
 /** Heat-specific durable summary index; the core callback owns generic findings and artifacts. */
 @Service
-public class HeatAnalysisPersistenceService {
+public class HeatAnalysisPersistenceService implements DomainResultPersistenceHook {
     private final JdbcTemplate jdbc;
     private final ObjectMapper mapper;
     public HeatAnalysisPersistenceService(JdbcTemplate jdbc, ObjectMapper mapper) { this.jdbc = jdbc; this.mapper = mapper; }
 
+    @Override public boolean supports(String domain) { return "heat".equals(domain); }
+    @Override public void persist(UUID jobId, String summaryJson) { persistSummary(jobId, summaryJson); }
+
     @Transactional
-    public void persist(UUID jobId, String summaryJson) {
+    public void persistSummary(UUID jobId, String summaryJson) {
         try {
             Map<String, Object> summary = mapper.readValue(summaryJson, new TypeReference<>() {});
             HeatResultMapper.validateObservationDates(summary);
