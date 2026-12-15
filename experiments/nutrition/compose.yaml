@@ -1,0 +1,104 @@
+name: civiclens-nutrition
+services:
+  database:
+    image: postgis/postgis:17-3.5
+    platform: linux/amd64
+    environment:
+      POSTGRES_DB: civiclens
+      POSTGRES_USER: civiclens
+      POSTGRES_PASSWORD: ${DATABASE_PASSWORD:?Generate the local Nutrition environment}
+    volumes: [nutrition-db:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U civiclens -d civiclens"]
+      interval: 5s
+      retries: 30
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.3.3
+    command: ["start-dev", "--import-realm", "--http-port=8080", "--hostname=http://localhost:19180", "--hostname-strict=false"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?Generate the local Nutrition environment}
+      KC_HEALTH_ENABLED: "true"
+    ports: ["127.0.0.1:19180:8080"]
+    volumes: [../../infrastructure/docker/keycloak/realm:/opt/keycloak/data/import:ro]
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/9000'"]
+      interval: 5s
+      retries: 40
+      start_period: 30s
+  keycloak-bootstrap:
+    image: python:3.12.9-slim
+    entrypoint: ["python", "/bootstrap/bootstrap.py"]
+    depends_on: {keycloak: {condition: service_healthy}}
+    environment:
+      KEYCLOAK_BASE_URL: http://keycloak:8080
+      KEYCLOAK_ADMIN_USERNAME: admin
+      KEYCLOAK_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?Generate the local Nutrition environment}
+      PROCESSOR_CLIENT_SECRET: ${PROCESSOR_CLIENT_SECRET:?Generate the local Nutrition environment}
+      DEV_ANALYST_USERNAME: ${DEV_ANALYST_USERNAME:-nutrition-analyst}
+      DEV_ANALYST_PASSWORD: ${DEV_ANALYST_PASSWORD:?Generate the local Nutrition environment}
+      DEV_VIEWER_USERNAME: ${DEV_VIEWER_USERNAME:-nutrition-viewer}
+      DEV_VIEWER_PASSWORD: ${DEV_VIEWER_PASSWORD:?Generate the local Nutrition environment}
+      FRONTEND_PUBLIC_ORIGINS: http://localhost:15973
+    volumes: [../../infrastructure/docker/keycloak/bootstrap.py:/bootstrap/bootstrap.py:ro]
+    restart: "no"
+  processor:
+    build: {context: ../.., dockerfile: processor/app/domains/nutrition/Dockerfile}
+    environment:
+      ARTIFACT_ROOT: /var/lib/civiclens/artifacts
+      NUTRITION_SUBMISSION_KEY: ${NUTRITION_SUBMISSION_KEY:?Generate the local Nutrition environment}
+      HF_HOME: /models/hf-cache
+      OIDC_ISSUER: http://localhost:19180/realms/civiclens
+      PROCESSOR_TOKEN_INTROSPECTION_URL: http://keycloak:8080/realms/civiclens/protocol/openid-connect/token/introspect
+      PROCESSOR_CLIENT_ID: civiclens-backend
+      PROCESSOR_CLIENT_SECRET: ${PROCESSOR_CLIENT_SECRET:?Generate the local Nutrition environment}
+      PROCESSOR_TIMEOUT_SECONDS: 900
+      MAX_CONCURRENT_EXECUTIONS: 1
+    volumes:
+      - nutrition-artifacts:/var/lib/civiclens/artifacts
+      - ${NUTRITION_HF_CACHE:?Set the path to the existing visual model cache}:/models/hf-cache:ro
+    depends_on: {keycloak-bootstrap: {condition: service_completed_successfully}}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/ready',timeout=2)"]
+      interval: 10s
+      retries: 10
+  backend:
+    build: {context: ../.., dockerfile: backend/Dockerfile}
+    environment:
+      NUTRITION_SUBMISSION_KEY: ${NUTRITION_SUBMISSION_KEY:?Generate the local Nutrition environment}
+      JAVA_TOOL_OPTIONS: -Djava.awt.headless=true
+      DATABASE_URL: jdbc:postgresql://database:5432/civiclens
+      DATABASE_USER: civiclens
+      DATABASE_PASSWORD: ${DATABASE_PASSWORD:?Generate the local Nutrition environment}
+      OIDC_ISSUER_URI: http://localhost:19180/realms/civiclens
+      OIDC_JWK_SET_URI: http://keycloak:8080/realms/civiclens/protocol/openid-connect/certs
+      OIDC_AUDIENCE: civiclens-api
+      OIDC_PRINCIPAL_CLAIM: civiclens_subject
+      ARTIFACT_ROOT: /var/lib/civiclens/artifacts
+      PROCESSOR_BASE_URL: http://processor:8000
+      PROCESSOR_TOKEN_URL: http://keycloak:8080/realms/civiclens/protocol/openid-connect/token
+      PROCESSOR_CLIENT_ID: civiclens-backend
+      PROCESSOR_CLIENT_SECRET: ${PROCESSOR_CLIENT_SECRET:?Generate the local Nutrition environment}
+      PROCESSOR_CALLBACK_SECRET: ${PROCESSOR_CALLBACK_SECRET:?Generate the local Nutrition environment}
+      CIVICLENS_JOBS_DISPATCH_INTERVAL_MS: 1000
+    volumes: [nutrition-artifacts:/var/lib/civiclens/artifacts]
+    ports: ["127.0.0.1:19080:8080"]
+    depends_on:
+      database: {condition: service_healthy}
+      keycloak-bootstrap: {condition: service_completed_successfully}
+      processor: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "http://127.0.0.1:8080/actuator/health/readiness"]
+      interval: 10s
+      retries: 15
+      start_period: 45s
+  frontend:
+    build:
+      context: ../..
+      dockerfile: frontend/src/features/nutrition/Dockerfile
+      args: {VITE_OIDC_ISSUER: "http://localhost:19180/realms/civiclens"}
+    ports: ["127.0.0.1:15973:5173"]
+    depends_on: {backend: {condition: service_healthy}}
+volumes:
+  nutrition-db:
+  nutrition-artifacts:

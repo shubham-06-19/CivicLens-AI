@@ -1,0 +1,42 @@
+{
+  "model": {
+    "id": "facebook/dinov2-small",
+    "revision": "ed25f3a31f01632728cabb09d1542f84ab7b0056",
+    "license": "Apache-2.0",
+    "purpose": "CPU image similarity only",
+    "source": "https://huggingface.co/facebook/dinov2-small"
+  },
+  "validation_images": [
+    {
+      "file": "INDIAN_FOOD.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:INDIAN_FOOD.jpg",
+      "author": "Anushtha Raghuwanshi",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "description": "Indian thali",
+      "changes": "Original downloaded for local validation",
+      "sha256": "659c7f0ce7cc7a3d52465cbf99913be79ecbca3e52881d0e12b2a0fa23bdab20",
+      "bytes": 1117217,
+      "dimensions": [
+        1080,
+        1699
+      ]
+    },
+    {
+      "file": "Indian_homemade_thali.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Indian_homemade_thali.jpg",
+      "author": "Radhika41",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "description": "Indian homemade thali",
+      "changes": "Original downloaded for local validation",
+      "sha256": "52a74470400721618580d1aa5f0827943f6dc7a62524bbb9c21c04971dad47bd",
+      "bytes": 253076,
+      "dimensions": [
+        960,
+        1280
+      ]
+    }
+  ],
+  "food_classification_status": "DOMAIN_CLASSIFICATION_NOT_VALIDATED"
+}
