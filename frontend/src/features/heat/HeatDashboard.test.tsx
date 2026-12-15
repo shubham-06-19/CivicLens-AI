@@ -10,12 +10,19 @@ describe('Heat dashboard',()=>{
  it('submits AOI and date window using the common heat analysis API',async()=>{
   const area={id:'area-1',name:'Powai',geometry:{type:'Polygon' as const,coordinates:[[[72.89,19.11],[72.93,19.11],[72.93,19.15],[72.89,19.15],[72.89,19.11]]]}};
   render(<HeatDashboard area={area} token="test-token"/>);
-  fireEvent.click(screen.getByRole('button',{name:'Run Heat analysis'}));
+  expect(screen.getByText('Cached real observations: Landsat 8 2025-03-09 and Sentinel-2 2025-03-12. This run uses local data without provider acquisition.')).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button',{name:'Run cached Heat analysis'}));
   await waitFor(()=>expect(submit).toHaveBeenCalledTimes(1));
   const [domain,request,token]=submit.mock.calls[0];
   expect(domain).toBe('heat');expect(token).toBe('test-token');
-  expect(request.areaId).toBe('area-1');expect(request.parameters.startDate).toBe('2025-03-01');
-  expect(request.parameters.aoiGeoJson).toEqual(area.geometry);
+  expect(request).toMatchObject({
+   areaId:'area-1',
+   parameterVersion:'heat-v1',
+   parameters:{
+    startDate:'2025-03-01',endDate:'2025-03-12',acquire:false,
+    maximumTemporalOffsetDays:5,aoiGeoJson:area.geometry,
+   },
+  });
  });
  it('offers thermal, vegetation, hotspot and overlap layer choices',()=>{
   render(<HeatDashboard/>);
