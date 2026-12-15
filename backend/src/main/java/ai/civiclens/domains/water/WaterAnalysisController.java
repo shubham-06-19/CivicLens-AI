@@ -77,16 +77,16 @@ public class WaterAnalysisController {
     @PreAuthorize("hasAnyRole('VIEWER','ANALYST','REVIEWER','ADMIN')")
     public Analysis detail(@PathVariable UUID jobId, Authentication auth) {
         try {
-            Map<String,Object> row=jdbc.queryForMap("select r.area_id,j.state,r.start_date,r.end_date,r.threshold,r.max_cloud_cover,wr.summary::text,wr.comparison::text from water.analysis_request r join core.analysis_job j on j.id=r.job_id left join water.analysis_result wr on wr.job_id=r.job_id where r.job_id=?",jobId);
+            Map<String,Object> row=jdbc.queryForMap("select r.area_id,j.state,r.start_date::text start_date,r.end_date::text end_date,r.threshold,r.max_cloud_cover,wr.summary::text,wr.comparison::text from water.analysis_request r join core.analysis_job j on j.id=r.job_id left join water.analysis_result wr on wr.job_id=r.job_id where r.job_id=?",jobId);
             requireArea((UUID)row.get("area_id"),auth);
-            return analysis(jobId,(String)row.get("state"),(LocalDate)row.get("start_date"),(LocalDate)row.get("end_date"),
+            return analysis(jobId,(String)row.get("state"),LocalDate.parse((String)row.get("start_date")),LocalDate.parse((String)row.get("end_date")),
                     ((Number)row.get("threshold")).doubleValue(),((Number)row.get("max_cloud_cover")).doubleValue(),
                     (String)row.get("summary"),(String)row.get("comparison"));
         } catch (org.springframework.dao.EmptyResultDataAccessException ex) { throw new ResponseStatusException(HttpStatus.NOT_FOUND); }
     }
 
     private Analysis analysis(UUID job, String state, LocalDate start, LocalDate end, double threshold, double cloud, String summary, String comparison) {
-        List<Map<String,Object>> artifacts=jdbc.query("select a.id,a.name,a.media_type from core.artifact a join core.analysis_job_artifact ja on ja.artifact_id=a.id where ja.job_id=? order by a.name",(rs,row)->Map.of("id",rs.getObject(1,UUID.class),"name",rs.getString(2),"mediaType",rs.getString(3)),job);
+        List<Map<String,Object>> artifacts=jdbc.query("select a.id,regexp_replace(a.storage_key,'^.*/',''),a.media_type from core.artifact a join core.analysis_job_artifact ja on ja.artifact_id=a.id where ja.job_id=? order by a.storage_key",(rs,row)->Map.of("id",rs.getObject(1,UUID.class),"name",rs.getString(2),"mediaType",rs.getString(3)),job);
         return new Analysis(job,state,start,end,threshold,cloud,readTreeOrNull(summary),readTreeOrNull(comparison),artifacts);
     }
     private JsonNode readJson(String value){try{return mapper.readTree(value);}catch(Exception ex){throw new IllegalStateException(ex);}}

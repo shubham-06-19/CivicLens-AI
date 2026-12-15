@@ -1,4 +1,6 @@
 import json
+import asyncio
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
@@ -7,6 +9,7 @@ from app.core.errors import ProcessorError
 from app.domains.atmosphere.aot import AotGranule, aggregate_projected, compare_grids, read_granule, select_wavelength, valid_aot_mask
 from app.domains.atmosphere.analysis import hotspot_mask, summarize, write_outputs
 from app.domains.atmosphere.processor import _hotspot_geometry_geojson, validate_parameters
+from app.domains.atmosphere import processor as atmosphere_processor
 
 
 def granule(values, qa=None, observed="2025-01-17T06:42:47Z"):
@@ -161,3 +164,20 @@ def test_only_verified_product_and_bounded_dates_are_accepted():
         validate_parameters({"product": "AEROSOL_OPTICAL_THICKNESS", "observationDate": "bad"})
     with pytest.raises(ProcessorError):
         validate_parameters({"product": "AEROSOL_OPTICAL_THICKNESS", "observationDate": "2025-02-31"})
+
+
+def test_processor_reads_hotspot_geometry_before_temporary_outputs_are_removed(monkeypatch):
+    source = granule([[.1, .2], [.3, .7]])
+    monkeypatch.setattr(atmosphere_processor, "_search", lambda *_: {"id": "scene-test", "observed_at": source.observed_at, "orbit": 1})
+    monkeypatch.setattr(atmosphere_processor, "_download", lambda *_: (10, "a" * 64))
+    monkeypatch.setattr(atmosphere_processor, "read_granule", lambda *_: source)
+    class Store:
+        def put(self, key, data, media, artifact_id):
+            return SimpleNamespace(model_dump=lambda: {"key": key, "artifact_id": artifact_id,
+                "sha256": "b" * 64, "media_type": media})
+    request = SimpleNamespace(parameters={"product": "AEROSOL_OPTICAL_THICKNESS", "observationDate": "2025-01-17",
+        "bbox": [72.35, 18.45, 73.55, 19.55]}, job_id="job", execution_id="execution")
+    result = asyncio.run(atmosphere_processor.process_atmosphere(request, SimpleNamespace(check_cancelled=lambda: None), Store()))
+    assert result["finding"]["geometryGeoJson"] is not None
+    assert result["output_artifacts"]
+    json.dumps(result, allow_nan=False)  # The HTTP result must not contain a circular reference.

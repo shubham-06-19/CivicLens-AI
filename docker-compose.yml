@@ -47,6 +47,7 @@ services:
       KEYCLOAK_ADMIN_USERNAME: ${KEYCLOAK_ADMIN_USERNAME:-admin}
       KEYCLOAK_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?Run scripts/setup/bootstrap-local.sh first}
       PROCESSOR_CLIENT_SECRET: ${PROCESSOR_CLIENT_SECRET:?Run scripts/setup/bootstrap-local.sh first}
+      FRONTEND_PUBLIC_ORIGINS: ${FRONTEND_PUBLIC_ORIGINS:-http://localhost:5173,http://127.0.0.1:5173}
       DEV_ANALYST_USERNAME: ${DEV_ANALYST_USERNAME:-civiclens-analyst}
       DEV_ANALYST_PASSWORD: ${DEV_ANALYST_PASSWORD:?Run scripts/setup/bootstrap-local.sh first}
       DEV_VIEWER_USERNAME: ${DEV_VIEWER_USERNAME:-civiclens-viewer}

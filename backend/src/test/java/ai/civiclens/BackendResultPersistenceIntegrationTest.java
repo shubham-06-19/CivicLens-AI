@@ -50,14 +50,14 @@ class BackendResultPersistenceIntegrationTest {
         assertEquals(submitted.id(), claimed.id());
         byte[] bytes = "real test artifact bytes".getBytes(StandardCharsets.UTF_8);
         var stored = store.put("job-" + submitted.id(), "water", "summary.json", "application/json", new ByteArrayInputStream(bytes), 4096);
-        var finding = new ProcessorResultController.Finding("water_extent", "exploratory", POLYGON,
+        var finding = new ProcessorResultController.Finding("surface_water_extent", "exploratory", POLYGON,
                 "{\"areaSqm\":12}", 0.95, "{\"method\":\"exploratory\"}", "water-ndwi", "1.0",
                 List.of(new ProcessorResultController.Evidence(stored.storageKey(), null, null, null, null, null,
                         "derived-raster", stored.sha256(), "{}"),
                         new ProcessorResultController.Evidence(null, "test-provider", "observation-" + UUID.randomUUID(),
                                 "2025-03-12T00:00:00Z", "test-license", "Test attribution", "source-observation", null, "{}")));
         var artifact = new ProcessorResultController.Artifact(stored.storageKey(), stored.sha256(), stored.byteSize(), stored.mediaType(), "summary.json");
-        var result = new ProcessorResultController.Result(claimed.executionId(), "worker-r3", "{\"runtimeMs\":7}", List.of(artifact), List.of(finding));
+        var result = new ProcessorResultController.Result(claimed.executionId(), "worker-r3", "{\"summary\":{},\"observations\":[{\"scene_id\":\"test\"}],\"runtimeMs\":7}", List.of(artifact), List.of(finding));
 
         results.persist(submitted.id(), result);
         results.persist(submitted.id(), result);
@@ -69,8 +69,13 @@ class BackendResultPersistenceIntegrationTest {
         assertEquals(1, jdbc.queryForObject("select count(*) from core.source_observation",Integer.class));
         assertEquals(1, jdbc.queryForObject("select count(*) from core.processor_result where execution_id=?", Integer.class, claimed.executionId()));
         UUID findingId=jdbc.queryForObject("select id from core.finding where job_id=?",UUID.class,submitted.id());
+        mvc.perform(get("/api/v1/water/analysis-requests/{id}",submitted.id()).with(SecurityMockMvcRequestPostProcessors.jwt().jwt(jwt->jwt.subject("result-owner")).authorities(()->"ROLE_VIEWER")))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.artifacts[0].name").value("summary.json"));
         mvc.perform(get("/api/v1/findings/{id}",findingId).with(SecurityMockMvcRequestPostProcessors.jwt().jwt(jwt->jwt.subject("result-owner")).authorities(()->"ROLE_VIEWER")))
-                .andExpect(status().isOk()).andExpect(jsonPath("$.provenance.length()").value(2));
+                .andExpect(status().isOk()).andExpect(jsonPath("$.provenance.length()").value(2))
+                .andExpect(jsonPath("$.values.areaSqm").value(12))
+                .andExpect(jsonPath("$.uncertainty.method").value("exploratory"))
+                .andExpect(jsonPath("$.provenance[0].details").isMap());
         mvc.perform(get("/api/v1/artifacts/{id}/content", jdbc.queryForObject("select id from core.artifact where storage_key=?", UUID.class, stored.storageKey()))
                         .with(SecurityMockMvcRequestPostProcessors.jwt().jwt(jwt -> jwt.subject("result-owner")).authorities(() -> "ROLE_VIEWER")))
                 .andExpect(status().isOk());
@@ -78,7 +83,7 @@ class BackendResultPersistenceIntegrationTest {
                         .with(SecurityMockMvcRequestPostProcessors.jwt().jwt(jwt -> jwt.subject("another-user")).authorities(() -> "ROLE_VIEWER")))
                 .andExpect(status().isNotFound());
         assertTrue(jdbc.queryForObject("select count(*) from core.audit_event where action in ('finding.read','artifact.downloaded')",Integer.class)>=2);
-        var changedDuplicate = new ProcessorResultController.Result(claimed.executionId(), "worker-r3", "{\"runtimeMs\":8}", List.of(artifact), List.of(finding));
+        var changedDuplicate = new ProcessorResultController.Result(claimed.executionId(), "worker-r3", "{\"summary\":{},\"observations\":[{\"scene_id\":\"test\"}],\"runtimeMs\":8}", List.of(artifact), List.of(finding));
         assertThrows(ResultPersistenceService.JobExecutionConflictException.class, () -> results.persist(submitted.id(), changedDuplicate));
     }
 
@@ -144,5 +149,9 @@ class BackendResultPersistenceIntegrationTest {
         jdbc.update("insert into core.area_of_interest(id,name,boundary,created_by) values(?,?,ST_Multi(ST_SetSRID(ST_GeomFromGeoJSON(?),4326)),?)", id, "integration", POLYGON, owner);
         return id;
     }
-    private JobService.JobReceipt job(UUID area, String key) { return jobs.submit("water", area, key, "v1", Map.of("threshold", 0), "test-correlation"); }
+    private JobService.JobReceipt job(UUID area, String key) {
+        var receipt=jobs.submit("water", area, key, "v1", Map.of("threshold", 0), "test-correlation");
+        jdbc.update("insert into water.analysis_request(job_id,area_id,start_date,end_date,created_by) values(?,?,'2025-03-12','2025-03-22','test-owner') on conflict do nothing",receipt.id(),area);
+        return receipt;
+    }
 }

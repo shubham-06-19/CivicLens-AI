@@ -25,3 +25,7 @@ Result publication remains fenced by the existing execution id, worker, lease ep
 ## Execution status
 
 Static contract registration, backend Maven verification, frontend tests/build, Compose configuration parsing, and cached Water comparison were checked in CL-D02-011. The Docker daemon socket was missing in that execution environment, so Compose containers, database migrations, OIDC and authenticated cross-service domain workflows were not run. Module readiness remains conditional on those end-to-end checks.
+
+### Runtime verification
+
+The subsequent [CL-D02-011-R2 record](../../evidence/CL-D02-011-R2.md) records successful authenticated jobs for all four domains, including artifact integrity and persisted findings/evidence. Browser sign-in and safe return were checked on both local origins. These are integration checks of exploratory workflows, not scientific validation or production acceptance.

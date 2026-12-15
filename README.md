@@ -72,6 +72,8 @@ These are integration task runtime targets. See the deployment architecture and 
 
 For a local stack, run `scripts/setup/bootstrap-local.sh`, then `docker compose up --build -d`. Run `docker compose --profile test run --build --rm backend-integration-tests` for real PostGIS tests and `python3 scripts/testing/e2e-diagnostic.py` for the end-to-end path. The local Keycloak realm uses browser authorization-code/PKCE; the CLI harness uses a separate local-only test client. Stop with `docker compose down`; retain or remove persistent volumes explicitly with Docker Compose options. Operational notes are in [`docs/architecture/deployment-and-data-flow.md`](docs/architecture/deployment-and-data-flow.md). `.env` is ignored; bootstrap preserves existing provider credentials and appends generated local secrets only when missing. Read [`AGENTS.md`](AGENTS.md) before contributing.
 
+Local browser sign-in returns through `/auth/callback` on `http://localhost:5173` or `http://127.0.0.1:5173`. Keycloak bootstrap reconciles the existing frontend client as well as the imported realm. To use a different origin, set `FRONTEND_PUBLIC_ORIGINS` to a comma-separated list of explicit origins (HTTPS outside loopback), configure the frontend's OIDC issuer as appropriate, and rerun `docker compose up --force-recreate keycloak-bootstrap`. Do not use wildcard origins. After startup, `python3 scripts/testing/e2e-batch1.py` runs real domain jobs; it can reuse completed jobs with `--reuse-job DOMAIN:JOB:AREA`.
+
 ## Evidence and governance
 
 Record commands and observed outcomes in `evidence/` using the task record template. Link task records from the evidence index. Record genuine model usage in the CSV ledger; do not invent model names or results.

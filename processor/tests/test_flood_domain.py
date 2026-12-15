@@ -37,7 +37,8 @@ def test_rejects_unvalidated_selection_or_controls(parameters):
 def test_compact_result_preserves_exploratory_status_and_counts():
     metadata = {
         "source_scenes": {"baseline": {"datetime": "2024-05-22"}, "event": {"datetime": "2024-06-25"}},
-        "input_validation": {"grid": {"width": 729, "height": 935}}, "pixel_area_m2": 324,
+        "input_validation": {"grid": {"width": 729, "height": 935},
+                             "common_valid_observation_coverage_percent_of_aoi_pixels": 96.4}, "pixel_area_m2": 324,
         "classification": {"counts": {"potential_new_inundation_pixels": 6522},
                            "areas": {"valid_analysis_area": {"pixels": 635739},
                                      "unknown_observation_area": {"pixels": 23747},
@@ -49,6 +50,7 @@ def test_compact_result_preserves_exploratory_status_and_counts():
     assert result["status"] == "EXPLORATORY_ONLY"
     assert result["counts"]["potential_new_inundation_pixels"] == 6522
     assert result["potentialNewInundationArea"]["area_m2"] == 2113128
+    assert result["validCoveragePercent"] == 96.4
 
 
 def test_registry_registers_flood_analysis_operation():
@@ -57,8 +59,9 @@ def test_registry_registers_flood_analysis_operation():
     assert callable(registry.resolve("flood", "analysis"))
 
 
-def test_provider_refresh_stops_before_network_without_environment_credentials(monkeypatch):
-    monkeypatch.setenv("FLOOD_EXPERIMENTS_DIR", "experiments/satellite")
+def test_provider_refresh_stops_before_network_without_environment_credentials(monkeypatch, tmp_path):
+    (tmp_path / "bhoonidhi_client.py").touch()
+    monkeypatch.setenv("FLOOD_EXPERIMENTS_DIR", str(tmp_path))
     monkeypatch.delenv("BHOONIDHI_USERNAME", raising=False)
     monkeypatch.delenv("BHOONIDHI_PASSWORD", raising=False)
     with pytest.raises(RuntimeError, match="BHOONIDHI_USERNAME and BHOONIDHI_PASSWORD"):

@@ -78,3 +78,7 @@ The earlier core diagnostic workflow is foundation evidence only. CL-D02-011 add
 | Flood | Processor, API, result mapper and route registered | Existing cached real EOS-04 analysis available; no rerun in this task | No authenticated job/E2E run; EXPLORATORY_ONLY; independent accuracy NOT_EXECUTED |
 | Heat | Processor, API, result mapper and route registered | Cached real Landsat/Sentinel analysis results are documented in CL-D02-009 | No authenticated job/E2E run; EXPLORATORY_ONLY; polygon clipping yields a different denominator than the prior rectangular-window PoC |
 | Atmosphere | Processor, API, result mapper and route registered | No local granule products available in this checkout; no new download | No authenticated job/E2E run; 3 common cells in recorded pair; no reliable trend; redistribution terms unresolved |
+
+### CL-D02-011-R2 runtime verification
+
+Authenticated Water, Flood, Heat and Atmosphere jobs completed and their findings, evidence and artifacts were retrieved with integrity checks. Browser sign-in returned to the requested routes on both local origins. This establishes `BATCH1_INTEGRATED` for the tested workflows; domain requirements remain exploratory and do not constitute operational or scientific validation. See [runtime evidence](../../evidence/CL-D02-011-R2.md).

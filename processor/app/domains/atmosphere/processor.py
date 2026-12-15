@@ -151,6 +151,7 @@ async def process_atmosphere(req, context, store):
         written = write_outputs(current["granule"], current["analysis"], root / "outputs",
                                 baseline["granule"] if baseline else None,
                                 baseline["analysis"] if baseline else None, bbox, geometry)
+        hotspot_geometry = _hotspot_geometry_geojson(Path(written["files"][0]).parent / "relative-aerosol-hotspots.geojson")
         refs = []
         for name in Path(written["files"][0]).parent.iterdir():
             if not name.is_file():
@@ -170,10 +171,9 @@ async def process_atmosphere(req, context, store):
                                    "orbit": x["item"]["orbit"], "bytes": x["bytes"],
                                    "sha256": x["sha256"]} for x in sources]
     result["source_transfer_bytes"] = total_bytes
-    hotspot_path = Path(written["files"][0]).parent / "relative-aerosol-hotspots.geojson"
-    result["finding"] = {"findingType": "regional_aerosol_optical_thickness",
+    finding = {"findingType": "regional_aerosol_optical_thickness",
                          "status": "exploratory", "properties": result,
-                         "geometryGeoJson": _hotspot_geometry_geojson(hotspot_path),
+                         "geometryGeoJson": hotspot_geometry,
                          "validCoverage": result["statistics"]["coverage_fraction"],
                          "uncertainty": result["uncertainty"], "algorithmId": "civiclens.s5p-aot-regional",
                          "algorithmVersion": "0.1.0",
@@ -187,7 +187,7 @@ async def process_atmosphere(req, context, store):
                          + [{"kind": "analysis-artifact", "artifactId": x["artifact_id"],
                              "artifactKey": x["key"], "sha256": x["sha256"], "mediaType": x["media_type"]}
                             for x in refs]}
-    return {"output_artifacts": refs, "finding": result["finding"], "analysis": result}
+    return {"output_artifacts": refs, "finding": finding, "analysis": result}
 
 
 def register_atmosphere_processors(registry, store):

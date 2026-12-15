@@ -8,6 +8,7 @@ import ai.civiclens.processor.DomainResultPersistenceHook;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.Map;
 import java.util.UUID;
+import java.time.OffsetDateTime;
 
 /** Heat-specific durable summary index; the core callback owns generic findings and artifacts. */
 @Service
@@ -45,8 +46,8 @@ public class HeatAnalysisPersistenceService implements DomainResultPersistenceHo
                       sentinel_scene_id,sentinel_observed_at,algorithm_id,algorithm_version,
                       analysis_status,valid_coverage,summary)
                     values(?,?,?,?,?,?,?,'EXPLORATORY_ONLY',?,?::jsonb)
-                    """, jobId, landsat.get("scene_id"), landsat.get("observation_datetime"),
-                    sentinel.get("scene_id"), sentinel.get("observation_datetime"), summary.get("algorithm_id"),
+                    """, jobId, landsat.get("scene_id"), OffsetDateTime.parse((String) landsat.get("observation_datetime")),
+                    sentinel.get("scene_id"), OffsetDateTime.parse((String) sentinel.get("observation_datetime")), summary.get("algorithm_id"),
                     summary.get("algorithm_version"), coverage, summaryJson);
         } catch (Exception error) {
             throw new IllegalArgumentException("Unable to persist Heat analysis summary", error);

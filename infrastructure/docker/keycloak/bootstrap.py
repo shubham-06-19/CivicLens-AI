@@ -11,6 +11,38 @@ BASE = os.environ["KEYCLOAK_BASE_URL"].rstrip("/")
 REALM = "civiclens"
 
 
+def frontend_origins():
+    values = os.getenv("FRONTEND_PUBLIC_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173").split(",")
+    origins = []
+    for value in values:
+        origin = value.strip()
+        parsed = urllib.parse.urlsplit(origin)
+        if (not parsed.hostname or parsed.username or parsed.password or parsed.path or parsed.query or parsed.fragment
+                or "*" in origin or parsed.scheme not in ("http", "https")
+                or (parsed.scheme == "http" and parsed.hostname not in ("localhost", "127.0.0.1"))):
+            raise RuntimeError("Frontend public origins must be explicit HTTPS origins or local HTTP origins")
+        if origin not in origins:
+            origins.append(origin)
+    return origins
+
+
+def configure_frontend_client(token):
+    status, clients, _ = request(f"/admin/realms/{REALM}/clients?clientId=civiclens-frontend", token=token)
+    if status != 200 or not clients:
+        raise RuntimeError(f"Frontend client lookup failed ({status})")
+    client = clients[0]
+    origins = frontend_origins()
+    attributes = dict(client.get("attributes") or {})
+    attributes.update({"pkce.code.challenge.method": "S256",
+                       "post.logout.redirect.uris": "##".join(origin + "/" for origin in origins)})
+    updated = {**client, "publicClient": True, "standardFlowEnabled": True,
+               "redirectUris": [origin + "/auth/callback" for origin in origins],
+               "webOrigins": origins, "attributes": attributes}
+    status, _, _ = request(f"/admin/realms/{REALM}/clients/{client['id']}", updated, token=token, method="PUT")
+    if status != 204:
+        raise RuntimeError(f"Frontend client configuration failed ({status})")
+
+
 def request(path, data=None, token=None, method=None, form=False):
     body = None if data is None else (urllib.parse.urlencode(data).encode() if form else json.dumps(data).encode())
     headers = {}
@@ -79,6 +111,8 @@ def create_user(token, username, password, role):
 
 def main():
     token = admin_token()
+    # Realm imports do not update existing realms; reconcile the persisted client too.
+    configure_frontend_client(token)
     client_id = "civiclens-backend"
     status, clients, _ = request(f"/admin/realms/{REALM}/clients?clientId={client_id}", token=token)
     if status != 200 or not clients:
