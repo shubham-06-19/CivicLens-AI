@@ -36,6 +36,8 @@ This index links evidence for project tasks. Add records only after the work has
 | CL-D02-011-R2 | 2026-12-15 | [OIDC and runtime acceptance](CL-D02-011-R2.md) | Fixed exact callback registration and verified four authenticated domain jobs, persisted findings and artifact integrity | Exploratory workflows; source and scientific limitations remain; Flood and Heat use cached real data |
 | CL-D03-012 | 2026-12-15 | [Nutrition Intelligence record](CL-D03-012.md) | Authorized image submission, assisted menu review, duplicate and similarity workflows | Food classification remains unvalidated and requires human review |
 
+| CL-D03-014 | 2026-12-15 | [Cross-domain intelligence acceptance](CL-D03-014.md) | Scoped retrieval, grounded answers, reports and isolated Batch 1 acceptance | Real local LLM inference and shared frontend route registration remain pending |
+
 ## Model usage
 
 See [`model-usage.csv`](model-usage.csv). Only genuine model use is recorded; deterministic geospatial processing has no model-usage row.
