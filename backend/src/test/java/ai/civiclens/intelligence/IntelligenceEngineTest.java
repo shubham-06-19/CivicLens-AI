@@ -11,7 +11,8 @@ class IntelligenceEngineTest {
     private final ObjectMapper json=new ObjectMapper();
     private final IntelligenceEngine engine=new IntelligenceEngine(List.of(new BatchEvidenceAdapters.Water(),
         new BatchEvidenceAdapters.Flood(),new BatchEvidenceAdapters.Heat(),new BatchEvidenceAdapters.Atmosphere(),
-        new BatchEvidenceAdapters.Nutrition(),new BatchEvidenceAdapters.Roads()));
+        new BatchEvidenceAdapters.Nutrition(),new BatchEvidenceAdapters.Roads(),
+        new BatchEvidenceAdapters.Sanitation(),new BatchEvidenceAdapters.Education(),new BatchEvidenceAdapters.Development()));
     private final UUID area=UUID.randomUUID(), finding=UUID.randomUUID(), job=UUID.randomUUID(), evidence=UUID.randomUUID();
     private Request request(String q){return new Request(q,area,null,null,null);}
     private Finding finding(String domain,String values,double coverage) throws Exception {
@@ -94,5 +95,16 @@ class IntelligenceEngineTest {
         assertTrue(answer.claims().stream().anyMatch(c->c.text().contains("human review")));
         assertTrue(answer.claims().stream().anyMatch(c->c.text().contains("2022-05-15")));
         assertTrue(answer("Predict food safety",nutrition).abstained());
+    }
+    @Test void finalDomainsUseDatedEvidenceAndPreserveLimitations() throws Exception {
+        var sanitation=finding("sanitation","{\"captured_at\":\"2022-05-15T04:00:00Z\"}",0);
+        var education=finding("education","{\"capturedAt\":\"2019-01-18T12:00:00Z\"}",0);
+        var development=finding("development","{\"scenes\":[{}, {\"datetime\":\"2025-03-22T05:54:03Z\"}],\"areas_m2\":{\"built_up_candidate\":4000}}",0.26);
+        var a=answer("Summarize sanitation, education and development",sanitation,education,development);
+        assertEquals(3,a.citations().size());
+        assertTrue(a.claims().stream().anyMatch(c->c.text().contains("4000 m²")));
+        assertTrue(a.limitations().stream().anyMatch(s->s.contains("Construction completion")));
+        assertTrue(answer("Development on 2024-01-01",development).abstained());
+        assertTrue(answer("Predict education safety",education).abstained());
     }
 }

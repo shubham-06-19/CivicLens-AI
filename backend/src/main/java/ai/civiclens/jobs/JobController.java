@@ -19,6 +19,8 @@ public class JobController {
  public JobController(JobService jobs,JdbcTemplate jdbc){this.jobs=jobs;this.jdbc=jdbc;}
  @PreAuthorize("hasAnyRole(\'ANALYST\',\'ADMIN\')")
  @PostMapping("/{domain}/analyses") public ResponseEntity<?> submit(@PathVariable String domain,@RequestHeader("Idempotency-Key") String key,@RequestHeader(value="X-Correlation-ID",required=false) String correlation,@Valid @RequestBody Request body,Authentication auth){
+  if (java.util.Set.of("sanitation","education","development").contains(domain))
+   throw new IllegalArgumentException("Use the domain submission endpoint");
   if(!domain.matches("water|flood|heat|atmosphere|nutrition|roads|intelligence|sanitation|education|development")) throw new IllegalArgumentException("Unsupported domain");
   requireAreaAccess(body.areaId(),auth);
   var receipt=jobs.submit(domain,body.areaId(),key,body.parameterVersion(),body.parameters()==null?Map.of():body.parameters(),correlation==null?UUID.randomUUID().toString():correlation);

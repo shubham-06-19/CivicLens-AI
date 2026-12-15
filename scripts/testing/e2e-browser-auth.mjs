@@ -45,13 +45,15 @@ try {
   };
   await send('Page.enable'); await send('Runtime.enable'); await send('Network.enable');
   const batch2 = process.argv.includes('--batch2-results');
+  const uiOnly = process.argv.includes('--final-ui-only');
+  const final = process.argv.includes('--final-results') || uiOnly;
   const select = async value => {
     const selector = `[...document.querySelectorAll('select')].find(s=>[...s.options].some(o=>o.value===${JSON.stringify(value)}))`;
     await waitFor(() => evaluate(`!!(${selector})`), 'select option ' + value);
     await evaluate(`{const s=${selector}; Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value').set.call(s,${JSON.stringify(value)}); s.dispatchEvent(new Event('change',{bubbles:true}));} true`);
   };
-  for (const origin of batch2 ? ['http://localhost:5173'] : ['http://localhost:5173', 'http://127.0.0.1:5173']) {
-    for (const route of batch2 ? ['/nutrition', '/roads', '/intelligence'] : ['/', '/water', '/flood', '/heat', '/atmosphere', '/nutrition', '/roads', '/intelligence']) {
+  for (const origin of batch2 || uiOnly ? ['http://localhost:5173'] : ['http://localhost:5173', 'http://127.0.0.1:5173']) {
+    for (const route of uiOnly ? ['/sanitation', '/education', '/development'] : batch2 ? ['/nutrition', '/roads', '/intelligence'] : ['/', '/water', '/flood', '/heat', '/atmosphere', '/nutrition', '/roads', '/intelligence', '/sanitation', '/education', '/development']) {
       await send('Page.navigate', { url: origin + '/' });
       await waitFor(() => evaluate(`location.origin === ${JSON.stringify(origin)} && !!document.body`), 'frontend origin');
       await evaluate('sessionStorage.clear(); localStorage.clear(); true');
@@ -81,6 +83,30 @@ try {
         await waitFor(() => evaluate("[...document.querySelectorAll('button')].some(b=>b.textContent.trim()==='Ask question'&&!b.disabled)"), 'enabled question');
         await evaluate("[...document.querySelectorAll('button')].find(b=>b.textContent.trim()==='Ask question').click(); true");
         await waitFor(() => evaluate("document.body.innerText.includes('Evidence summary') && document.body.innerText.includes('Sources')"), 'grounded answer');
+      }
+      if (final && origin === 'http://localhost:5173') {
+        const firstOption = async label => {
+          const expression = `[...document.querySelectorAll('label')].find(l=>l.textContent.trim().startsWith(${JSON.stringify(label)}))?.querySelector('select')?.querySelector('option[value]:not([value=""])')?.value`;
+          const value = await waitFor(() => evaluate(expression), 'available result');
+          await select(value);
+        };
+        if (route === '/sanitation') {
+          await select(process.env.CIVICLENS_FINAL_AREA);
+          await firstOption('Analysis');
+          await waitFor(() => evaluate("document.body.innerText.includes('Choose observation')"), 'sanitation run');
+          await firstOption('Observation');
+          await waitFor(() => evaluate("document.body.innerText.includes('Human-assisted review')"), 'sanitation review');
+        }
+        if (route === '/education') {
+          await select(process.env.CIVICLENS_FINAL_FACILITY);
+          await firstOption('Photograph');
+          await waitFor(() => evaluate("document.body.innerText.includes('embedding VERIFIED') && document.body.innerText.includes('UNCERTAIN')"), 'education inspection');
+        }
+        if (route === '/development') {
+          await select(process.env.CIVICLENS_FINAL_PROJECT);
+          await select(process.env.CIVICLENS_FINAL_DEV_JOB);
+          await waitFor(() => evaluate("document.body.innerText.includes('Observed spectral change')"), 'development result');
+        }
       }
       console.log(`Browser PKCE sign-in and return: PASS ${origin}${route}`);
     }

@@ -50,7 +50,7 @@ public class ProcessorExecutionCoordinator {
             Map<String,Object> input=mapper.readValue(job.input(), mapper.getTypeFactory().constructMapType(Map.class,String.class,Object.class));
             @SuppressWarnings("unchecked") Map<String,Object> parameters = input.get("parameters") instanceof Map<?,?> p ? (Map<String,Object>)p : Map.of();
             parameters = new java.util.HashMap<>(parameters);
-            if (List.of("water","flood","heat","atmosphere","roads").contains(job.domain())) {
+            if (List.of("water","flood","heat","atmosphere","roads","sanitation","development").contains(job.domain())) {
                 Map<String,Object> trustedArea=jdbc.queryForObject("select ST_AsGeoJSON(a.boundary),ST_XMin(Box3D(a.boundary)),ST_YMin(Box3D(a.boundary)),ST_XMax(Box3D(a.boundary)),ST_YMax(Box3D(a.boundary)) from core.analysis_job j join core.area_of_interest a on a.id=j.area_id where j.id=?",
                         (rs,row)->Map.of("geometry",readGeometry(rs.getString(1)),"bbox",List.of(rs.getDouble(2),rs.getDouble(3),rs.getDouble(4),rs.getDouble(5))),job.id());
                 parameters.put("geometry",trustedArea.get("geometry")); parameters.put("bbox",trustedArea.get("bbox"));

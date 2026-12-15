@@ -22,3 +22,13 @@ This is an 11-calendar-day window from Dec 12 through the Dec 22 submission date
 - Water is the first end-to-end slice. Flood and Heat reuse its data and map foundation.
 - P1 domains are candidates for transparent deferral if P0 quality or release gates are at risk.
 - If verified satellite access, Docker/ARM64 deployment, or valid AI eligibility is unavailable, document the blocker and provide a reproducible reduced demo without misrepresenting real-data capability.
+
+## Remaining work after CL-D03-019
+
+After all ten authenticated domain workflows pass, prioritize **nontechnical
+user experience simplification**. Review the main user journeys, use plain
+language for evidence and uncertainty, simplify area and observation selection,
+and make review and next actions clear. Validate the revised flows with
+representative users and preserve accessibility and authorization behavior.
+Then complete release checks, deployment rehearsal and submission evidence.
+The interface redesign remains a separate task.

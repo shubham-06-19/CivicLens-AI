@@ -75,6 +75,9 @@ services:
       FLOOD_EXPERIMENTS_DIR: /opt/civiclens/satellite
       FLOOD_RASTER_DIR: /opt/civiclens/satellite/output/flood/rasters
       NUTRITION_SUBMISSION_KEY: ${NUTRITION_SUBMISSION_KEY:?Run scripts/setup/bootstrap-local.sh first}
+      SANITATION_SUBMISSION_KEY: ${SANITATION_SUBMISSION_KEY:?Run scripts/setup/bootstrap-local.sh first}
+      SANITATION_DINO_ENABLED: "true"
+      EDUCATION_DINO_ENABLED: "true"
       CIVICLENS_DINO_ENABLED: "true"
       HF_HOME: /models/hf-cache
       HF_HUB_OFFLINE: "1"
@@ -125,6 +128,7 @@ services:
       PROCESSOR_CLIENT_SECRET: ${PROCESSOR_CLIENT_SECRET:?Run scripts/setup/bootstrap-local.sh first}
       PROCESSOR_CALLBACK_SECRET: ${PROCESSOR_CALLBACK_SECRET:?Run scripts/setup/bootstrap-local.sh first}
       NUTRITION_SUBMISSION_KEY: ${NUTRITION_SUBMISSION_KEY:?Run scripts/setup/bootstrap-local.sh first}
+      SANITATION_SUBMISSION_KEY: ${SANITATION_SUBMISSION_KEY:?Run scripts/setup/bootstrap-local.sh first}
       CIVICLENS_JOBS_DISPATCH_INTERVAL_MS: 1000
     volumes:
       - artifacts:/var/lib/civiclens/artifacts

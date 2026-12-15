@@ -142,4 +142,34 @@ public final class BatchEvidenceAdapters {
             return compare?List.of():measure(f,metric);
         }
     }
+    @Component public static class Sanitation extends Base {
+        public String domain(){return "sanitation";}
+        public Set<String> terms(){return Set.of("sanitation","waste","garbage","overflowing bins");}
+        protected String datePath(){return "/captured_at";}
+        public List<String> limitations(){return List.of("Visible waste candidates require human review. A camera position does not locate waste or establish quantity or hazards.");}
+        protected List<String> measure(Finding f,String metric) {
+            LocalDate date=observationDate(f);
+            return metric.equals("summary")&&date!=null?List.of("A sanitation image was captured on "+date+". Automated waste detection is unavailable."):List.of();
+        }
+    }
+    @Component public static class Education extends Base {
+        public String domain(){return "education";}
+        public Set<String> terms(){return Set.of("education","facility inspection","classroom");}
+        protected String datePath(){return "/capturedAt";}
+        public List<String> limitations(){return List.of("Facility photographs require human review and cannot establish safety, compliance, attendance or educational outcomes.");}
+        protected List<String> measure(Finding f,String metric) {
+            LocalDate date=observationDate(f);
+            return metric.equals("summary")&&date!=null?List.of("A facility photograph was captured on "+date+". Automated defect detection is unavailable."):List.of();
+        }
+    }
+    @Component public static class Development extends Base {
+        public String domain(){return "development";}
+        public Set<String> terms(){return Set.of("development","built-up","construction","ndbi");}
+        protected String datePath(){return "/scenes/1/datetime";}
+        public List<String> limitations(){return List.of("Spectral change is exploratory. Bare soil, moisture and seasonal vegetation can resemble built-up change. Construction completion is unverified.");}
+        protected List<String> measure(Finding f,String metric) {
+            if(!metric.equals("summary")) return List.of();
+            return value(f,"/areas_m2/built_up_candidate","Exploratory built-up candidate area","m²");
+        }
+    }
 }

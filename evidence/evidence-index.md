@@ -38,6 +38,7 @@ This index links evidence for project tasks. Add records only after the work has
 | CL-D03-014 | 2026-12-15 | [Cross-domain intelligence acceptance](CL-D03-014.md) | Scoped retrieval, grounded answers, reports and isolated Batch 1 acceptance | Real local LLM inference and shared frontend route registration remain pending |
 | CL-D03-015 | 2026-12-16 | [Batch 2 integration and runtime acceptance](CL-D03-015.md) | Authenticated Nutrition, Roads and grounded Intelligence workflows passed, with prior domain results preserved | Cached imagery, exploratory human review and deterministic answers; live Mapillary and local LLM inference unavailable |
 | CL-D03-018 | 2026-12-16 | [Development intelligence](CL-D03-018.md) | AOI-scoped projects, exploratory spectral comparison, artifacts and review | Low common coverage and unverified orbit; shared registration pending |
+| CL-D03-019 | 2026-12-16 | [Final all-domain integration](CL-D03-019.md) | Authenticated runtime acceptance across ten domains and regression verification | Human-assisted visual review, exploratory scientific findings and deterministic intelligence |
 
 ## Model usage
 

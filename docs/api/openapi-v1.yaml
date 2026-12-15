@@ -15,7 +15,7 @@ paths:
         - in: path
           name: domain
           required: true
-          schema: {type: string, enum: [water, flood, heat, atmosphere, nutrition, roads, intelligence, sanitation, education, development]}
+          schema: {type: string, enum: [water, flood, heat, atmosphere, nutrition, roads, intelligence]}
         - in: header
           name: Idempotency-Key
           required: true
@@ -228,6 +228,157 @@ paths:
             text/plain:
               schema: {type: string}
         '404': {$ref: '#/components/responses/Problem'}
+  /sanitation/analyses:
+    post:
+      operationId: submitSanitationSearch
+      parameters:
+        - {in: header, name: Idempotency-Key, required: true, schema: {type: string}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [areaId, startDate, endDate, maxImages]
+              properties:
+                areaId: {type: string, format: uuid}
+                startDate: {type: string, format: date}
+                endDate: {type: string, format: date}
+                maxImages: {type: integer, minimum: 1, maximum: 25}
+      responses:
+        '202': {description: Run and job identifiers}
+        '403': {$ref: '#/components/responses/Problem'}
+  /sanitation/observations:
+    post:
+      operationId: submitSanitationObservation
+      parameters:
+        - {in: header, name: Idempotency-Key, required: true, schema: {type: string}}
+        - {in: header, name: X-Sanitation-Metadata, required: true, schema: {type: string}, description: Base64url encoded authorized observation metadata}
+      requestBody:
+        required: true
+        content:
+          application/octet-stream:
+            schema: {type: string, format: binary}
+      responses:
+        '202': {description: Run and job identifiers}
+        '403': {$ref: '#/components/responses/Problem'}
+  /sanitation/observations/{id}/reviews:
+    post:
+      operationId: reviewSanitationObservation
+      parameters:
+        - {in: path, name: id, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status, candidates, expectedVersion, reason]
+              properties:
+                status: {type: string}
+                candidates: {type: array, items: {type: object}}
+                expectedVersion: {type: integer, minimum: 0}
+                reason: {type: string}
+      responses:
+        '200': {description: Saved review version}
+        '409': {$ref: '#/components/responses/Problem'}
+  /education/facilities:
+    post:
+      operationId: createEducationFacility
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [areaId, name]
+              properties:
+                areaId: {type: string, format: uuid}
+                name: {type: string}
+                declaredConditions: {type: string}
+      responses:
+        '200': {description: Facility created}
+        '403': {$ref: '#/components/responses/Problem'}
+  /education/facilities/{id}/photos:
+    post:
+      operationId: submitEducationPhoto
+      parameters:
+        - {in: path, name: id, required: true, schema: {type: string, format: uuid}}
+        - {in: header, name: X-Education-Metadata, required: true, schema: {type: string}, description: Base64url encoded facility photo metadata}
+      requestBody:
+        required: true
+        content:
+          application/octet-stream:
+            schema: {type: string, format: binary}
+      responses:
+        '200': {description: Photo pending independent privacy review}
+        '403': {$ref: '#/components/responses/Problem'}
+  /education/photos/{id}/privacy-review:
+    post:
+      operationId: reviewEducationPrivacy
+      parameters:
+        - {in: path, name: id, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [state, noPeopleConfirmed]
+              properties:
+                state: {type: string, enum: [APPROVED, REJECTED]}
+                noPeopleConfirmed: {type: boolean}
+      responses:
+        '200': {description: Privacy decision recorded}
+        '409': {$ref: '#/components/responses/Problem'}
+  /education/photos/{id}/inspections:
+    post:
+      operationId: submitEducationInspection
+      parameters:
+        - {in: path, name: id, required: true, schema: {type: string, format: uuid}}
+        - {in: header, name: Idempotency-Key, required: true, schema: {type: string}}
+      responses:
+        '200': {description: Inspection job identifier}
+        '409': {$ref: '#/components/responses/Problem'}
+  /development/projects:
+    post:
+      operationId: createDevelopmentProject
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [areaId, name]
+              properties:
+                areaId: {type: string, format: uuid}
+                name: {type: string}
+      responses:
+        '200': {description: Project created}
+        '403': {$ref: '#/components/responses/Problem'}
+  /development/analyses:
+    post:
+      operationId: submitDevelopmentAnalysis
+      parameters:
+        - {in: header, name: Idempotency-Key, required: true, schema: {type: string}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [projectId, baselineDate, eventDate]
+              properties:
+                projectId: {type: string, format: uuid}
+                siteId: {type: string, format: uuid}
+                milestoneId: {type: string, format: uuid}
+                baselineDate: {type: string, format: date}
+                eventDate: {type: string, format: date}
+                threshold: {type: number, exclusiveMinimum: 0, maximum: 1}
+                maxCloudCover: {type: number, minimum: 0, maximum: 100}
+      responses:
+        '202': {description: Analysis job identifier}
+        '403': {$ref: '#/components/responses/Problem'}
 components:
   securitySchemes:
     bearerAuth: {type: http, scheme: bearer, bearerFormat: JWT}

@@ -94,3 +94,14 @@ checks. Live Mapillary access and automated defect detection remain unverified.
 CL-INTELLIGENCE-FR-001–007 received scoped deterministic answers, citations,
 report access checks and abstention. Local LLM inference remains unverified.
 These are bounded runtime checks and do not establish full production acceptance.
+
+### CL-D03-019 all-domain runtime acceptance
+
+[Integrated evidence](../../evidence/CL-D03-019.md) covers authenticated
+Sanitation, Education and Development jobs, reviews, source evidence and artifact
+retrieval, together with the seven earlier domain workflows. The corresponding
+CL-SANITATION-FR-001–003, CL-EDUCATION-FR-001–003 and
+CL-DEVELOPMENT-FR-001–004 have bounded runtime evidence. Intelligence citations
+were verified for the new domains. Human review, sparse coverage and source
+limitations remain. Production scientific accuracy and full requirement
+acceptance remain unvalidated.
