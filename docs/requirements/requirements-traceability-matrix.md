@@ -82,3 +82,15 @@ The earlier core diagnostic workflow is foundation evidence only. CL-D02-011 add
 ### CL-D02-011-R2 runtime verification
 
 Authenticated Water, Flood, Heat and Atmosphere jobs completed and their findings, evidence and artifacts were retrieved with integrity checks. Browser sign-in returned to the requested routes on both local origins. This establishes `BATCH1_INTEGRATED` for the tested workflows; domain requirements remain exploratory and do not constitute operational or scientific validation. See [runtime evidence](../../evidence/CL-D02-011-R2.md).
+
+### CL-D03-015 integrated runtime evidence
+
+[Batch 2 acceptance](../../evidence/CL-D03-015.md) exercised authorized Nutrition
+submissions, duplicate alerts, human menu review and artifact retrieval for
+CL-NUTRITION-FR-001–008. Indian food classification remains
+DOMAIN_CLASSIFICATION_NOT_VALIDATED. CL-ROADS-FR-001–007 received cached
+attributed imagery, similarity, versioned human candidate review and artifact
+checks. Live Mapillary access and automated defect detection remain unverified.
+CL-INTELLIGENCE-FR-001–007 received scoped deterministic answers, citations,
+report access checks and abstention. Local LLM inference remains unverified.
+These are bounded runtime checks and do not establish full production acceptance.

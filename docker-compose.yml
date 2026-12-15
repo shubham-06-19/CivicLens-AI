@@ -58,10 +58,11 @@ services:
     networks: [private]
 
   processor:
-    image: civiclens-processor:006b
+    image: civiclens-processor:batch2
     build:
       context: ./processor
       dockerfile: Dockerfile
+      target: visual
     environment:
       ARTIFACT_ROOT: /var/lib/civiclens/artifacts
       OIDC_ISSUER: http://localhost:8180/realms/civiclens
@@ -73,9 +74,26 @@ services:
       HEAT_INPUT_ROOT: /opt/civiclens/satellite/output/heat
       FLOOD_EXPERIMENTS_DIR: /opt/civiclens/satellite
       FLOOD_RASTER_DIR: /opt/civiclens/satellite/output/flood/rasters
+      NUTRITION_SUBMISSION_KEY: ${NUTRITION_SUBMISSION_KEY:?Run scripts/setup/bootstrap-local.sh first}
+      CIVICLENS_DINO_ENABLED: "true"
+      HF_HOME: /models/hf-cache
+      HF_HUB_OFFLINE: "1"
+      TRANSFORMERS_OFFLINE: "1"
+      ROADS_INPUT_ROOT: /opt/civiclens/roads-cache
+      MAPILLARY_ACCESS_TOKEN: ${MAPILLARY_ACCESS_TOKEN:-}
     volumes:
       - artifacts:/var/lib/civiclens/artifacts
       - ./experiments/satellite:/opt/civiclens/satellite:ro
+      - type: bind
+        source: ${CIVICLENS_HF_CACHE:-./experiments/vision/output/benchmark/hf-cache}
+        target: /models/hf-cache
+        read_only: true
+        bind: {create_host_path: false}
+      - type: bind
+        source: ./experiments/vision/output/roads
+        target: /opt/civiclens/roads-cache
+        read_only: true
+        bind: {create_host_path: false}
     depends_on:
       keycloak-bootstrap: {condition: service_completed_successfully}
     expose: ["8000"]
@@ -106,6 +124,7 @@ services:
       PROCESSOR_CLIENT_ID: civiclens-backend
       PROCESSOR_CLIENT_SECRET: ${PROCESSOR_CLIENT_SECRET:?Run scripts/setup/bootstrap-local.sh first}
       PROCESSOR_CALLBACK_SECRET: ${PROCESSOR_CALLBACK_SECRET:?Run scripts/setup/bootstrap-local.sh first}
+      NUTRITION_SUBMISSION_KEY: ${NUTRITION_SUBMISSION_KEY:?Run scripts/setup/bootstrap-local.sh first}
       CIVICLENS_JOBS_DISPATCH_INTERVAL_MS: 1000
     volumes:
       - artifacts:/var/lib/civiclens/artifacts

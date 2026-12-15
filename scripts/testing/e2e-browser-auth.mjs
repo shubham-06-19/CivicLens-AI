@@ -44,8 +44,14 @@ try {
     return result.result?.value;
   };
   await send('Page.enable'); await send('Runtime.enable'); await send('Network.enable');
-  for (const origin of ['http://localhost:5173', 'http://127.0.0.1:5173']) {
-    for (const route of ['/', '/water', '/flood', '/heat', '/atmosphere']) {
+  const batch2 = process.argv.includes('--batch2-results');
+  const select = async value => {
+    const selector = `[...document.querySelectorAll('select')].find(s=>[...s.options].some(o=>o.value===${JSON.stringify(value)}))`;
+    await waitFor(() => evaluate(`!!(${selector})`), 'select option ' + value);
+    await evaluate(`{const s=${selector}; Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value').set.call(s,${JSON.stringify(value)}); s.dispatchEvent(new Event('change',{bubbles:true}));} true`);
+  };
+  for (const origin of batch2 ? ['http://localhost:5173'] : ['http://localhost:5173', 'http://127.0.0.1:5173']) {
+    for (const route of batch2 ? ['/nutrition', '/roads', '/intelligence'] : ['/', '/water', '/flood', '/heat', '/atmosphere', '/nutrition', '/roads', '/intelligence']) {
       await send('Page.navigate', { url: origin + '/' });
       await waitFor(() => evaluate(`location.origin === ${JSON.stringify(origin)} && !!document.body`), 'frontend origin');
       await evaluate('sessionStorage.clear(); localStorage.clear(); true');
@@ -57,6 +63,25 @@ try {
       const login = JSON.stringify(env.DEV_ANALYST_USERNAME), password = JSON.stringify(env.DEV_ANALYST_PASSWORD);
       await evaluate(`document.querySelector('#username').value=${login}; document.querySelector('#password').value=${password}; document.querySelector('#kc-form-login').requestSubmit(document.querySelector('#kc-login')); true`);
       await waitFor(() => evaluate(`location.origin === ${JSON.stringify(origin)} && location.pathname === ${JSON.stringify(route)} && [...document.querySelectorAll('button')].some(b => b.textContent.trim() === 'Sign out')`), 'authenticated return to ' + route);
+      if (batch2 && route === '/nutrition') {
+        await select('84bf1972-63b9-4404-8ec3-2c6803005a18');
+        await waitFor(() => evaluate("!!document.querySelector('.nutrition-history button')"), 'nutrition history');
+        await evaluate("document.querySelector('.nutrition-history button').click(); true");
+        await waitFor(() => evaluate("document.body.innerText.includes('Evidence inspection') && document.body.innerText.includes('Food recognition requires human review')"), 'nutrition evidence');
+      }
+      if (batch2 && route === '/roads') {
+        await select('6d58eca3-6d92-4e02-b17d-3f32d9fbe4ba');
+        await select('1a6aba14-acb8-4a31-bc0b-f8039b07f911');
+        await waitFor(() => evaluate("document.body.innerText.includes('Observation review') && document.body.innerText.includes('20 images')"), 'roads observations');
+      }
+      if (batch2 && route === '/intelligence') {
+        await select('f0644051-9bf9-428e-a536-df06dbfa2438');
+        await waitFor(() => evaluate("!!document.querySelector('#intelligence-question')"), 'intelligence question');
+        await evaluate("{const t=document.querySelector('#intelligence-question');Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value').set.call(t,'Summarize water');t.dispatchEvent(new Event('input',{bubbles:true}));} true");
+        await waitFor(() => evaluate("[...document.querySelectorAll('button')].some(b=>b.textContent.trim()==='Ask question'&&!b.disabled)"), 'enabled question');
+        await evaluate("[...document.querySelectorAll('button')].find(b=>b.textContent.trim()==='Ask question').click(); true");
+        await waitFor(() => evaluate("document.body.innerText.includes('Evidence summary') && document.body.innerText.includes('Sources')"), 'grounded answer');
+      }
       console.log(`Browser PKCE sign-in and return: PASS ${origin}${route}`);
     }
   }

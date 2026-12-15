@@ -37,6 +37,7 @@ This index links evidence for project tasks. Add records only after the work has
 | CL-D03-012 | 2026-12-15 | [Nutrition Intelligence record](CL-D03-012.md) | Authorized image submission, assisted menu review, duplicate and similarity workflows | Food classification remains unvalidated and requires human review |
 
 | CL-D03-014 | 2026-12-15 | [Cross-domain intelligence acceptance](CL-D03-014.md) | Scoped retrieval, grounded answers, reports and isolated Batch 1 acceptance | Real local LLM inference and shared frontend route registration remain pending |
+| CL-D03-015 | 2026-12-16 | [Batch 2 integration and runtime acceptance](CL-D03-015.md) | Authenticated Nutrition, Roads and grounded Intelligence workflows passed, with prior domain results preserved | Cached imagery, exploratory human review and deterministic answers; live Mapillary and local LLM inference unavailable |
 
 ## Model usage
 

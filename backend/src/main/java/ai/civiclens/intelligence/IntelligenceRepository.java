@@ -28,7 +28,8 @@ public class IntelligenceRepository {
     public List<Finding> findings(UUID area, String actor, boolean admin, LocalDate from, LocalDate to) {
         String sql="""
             select f.id,f.job_id,f.domain,f.finding_type,f.status,f.valid_coverage,
-                   f.algorithm_id,f.algorithm_version,f.properties::text,f.uncertainty::text,j.area_id
+                   f.algorithm_id,f.algorithm_version,f.properties::text,f.uncertainty::text,j.area_id,
+                   f.created_at,row_number() over(partition by f.domain order by f.created_at desc,f.id) domain_rank
             from core.finding f join core.analysis_job j on j.id=f.job_id
             join core.area_of_interest a on a.id=j.area_id
             where a.id=? and (a.created_by=? or ?) and j.state='SUCCEEDED'
@@ -42,7 +43,7 @@ public class IntelligenceRepository {
             if(to!=null) { sql+=" and s.observed_at < ((?::date + 1) at time zone 'UTC')"; args.add(to); }
             sql+=")";
         }
-        sql+=" order by f.created_at desc,f.id limit 20";
+        sql="select * from ("+sql+") ranked where domain_rank<=20 order by created_at desc,id";
         var rows=jdbc.query(sql,(rs,n)->new Finding(rs.getObject(1,UUID.class),rs.getObject(2,UUID.class),rs.getObject(11,UUID.class),
                 rs.getString(3),rs.getString(4),rs.getString(5),rs.getDouble(6),rs.getString(7),
                 rs.getString(8),read(rs.getString(9)),read(rs.getString(10)),List.of()), args.toArray());

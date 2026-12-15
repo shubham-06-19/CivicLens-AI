@@ -80,6 +80,8 @@ def test_live_without_credentials_fails_safely(monkeypatch):
 
 
 def test_run_stores_images_and_summary(tmp_path,monkeypatch):
+    from app.domains.roads import processor
+    monkeypatch.setattr(processor, "get_encoder", lambda: None)
     root=cache(tmp_path)
     monkeypatch.setenv("ROADS_INPUT_ROOT",str(root))
     class Ref:
@@ -95,3 +97,29 @@ def test_run_stores_images_and_summary(tmp_path,monkeypatch):
     assert len(result["output_artifacts"])==3
     assert result["summary"]["observations"][0]["image_artifact_key"] in store.files
     assert json.loads(store.files["job/roads/execution/analysis.json"])["domain"]=="roads"
+
+
+def test_run_uses_normalized_embeddings_for_similarity(tmp_path, monkeypatch):
+    import numpy as np
+    from app.domains.roads import processor
+
+    class Encoder:
+        def embed(self, image):
+            vector = np.zeros(384, dtype=np.float32)
+            vector[0] = 1
+            return vector
+
+    class Ref:
+        def model_dump(self):
+            return {}
+
+    class Store:
+        def put(self, *args):
+            return Ref()
+
+    monkeypatch.setenv("ROADS_INPUT_ROOT", str(cache(tmp_path)))
+    monkeypatch.setattr(processor, "get_encoder", lambda: Encoder())
+    result = run({"geometry": GEOMETRY, "startDate": "2020-01-01", "endDate": "2023-01-01"},
+                 "job", "execution", Store())
+    assert result["summary"]["visual_similarity"]["status"] == "VERIFIED"
+    assert result["summary"]["visual_similarity"]["pairs"][0]["cosine_similarity"] == 1

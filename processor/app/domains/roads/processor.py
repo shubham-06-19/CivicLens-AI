@@ -4,6 +4,10 @@ from __future__ import annotations
 import asyncio
 import json
 import os
+import io
+import numpy as np
+from PIL import Image
+from app.vision.dinov2 import get_encoder, MODEL_ID, MODEL_REVISION
 from datetime import date
 from pathlib import Path
 
@@ -39,14 +43,30 @@ def run(parameters, job_id, execution_id, store):
                           geometry, start, end, limit) if mode == "CACHE"
                else fetch_mapillary(geometry, start, end, limit))
     result = analyze(records)
+    encoder = get_encoder()
+    vectors = []
+    if encoder is not None:
+        for _, data in records:
+            with Image.open(io.BytesIO(data)) as image:
+                vector = np.asarray(encoder.embed(image.convert("RGB")), dtype=np.float32)
+            if vector.shape != (384,) or not np.isfinite(vector).all() or not np.isclose(np.linalg.norm(vector), 1, atol=1e-5):
+                raise ProcessorError("ROADS_EMBEDDING_INVALID", "Visual embedding is invalid")
+            vectors.append(vector)
+    pairs = []
+    for i, a in enumerate(vectors):
+        for j in range(i + 1, len(vectors)):
+            pairs.append({"image_ids": [result["observations"][i]["image_id"], result["observations"][j]["image_id"]],
+                          "cosine_similarity": float(np.clip(np.dot(a, vectors[j]), -1, 1))})
+    result["visual_similarity"] = {"model": MODEL_ID, "revision": MODEL_REVISION,
+        "status": "VERIFIED" if encoder is not None else "UNAVAILABLE",
+        "pairs": sorted(pairs, key=lambda p: p["cosine_similarity"], reverse=True),
+        "limitation": "Similarity supports review and does not detect road defects."}
     result["source_mode"] = mode
     result["request"] = {"startDate": start, "endDate": end, "maxImages": limit}
     refs = []
     for observation, (_, data) in zip(result["observations"], records):
         key = f"{job_id}/roads/{execution_id}/{observation['image_id']}.jpg"
         # The provider thumbnails are JPEG in the verified sample. Use the actual format for live assets.
-        import io
-        from PIL import Image
         with Image.open(io.BytesIO(data)) as image:
             media, extension = {"JPEG": ("image/jpeg", "jpg"), "PNG": ("image/png", "png"),
                                 "WEBP": ("image/webp", "webp")}[image.format]

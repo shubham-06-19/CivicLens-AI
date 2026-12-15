@@ -58,11 +58,15 @@ from app.domains.water.processor import process_water
 from app.domains.flood.processor import register as register_flood
 from app.domains.heat.plugin import register as register_heat
 from app.domains.atmosphere.processor import register_atmosphere_processors
+from app.domains.nutrition.processor import register as register_nutrition
+from app.domains.roads.processor import register as register_roads
 
 registry.register("water", "analysis", process_water)
 register_flood(registry, store)
 register_heat(registry)
 register_atmosphere_processors(registry, store)
+register_nutrition(registry, store)
+register_roads(registry)
 
 class Context:
     def __init__(self, req): self.execution_id=req.execution_id; self.correlation_id=req.correlation_id

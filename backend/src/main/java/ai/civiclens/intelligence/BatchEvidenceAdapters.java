@@ -112,4 +112,34 @@ public final class BatchEvidenceAdapters {
                 value(f,"/statistics/"+stat,capitalize(stat)+" aerosol optical thickness","(unitless)"):List.of();
         }
     }
+    @Component public static class Nutrition extends Base {
+        public String domain(){return "nutrition";}
+        public Set<String> terms(){return Set.of("nutrition","meal","meals","food","menu");}
+        protected String datePath(){return "/service_date";}
+        public List<String> limitations(){return List.of("Food recognition requires human review. Photographs cannot establish consumption, safety or nutritional sufficiency.");}
+        protected List<String> measure(Finding f,String metric) {
+            if(metric.equals("count")) {
+                JsonNode items=f.values().path("declared_menu");
+                return items.isArray()?List.of("The declared menu contains "+items.size()+" items."):List.of();
+            }
+            return metric.equals("summary")&&f.values().has("recognition_status")
+                ?List.of("The meal observation requires human review of visible items."):List.of();
+        }
+        @Override public List<String> claims(Finding f,String metric,boolean compare,LocalDate from,LocalDate to) {
+            return compare?List.of():measure(f,metric);
+        }
+    }
+    @Component public static class Roads extends Base {
+        public String domain(){return "roads";}
+        public Set<String> terms(){return Set.of("roads","road","street imagery","potholes");}
+        protected String datePath(){return "/captured_at";}
+        public List<String> limitations(){return List.of("Street imagery records camera position and capture date. Visible defect candidates require human review.");}
+        protected List<String> measure(Finding f,String metric) {
+            LocalDate date=observationDate(f);
+            return metric.equals("summary")&&date!=null?List.of("A street image was captured on "+date+". Automated defect detection is unavailable."):List.of();
+        }
+        @Override public List<String> claims(Finding f,String metric,boolean compare,LocalDate from,LocalDate to) {
+            return compare?List.of():measure(f,metric);
+        }
+    }
 }

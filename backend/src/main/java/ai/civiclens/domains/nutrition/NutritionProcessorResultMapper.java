@@ -15,11 +15,16 @@ public class NutritionProcessorResultMapper implements DomainResultMapper {
             throw new IllegalArgumentException("Nutrition result is incomplete");
         Map<String,Object> summary=new LinkedHashMap<>((Map<String,Object>)raw);
         summary.remove("embedding");
+        var evidence=new ArrayList<ProcessorResultController.Evidence>();
+        evidence.add(new ProcessorResultController.Evidence(null,"Authorized meal submission",
+                Objects.toString(raw.get("observation_id")),Objects.toString(raw.get("service_date"))+"T00:00:00Z",
+                "User-authorized submission",Objects.toString(raw.get("attribution")),"meal-observation",null,"{}"));
+        evidence.addAll(ResultMappingSupport.artifactEvidence(artifacts,"nutrition-evidence:",mapper));
         var finding=new ProcessorResultController.Finding("meal_observation_review","exploratory",null,
                 ResultMappingSupport.json(mapper,summary),0.0,
                 "{\"status\":\"human_review_required\",\"geospatialCoverage\":null}",
                 "civiclens.meal-assisted-review","1.0.0",
-                ResultMappingSupport.artifactEvidence(artifacts,"nutrition-evidence:",mapper));
+                evidence);
         return new ProcessorResultController.Result(executionId,workerId,ResultMappingSupport.json(mapper,raw),artifacts,List.of(finding));
     }
 }

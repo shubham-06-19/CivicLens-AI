@@ -10,7 +10,8 @@ import static org.junit.jupiter.api.Assertions.*;
 class IntelligenceEngineTest {
     private final ObjectMapper json=new ObjectMapper();
     private final IntelligenceEngine engine=new IntelligenceEngine(List.of(new BatchEvidenceAdapters.Water(),
-        new BatchEvidenceAdapters.Flood(),new BatchEvidenceAdapters.Heat(),new BatchEvidenceAdapters.Atmosphere()));
+        new BatchEvidenceAdapters.Flood(),new BatchEvidenceAdapters.Heat(),new BatchEvidenceAdapters.Atmosphere(),
+        new BatchEvidenceAdapters.Nutrition(),new BatchEvidenceAdapters.Roads()));
     private final UUID area=UUID.randomUUID(), finding=UUID.randomUUID(), job=UUID.randomUUID(), evidence=UUID.randomUUID();
     private Request request(String q){return new Request(q,area,null,null,null);}
     private Finding finding(String domain,String values,double coverage) throws Exception {
@@ -84,5 +85,14 @@ class IntelligenceEngineTest {
     @Test void coverageUsesStoredFraction() throws Exception {
         var a=answer("Water coverage",finding("water","{}",0.25));
         assertTrue(a.claims().getFirst().text().contains("25%"));
+    }
+    @Test void nutritionAndRoadsUseDatedEvidenceAndPreserveAbstention() throws Exception {
+        var nutrition=finding("nutrition","{\"service_date\":\"2025-03-12\",\"recognition_status\":\"HUMAN_REVIEW_REQUIRED\"}",0);
+        var roads=finding("roads","{\"captured_at\":\"2022-05-15T04:00:00Z\"}",0);
+        var answer=answer("Summarize nutrition and roads",nutrition,roads);
+        assertEquals(2,answer.citations().size());
+        assertTrue(answer.claims().stream().anyMatch(c->c.text().contains("human review")));
+        assertTrue(answer.claims().stream().anyMatch(c->c.text().contains("2022-05-15")));
+        assertTrue(answer("Predict food safety",nutrition).abstained());
     }
 }
