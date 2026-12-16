@@ -8,7 +8,7 @@ from typing import Any
 
 import numpy as np
 
-from .aot import AotGranule, aggregate_projected, compare_grids, valid_aot_mask
+from .aot import AotGranule, aggregate_projected, compare_grids, comparison_support, valid_aot_mask
 
 MMR_BOUNDS = (72.35, 18.45, 73.55, 19.55)
 GRID_SIZE_M = 5000
@@ -168,7 +168,13 @@ def write_outputs(granule: AotGranule, result: dict[str, Any], output: Path,
                                    "Relative hotspots are exploratory and have no independent local validation.",
                                    "S5P-PAL portal terms say all rights reserved; redistribution terms require owner/legal review."]}
     if baseline is not None and baseline_result is not None:
+        baseline_grid = baseline_result["grid"]
+        if any(baseline_grid[k] != grid[k] for k in ("crs", "left", "top", "width", "height", "cell_size_m")):
+            raise ValueError("AOT comparison requires an identical projected grid")
+        if baseline.units != granule.units or baseline.wavelength_nm != granule.wavelength_nm:
+            raise ValueError("AOT comparison requires matching units and wavelength")
         comparison = compare_grids(baseline_result["grid"]["values"], values)
+        support = comparison_support(comparison["comparable_cells"], values.size)
         change_path = output / "aot-change.tif"
         change_safe = np.where(comparison["common_mask"], comparison["change"], nodata).astype(np.float32)
         with rasterio.open(change_path, "w", driver="GTiff", height=grid["height"], width=grid["width"],
@@ -176,14 +182,18 @@ def write_outputs(granule: AotGranule, result: dict[str, Any], output: Path,
                            nodata=nodata, compress="deflate") as dst:
             dst.write(change_safe, 1)
             dst.update_tags(measurement="difference in aerosol optical thickness", baseline_scene=baseline.scene_id,
-                            event_scene=granule.scene_id)
+                            event_scene=granule.scene_id, comparison_support=support["status"],
+                            trend_claim_permitted="false")
         analysis["comparison"] = {"baseline_scene_id": baseline.scene_id,
             "baseline_observation_time_utc": baseline.observed_at,
             "comparable_cells": comparison["comparable_cells"],
             "common_grid_coverage_fraction": float(comparison["comparable_cells"] / (grid["width"] * grid["height"])),
             "days_between_observations": abs((date.fromisoformat(granule.observed_at[:10])
                                                - date.fromisoformat(baseline.observed_at[:10])).days),
-            "change_mean": comparison["change_mean"], "change_median": comparison["change_median"],
+            "support": support, "wavelength_nm": granule.wavelength_nm, "units": granule.units,
+            "change_mean": comparison["change_mean"] if support["status"] == "DESCRIPTIVE_ONLY" else None,
+            "change_median": comparison["change_median"] if support["status"] == "DESCRIPTIVE_ONLY" else None,
+            "trend_claim_permitted": False,
             "same_product_and_wavelength": True, "common_finite_cell_mask": True,
             "limitations": "Regional AOT difference is descriptive; observation conditions, cloud/QA sampling, aerosols and retrieval uncertainty can differ. It is not a causal trend or surface pollution change."}
     summary_path = output / "analysis.json"

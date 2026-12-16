@@ -188,7 +188,14 @@ def acquire(output_dir: str | Path, bbox: list[float], start_date: str, end_date
         sentinel = choose_sentinel(sentinel_items, landsat["properties"]["datetime"])
     optical_info = {}
     for key in SENTINEL_KEYS:
-        optical_info[key] = _read_asset(sentinel["assets"][key]["href"], bbox, optical / f"{key}.tif")
+        asset = sentinel["assets"][key]
+        optical_info[key] = _read_asset(asset["href"], bbox, optical / f"{key}.tif")
+        if key in ("red", "nir"):
+            band = (asset.get("raster:bands") or [{}])[0]
+            if "scale" not in band or "offset" not in band:
+                raise ValueError("Sentinel reflectance calibration metadata is missing")
+            optical_info[key]["scale"] = float(band["scale"])
+            optical_info[key]["offset"] = float(band["offset"])
     doc = {
         "provider": provider, "collection": COLLECTION, "scene_id": landsat["id"],
         "observation_datetime": landsat["properties"]["datetime"],

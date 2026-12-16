@@ -49,7 +49,7 @@ def valid_aot_mask(aot: np.ndarray, qa: np.ndarray, longitude: np.ndarray,
         flag_ok = processing_flags == 0
     if not 0 <= minimum_qa <= 1:
         raise ValueError("minimum_qa must be between zero and one")
-    quality_ok = np.where(np.isfinite(qa), qa > minimum_qa, flag_ok)
+    quality_ok = np.where(np.isfinite(qa), (qa > minimum_qa) & (qa <= 1), flag_ok)
     return (np.isfinite(aot) & quality_ok
             & np.isfinite(longitude) & np.isfinite(latitude)
             & (longitude >= -180) & (longitude <= 180)
@@ -99,6 +99,18 @@ def aggregate_projected(longitude: np.ndarray, latitude: np.ndarray, values: np.
             "cell_size_m": cell_size_m, "crs": target_crs, "width": width,
             "height": height, "valid_source_pixels": int(inside.sum()),
             "source_pixels_in_aoi": int(((lon >= west) & (lon <= east) & (lat >= south) & (lat <= north)).sum())}
+
+
+def comparison_support(comparable: int, total: int) -> dict[str, Any]:
+    """Conservative exploratory screening, not a scientific validation threshold."""
+    if comparable < 0 or total < comparable:
+        raise ValueError("Invalid common coverage counts")
+    fraction = comparable / total if total else 0.0
+    supported = comparable >= 10 and fraction >= 0.10
+    return {"status": "DESCRIPTIVE_ONLY" if supported else "INSUFFICIENT_COMMON_COVERAGE",
+            "common_fraction": fraction, "minimum_cells": 10, "minimum_fraction": 0.10,
+            "trend_validated": False,
+            "rule": "Exploratory minimum support for a descriptive difference, not a validated trend threshold."}
 
 
 def compare_grids(earlier: np.ndarray, later: np.ndarray) -> dict[str, Any]:

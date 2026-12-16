@@ -51,6 +51,19 @@ def classify(a, b, inside, threshold):
     return result, common, delta_n
 
 
+def candidate_coherence(classes):
+    """Count local support without treating isolated spectral changes as verified construction."""
+    candidates = classes == BUILT_UP
+    padded = np.pad(candidates.astype(np.uint8), 1)
+    height, width = candidates.shape
+    neighbors = sum(padded[y:y + height, x:x + width].astype(np.uint16)
+                    for y in range(3) for x in range(3))
+    supported = candidates & (neighbors >= 3)
+    return {"window_pixels": 9, "minimum_candidate_neighbors_including_center": 3,
+            "supported_pixels": int(supported.sum()), "isolated_or_weak_pixels": int((candidates & ~supported).sum()),
+            "status": "EXPLORATORY_ONLY", "interpretation": "Local spectral coherence does not verify construction."}
+
+
 def summarize(classes, inside, area):
     if area <= 0 or not np.isfinite(area):
         raise ValueError("Projected pixel area must be positive")
@@ -144,13 +157,21 @@ def analyze(first, second, profile, inside, scenes, output, threshold=0.10):
     sensitivity = []
     for t in THRESHOLDS:
         c, _, _ = classify(a, b, inside, t)
-        sensitivity.append({"threshold": t, **summarize(c, inside, area)["areas_m2"]})
+        union = int(((c == BUILT_UP) | (classes == BUILT_UP)).sum())
+        sensitivity.append({"threshold": t, **summarize(c, inside, area)["areas_m2"],
+                            "candidate_jaccard_with_selected": float(((c == BUILT_UP) & (classes == BUILT_UP)).sum() / union) if union else None})
     result = {"status": "EXPLORATORY_ONLY", "algorithm_id": "sentinel2-ndbi-ndvi-change",
-              "algorithm_version": "1.0.0", "scenes": scenes, "threshold": threshold,
+              "algorithm_version": "1.1.0", "scenes": scenes, "threshold": threshold,
               "grid": {"crs": str(profile["crs"]), "width": profile["width"], "height": profile["height"],
                        "resolution_m": [abs(profile["transform"].a), abs(profile["transform"].e)],
                        "transform": list(profile["transform"])[:6]},
-              **summary, "sensitivity": sensitivity,
+              **summary, "sensitivity": sensitivity, "candidate_coherence": candidate_coherence(classes),
+              "quality": {"baseline_valid_pixels": int((inside & a[2]).sum()),
+                          "event_valid_pixels": int((inside & b[2]).sum()),
+                          "common_valid_pixels": int(common.sum()),
+                          "unknown_inside_pixels": int((inside & ~common).sum()),
+                          "accepted_scl_classes": [4, 5, 6],
+                          "index_out_of_range_pixels": int((common & ((abs(delta) > 2) | (abs(a[0]) > 1) | (abs(b[0]) > 1) | (abs(a[1]) > 1) | (abs(b[1]) > 1))).sum())},
               "limitations": ["NDBI and NDVI changes are exploratory spectral indicators, not verified construction.",
                               "Bare soil, seasonal vegetation, moisture and illumination can produce similar signals.",
                               "No completion, expenditure, legality or structural quality is inferred.",

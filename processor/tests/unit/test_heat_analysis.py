@@ -52,7 +52,7 @@ def test_real_workflow_contract_on_small_raster_fixture(tmp_path):
     transformer=Transformer.from_crs("EPSG:32643","EPSG:4326",always_xy=True)
     corners=[transformer.transform(278535,2117655),transformer.transform(278595,2117655),transformer.transform(278595,2117595),transformer.transform(278535,2117595)]
     aoi=mapping(Polygon(corners))
-    summary=analyze_rasters(temperature_path=files["temp"],uncertainty_path=files["unc"],qa_path=files["qa"],red_path=files["red"],nir_path=files["nir"],scl_path=files["scl"],output_dir=tmp_path/"out",thermal_metadata={"scene_id":"L8-test","observation_datetime":"2025-03-09T05:00:00Z"},vegetation_metadata={"scene_id":"S2-test","observation_datetime":"2025-03-12T05:00:00Z"},aoi_geojson=aoi)
+    summary=analyze_rasters(temperature_path=files["temp"],uncertainty_path=files["unc"],qa_path=files["qa"],red_path=files["red"],nir_path=files["nir"],scl_path=files["scl"],output_dir=tmp_path/"out",thermal_metadata={"scene_id":"L8-test","observation_datetime":"2025-03-09T05:00:00Z"},vegetation_metadata={"scene_id":"S2-test","observation_datetime":"2025-03-12T05:00:00Z","assets":{"red":{"scale":.0001,"offset":-.1},"nir":{"scale":.0001,"offset":-.1}}},aoi_geojson=aoi)
     assert summary["status"]=="EXPLORATORY_ONLY"
     assert summary["landsat"]["quality"]["valid_pixels"]==3
     assert summary["sentinel2"]["date_difference_days"]==3

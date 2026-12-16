@@ -80,6 +80,8 @@ def run_analysis(parameters: dict[str, Any], output_dir: Path | None = None) -> 
         selected["incidenceToleranceDeg"], selected["speckleFilter"],
         selected["waterThresholdOffsetDb"], selected["changePercentile"],
     )
+    from .reliability import write_diagnostics
+    result["spatial_support"] = write_diagnostics(target, result)
     result["status"] = "EXPLORATORY_ONLY"
     return result, target
 
@@ -101,5 +103,6 @@ def compact_result(metadata: dict[str, Any]) -> dict[str, Any]:
         "potentialWaterLossArea": areas["potential_water_loss_area"],
         "unresolvedTransitionArea": areas["unresolved_transition_area"],
         "waterThresholds": metadata["water_thresholds"],
+        "spatialSupport": metadata.get("spatial_support"),
         "limitations": metadata["limitations"],
     }

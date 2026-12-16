@@ -10,7 +10,84 @@ from pathlib import Path
 from typing import Any
 
 from app.domains.water.acquisition import search_catalogue, acquire_scene
-from app.domains.water.analysis import analyze_arrays, compare_masks, align_categorical
+from app.domains.water.analysis import (
+    analyze_arrays, compare_masks, align_categorical, make_valid_mask, reflectance,
+    calculate_ndwi, pixel_area,
+)
+
+
+def candidate_shortlist(scenes, limit=4, bbox=None):
+    """Bound window reads while sampling the requested time span."""
+    if limit < 2:
+        raise ValueError("Shortlist limit must be at least two")
+    from shapely.geometry import box, shape
+    area = box(*bbox) if bbox is not None else None
+    def rank(scene):
+        props = scene.get("properties", {})
+        coverage = 0.0
+        if area is not None:
+            try:
+                footprint = shape(scene["geometry"]) if scene.get("geometry") else box(*scene["bbox"])
+                coverage = footprint.intersection(area).area / area.area
+            except (KeyError, ValueError, TypeError):
+                pass
+        return (coverage, -float(props.get("eo:cloud_cover", 100)))
+    by_day = {}
+    for scene in scenes:
+        props = scene.get("properties", {})
+        stamp = props.get("datetime", "")
+        if not stamp:
+            continue
+        day = stamp[:10]
+        if day not in by_day or rank(scene) > rank(by_day[day]):
+            by_day[day] = scene
+    ordered = [by_day[k] for k in sorted(by_day)]
+    if len(ordered) <= limit:
+        return ordered
+    indices = sorted({round(i * (len(ordered) - 1) / (limit - 1)) for i in range(limit)})
+    return [ordered[i] for i in indices]
+
+
+def observation_validity(acquired):
+    valid = make_valid_mask(acquired["green_mask"], acquired["nir_mask"], acquired["scl"], acquired["scl_mask"])
+    green = reflectance(acquired["green"], acquired["green_scale"], acquired["green_offset"])
+    nir = reflectance(acquired["nir"], acquired["nir_scale"], acquired["nir_offset"])
+    return calculate_ndwi(green, nir, valid)[1]
+
+
+def choose_observations(acquisitions):
+    """Prefer actual common valid area on the earlier grid, with time span as tie-breaker."""
+    import numpy as np
+    from rasterio.enums import Resampling
+    from rasterio.warp import reproject
+    from itertools import combinations
+    from datetime import date
+    if not acquisitions:
+        raise ValueError("No usable Water observations")
+    masks = [observation_validity(a) for a in acquisitions]
+    best, best_score = None, None
+    for i, j in combinations(range(len(acquisitions)), 2):
+        a, b = acquisitions[i], acquisitions[j]
+        p, q = a["profile"], b["profile"]
+        if not p["crs"].is_projected or not q["crs"].is_projected:
+            raise ValueError("Water coverage selection requires projected grids")
+        aligned = np.zeros(masks[i].shape, dtype=np.uint8)
+        reproject(masks[j].astype(np.uint8), aligned, src_transform=q["transform"], src_crs=q["crs"],
+                  dst_transform=p["transform"], dst_crs=p["crs"], dst_nodata=0, resampling=Resampling.nearest)
+        common = masks[i] & (aligned > 0)
+        span = (date.fromisoformat(b["scene"]["datetime"][:10]) -
+                date.fromisoformat(a["scene"]["datetime"][:10])).days
+        score = (int(common.sum()) * pixel_area(p["transform"]), span)
+        if span > 0 and score[0] > 0 and (best_score is None or score > best_score):
+            best, best_score = (i, j), score
+    if len(acquisitions) == 1:
+        if not masks[0].any():
+            raise ValueError("Water observation has no valid pixels")
+        return [acquisitions[0]], {"candidate_count": 1, "common_valid_area_m2": None}
+    if best is None:
+        raise ValueError("No chronologically distinct observations with common valid Water coverage")
+    return [acquisitions[i] for i in best], {"candidate_count": len(acquisitions),
+                                             "common_valid_area_m2": best_score[0]}
 
 
 def _run(request: Any, store: Any) -> dict[str, Any]:
@@ -23,15 +100,16 @@ def _run(request: Any, store: Any) -> dict[str, Any]:
                               float(params.get("maxCloudCover", 20)), int(params.get("maxScenes", 20)))
     if not scenes:
         raise ValueError("No Sentinel-2 L2A observations meet the requested date, AOI, and cloud constraints")
-    selected = [scenes[0]] if len(scenes) == 1 else [scenes[0], scenes[-1]]
+    shortlist = candidate_shortlist(scenes, bbox=bbox)
+    if not shortlist:
+        raise ValueError("No dated Water observations")
+    selected, selection = choose_observations([acquire_scene(f, bbox, geometry) for f in shortlist])
     threshold = float(params.get("threshold", 0.0))
     job_id = request.job_id
     observations, summaries, masks, profiles, profile = [], [], [], [], None
     with tempfile.TemporaryDirectory(prefix="civiclens-water-") as temp:
         root = Path(temp)
-        for index, feature in enumerate(selected):
-            request_context = request
-            acquired = acquire_scene(feature, bbox, geometry)
+        for index, acquired in enumerate(selected):
             scene = acquired["scene"]
             output = root / f"observation-{index}"
             summary = analyze_arrays(acquired["green"], acquired["nir"], acquired["scl"],
@@ -54,9 +132,9 @@ def _run(request: Any, store: Any) -> dict[str, Any]:
                         key = f"{job_id}/water/{datetime.now(timezone.utc).year}/{request.execution_id}/{path.name}"
                         ref = store.put(key, path.read_bytes(), _media_type(path), f"water-{uuid.uuid4()}")
                         scene.setdefault("artifact_refs", []).append(ref.model_dump())
-        latest_scene = selected[-1].get("properties", {})
         result: dict[str, Any] = {"domain": "water", "status": "exploratory",
-                                  "algorithmId": "sentinel2-ndwi", "algorithmVersion": "1.0.0",
+                                  "algorithmId": "sentinel2-ndwi", "algorithmVersion": "1.2.0",
+                                  "sceneSelection": selection,
                                   "threshold": threshold, "summary": summaries[-1],
                                   "observations": observations,
                                   "artifacts": scene.get("artifact_refs", []),
