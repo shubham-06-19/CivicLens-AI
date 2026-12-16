@@ -1,0 +1,3 @@
+date,task_id,provider,model,purpose,artifact_or_output,notes
+2026-12-16,CL-D04-021,Qwen,Qwen2.5-1.5B-Instruct-GGUF Q4_K_M,CPU grounded claim ordering evaluation,docs/feasibility/local-llm-validation.md,Revision 91cad51170dc346986eccefdc2dd33a9da36ead9 via llama-cpp-python 0.3.16
+2026-12-16,CL-D04-021,OpenAI,Codex,Implementation and verification,evidence/CL-D04-021.md,Exact model and reasoning effort unavailable

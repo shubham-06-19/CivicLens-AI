@@ -2,6 +2,7 @@ package ai.civiclens.intelligence;
 
 import ai.civiclens.intelligence.IntelligenceTypes.*;
 import org.springframework.stereotype.Service;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.http.HttpStatus;
@@ -12,8 +13,15 @@ public class IntelligenceService {
     private final IntelligenceRepository repository;
     private final ClaimOrderer orderer;
     private final IntelligenceEngine engine;
-    public IntelligenceService(IntelligenceRepository repository,ClaimOrderer orderer,IntelligenceEngine engine) {
-        this.repository=repository; this.orderer=orderer; this.engine=engine;
+    interface ReviewReader { Optional<String> read(Finding finding); }
+    private final ReviewReader reviews;
+    @Autowired
+    public IntelligenceService(IntelligenceRepository repository,ClaimOrderer orderer,IntelligenceEngine engine,
+                               ReviewReader reviews) {
+        this.repository=repository; this.orderer=orderer; this.engine=engine; this.reviews=reviews;
+    }
+    IntelligenceService(IntelligenceRepository repository,ClaimOrderer orderer,IntelligenceEngine engine) {
+        this(repository,orderer,engine,finding->Optional.empty());
     }
     @Transactional
     public Answer query(Request request,String actor,boolean admin) {
@@ -23,8 +31,21 @@ public class IntelligenceService {
         for(UUID area:areas) requireArea(area,actor,admin);
         List<Finding> findings=new ArrayList<>();
         if(plan.refusal()==null) for(UUID area:areas) findings.addAll(repository.findings(area,actor,admin,plan.compare()?null:plan.from(),plan.compare()?null:plan.to()));
-        var draft=engine.answer(plan,findings);
+        Map<UUID,String> reviewed=new HashMap<>();
+        if ("review".equals(plan.metric()) && plan.refusal()==null) {
+            int attempted=0;
+            for (var finding:findings) {
+                if (!plan.domains().contains(finding.domain()) ||
+                    !Set.of("roads","nutrition","sanitation","education").contains(finding.domain())) continue;
+                if (attempted++ >= 8) break;
+                reviews.read(finding).ifPresent(text->reviewed.put(finding.id(),text));
+            }
+        }
+        var draft=engine.answer(plan,findings,reviewed);
         var ordered=orderer.order(draft.claims());
+        if (!GroundedAnswerValidator.valid(draft.claims(),ordered.claims(),draft.citations())) {
+            ordered=new ClaimOrderer.Result(draft.claims(),"DETERMINISTIC",null,null,ordered.elapsedMs());
+        }
         String text=ordered.claims().isEmpty()?"Insufficient comparable authorized evidence.":
             String.join(" ",ordered.claims().stream().map(Claim::text).toList());
         var answer=new Answer(UUID.randomUUID(),request.areaId(),areas,request.question(),ordered.mode(),text,

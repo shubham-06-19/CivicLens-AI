@@ -57,4 +57,25 @@ class IntelligenceServiceTest {
         var a=service.query(new Request("Water area",area,null,null,null),"owner",false);
         assertTrue(a.abstained());verify(repo).save(a,"owner");
     }
+
+    @Test void reviewAnswersRequireAuthorizedScopeAndCitedHumanEvidence() throws Exception {
+        UUID area=UUID.randomUUID(), id=UUID.randomUUID(), job=UUID.randomUUID();
+        var json=new com.fasterxml.jackson.databind.ObjectMapper();
+        var source=new Source(UUID.randomUUID(),UUID.randomUUID(),null,"image","2025-03-12","test");
+        var f=new Finding(id,job,area,"nutrition","meal","exploratory",0,"review","1",
+            json.readTree("{\"service_date\":\"2025-03-12\"}"),json.createObjectNode(),List.of(source));
+        var reader=mock(IntelligenceService.ReviewReader.class);
+        var engine=new IntelligenceEngine(List.of(new BatchEvidenceAdapters.Nutrition()));
+        var service=new IntelligenceService(repo,orderer,engine,reader);
+        when(repo.canRead(area,"owner",false)).thenReturn(true);
+        when(repo.findings(area,"owner",false,null,null)).thenReturn(List.of(f));
+        when(reader.read(f)).thenReturn(Optional.of("The latest human meal review matched 1 declared items."));
+        var answer=service.query(new Request("Compare declared menu with reviewed meals",area,null,null,null),"owner",false);
+        assertFalse(answer.abstained());
+        assertEquals(id,answer.claims().getFirst().findingId());
+        assertEquals(id,answer.citations().getFirst().findingId());
+        assertThrows(ResponseStatusException.class,()->service.query(
+            new Request("Review nutrition",area,null,null,null),"other",false));
+        verify(reader,times(1)).read(f);
+    }
 }
