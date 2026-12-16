@@ -55,7 +55,9 @@ public class IntelligenceEngine {
         if(from!=null&&to!=null&&from.isAfter(to)) throw new IllegalArgumentException("Invalid date range");
         boolean temporal=q.matches(".*\\b(change|trend|historical)\\b.*") || dates.size()==2;
         boolean comparison=q.matches(".*\\b(compare|comparison|difference)\\b.*");
-        boolean compare=temporal || (comparison && domains.size()==1);
+        boolean review = !Collections.disjoint(domains, Set.of("roads","nutrition","sanitation","education")) &&
+            q.matches(".*\\b(review|reviews|reviewed|inspection|inspections|follow.up|menu|menus)\\b.*");
+        boolean compare=temporal || (comparison && domains.size()==1 && !review);
         String statistic=q.matches(".*\\b(maximum|max|highest)\\b.*")?"maximum":
             q.matches(".*\\b(minimum|min|lowest)\\b.*")?"minimum":
             q.matches(".*\\b(median)\\b.*")?"median":
@@ -63,7 +65,7 @@ public class IntelligenceEngine {
             q.matches(".*\\b(p05|5th percentile)\\b.*")?"p05":
             q.matches(".*\\b(how many|count|counts)\\b.*")?"count":
             q.matches(".*\\b(mean|average)\\b.*")?"mean":"summary";
-        String metric=q.contains("coverage")?"coverage":q.contains("hotspot")?"hotspot":
+        String metric=review?"review":q.contains("coverage")?"coverage":q.contains("hotspot")?"hotspot":
             q.matches(".*\\b(expansion|expanded)\\b.*")?"expansion":
             q.matches(".*\\b(depletion|loss)\\b.*")?"loss":
             q.contains("unresolved")?"unresolved":q.contains("persistent")?"persistent":
@@ -71,11 +73,15 @@ public class IntelligenceEngine {
             q.contains("ndvi")?(statistic.equals("summary")?"ndvi":"ndvi_"+statistic):statistic;
         String refusal=(q.matches(".*\\b(percentile|variance|standard deviation|ratio|correlation)\\b.*")
             && !statistic.equals("p95")&&!statistic.equals("p05"))?"The requested statistic is unavailable.":
-            UNSUPPORTED.matcher(q).find()?"The requested conclusion is unsupported by the available observations.":
+            review && temporal?"Historical review comparisons require comparable reviewed observations.":
+            UNSUPPORTED.matcher(q.replaceAll("road[- ]damage", "roads")).find()?"The requested conclusion is unsupported by the available observations.":
             domains.isEmpty()?"Specify a supported domain or request a cross-domain summary.":null;
         return new Plan(Set.copyOf(domains),from,to,compare,metric,refusal);
     }
     public Draft answer(Plan plan,List<Finding> findings) {
+        return answer(plan,findings,Map.of());
+    }
+    public Draft answer(Plan plan,List<Finding> findings,Map<UUID,String> reviews) {
         if(plan.refusal()!=null) return new Draft(List.of(),List.of(),List.of(plan.refusal()),true);
         List<Claim> claims=new ArrayList<>(); List<Citation> citations=new ArrayList<>(); List<String> limits=new ArrayList<>();
         if(plan.domains().size()>1) limits.add("Different domain measurements have different units and sampling; side-by-side summaries do not establish causation.");
@@ -84,11 +90,14 @@ public class IntelligenceEngine {
             Map<UUID,Finding> latestByArea=new LinkedHashMap<>();
             for(Finding f:findings) if(domain.equals(f.domain()) &&
                 f.sources().stream().anyMatch(s->s.observationId()!=null&&s.observedAt()!=null) &&
-                (plan.compare()||inRange(adapter.observationDate(f),plan))) latestByArea.putIfAbsent(f.areaId(),f);
+                (plan.compare()||inRange(adapter.observationDate(f),plan))) latestByArea.putIfAbsent(plan.metric().equals("review")?f.id():f.areaId(),f);
             if(latestByArea.isEmpty()) { limits.add("No authorized, dated evidence is available for "+domain+" in the requested scope."); continue; }
             for(Finding selected:latestByArea.values()) {
-                List<String> facts=adapter.claims(selected,plan.metric(),plan.compare(),plan.from(),plan.to());
-                if(facts.isEmpty()) { limits.add("A comparable, supported "+domain+" result is unavailable for this question."); continue; }
+                List<String> facts=plan.metric().equals("review")
+                    ? (reviews.containsKey(selected.id()) ? List.of(reviews.get(selected.id())) : List.of())
+                    : adapter.claims(selected,plan.metric(),plan.compare(),plan.from(),plan.to());
+                if(facts.isEmpty()) { limits.add(plan.metric().equals("review") ? "An authorized human review is unavailable for this "+domain+" observation."
+                    : "A comparable, supported "+domain+" result is unavailable for this question."); continue; }
                 for(String fact:facts) claims.add(new Claim(selected.areaId()==null?fact:"Area "+selected.areaId()+": "+fact,selected.id()));
                 citations.add(new Citation(selected.id(),selected.jobId(),selected.areaId(),domain,selected.status(),selected.coverage(),
                     selected.algorithm(),selected.version(),selected.uncertainty(),selected.sources()));
