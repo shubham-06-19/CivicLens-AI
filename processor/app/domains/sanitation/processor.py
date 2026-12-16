@@ -11,6 +11,7 @@ from app.core.errors import ProcessorError
 from app.core.models import ArtifactRef
 from .acquisition import fetch
 from .vision import analyze, get_encoder
+from app.vision.civic_candidates import suggest
 
 
 def run(request, store):
@@ -57,6 +58,8 @@ def run(request, store):
                 # Hash the stored, normalized image rather than the provider response.
                 features = analyze(output.getvalue(), encoder)
             features = analyze(data, encoder) if ref else features
+            candidate_data = output.getvalue() if ref else data
+            features["candidate_analysis"] = suggest(candidate_data, "sanitation", features["quality"]["status"])
             refs.append(image_ref.model_dump())
             observations.append({**source, **features, "image_key": image_ref.key})
         summary = {"domain": "sanitation", "run_id": str(p["runId"]), "status": "EXPLORATORY_ONLY",

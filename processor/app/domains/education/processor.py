@@ -9,6 +9,7 @@ import threading
 from app.core.errors import ProcessorError
 from app.core.models import ArtifactRef
 from .vision import OfflineEncoder, analyze
+from app.vision.civic_candidates import suggest
 
 _encoder = None
 _lock = threading.Lock()
@@ -37,6 +38,8 @@ def run(request, store):
             raise ValueError("Invalid input scope")
         data = store.read(ref)
         result = analyze(data, encoder())
+        result["candidate_analysis"] = suggest(data, "education", result["quality"]["status"])
+        result["automated_candidates"] = result["candidate_analysis"]["candidates"]
         for field in ("facilityId", "photoId", "category", "viewpoint", "capturedAt", "attribution", "license", "sourceUrl"):
             result[field] = p.get(field)
         if not all(result.get(k) for k in ("facilityId", "photoId", "category", "viewpoint", "capturedAt", "attribution", "license")):
