@@ -18,7 +18,7 @@ from shapely.geometry import mapping, shape
 from shapely.ops import transform as transform_geometry
 
 ALGORITHM_ID = "civiclens.heat.lst-ndvi-overlap"
-ALGORITHM_VERSION = "1.0.0"
+ALGORITHM_VERSION = "1.1.0"
 LANDSAT_QA_EXCLUDE_BITS = sum(1 << bit for bit in range(6))
 SENTINEL_LAND_CLASSES = (4, 5)
 
@@ -45,9 +45,14 @@ def land_population(qa: np.ndarray, valid: np.ndarray) -> np.ndarray:
 
 
 def calculate_ndvi(red_dn: np.ndarray, nir_dn: np.ndarray, valid: np.ndarray,
-                   scale: float = 0.0001, offset: float = -0.1) -> tuple[np.ndarray, np.ndarray]:
-    red = np.asarray(red_dn, dtype=np.float32) * np.float32(scale) + np.float32(offset)
-    nir = np.asarray(nir_dn, dtype=np.float32) * np.float32(scale) + np.float32(offset)
+                   scale: float = 0.0001, offset: float = -0.1,
+                   nir_scale: float | None = None, nir_offset: float | None = None) -> tuple[np.ndarray, np.ndarray]:
+    ns = scale if nir_scale is None else nir_scale
+    no = offset if nir_offset is None else nir_offset
+    if not all(math.isfinite(x) for x in (scale, offset, ns, no)) or scale <= 0 or ns <= 0:
+        raise ValueError("Invalid Sentinel reflectance calibration")
+    red = np.asarray(red_dn, dtype=np.float64) * scale + offset
+    nir = np.asarray(nir_dn, dtype=np.float64) * ns + no
     denominator = red + nir
     ok = (np.asarray(valid, dtype=bool) & np.isfinite(red) & np.isfinite(nir)
           & (red >= 0) & (nir >= 0) & (denominator > 1e-6))
@@ -92,7 +97,10 @@ def _aligned(source: np.ndarray, source_valid: np.ndarray, source_profile: dict[
         return source, np.asarray(source_valid, dtype=bool)
     target_dtype = source.dtype if categorical else np.float32
     destination = np.full(size, nodata, dtype=target_dtype)
-    reproject(source=np.asarray(source, dtype=target_dtype), destination=destination,
+    # Dataset masks can mark pixels invalid even when their stored value is not
+    # the nodata sentinel. Exclude them from continuous resampling as well.
+    prepared = np.where(source_valid, source, nodata).astype(target_dtype)
+    reproject(source=prepared, destination=destination,
               src_transform=source_profile["transform"], src_crs=source_profile["crs"],
               src_nodata=nodata, dst_transform=reference_profile["transform"],
               dst_crs=reference_profile["crs"], dst_nodata=nodata, resampling=method)
@@ -100,7 +108,7 @@ def _aligned(source: np.ndarray, source_valid: np.ndarray, source_profile: dict[
     reproject(source=np.asarray(source_valid, dtype=np.uint8), destination=valid_out,
               src_transform=source_profile["transform"], src_crs=source_profile["crs"],
               dst_transform=reference_profile["transform"], dst_crs=reference_profile["crs"],
-              resampling=Resampling.nearest)
+              resampling=Resampling.nearest if categorical else Resampling.min)
     return destination, valid_out.astype(bool)
 
 
@@ -246,7 +254,15 @@ def analyze_rasters(*, temperature_path: str | Path, uncertainty_path: str | Pat
                                         method=Resampling.nearest, nodata=int(scl_nodata or 0), categorical=True)
     optical_valid = (inside_aoi & red_grid_valid & nir_grid_valid & scl_grid_valid
                      & np.isin(scl_grid, SENTINEL_LAND_CLASSES))
-    ndvi, ndvi_valid = calculate_ndvi(red_grid, nir_grid, optical_valid)
+    try:
+        red_cal = vegetation_metadata["assets"]["red"]
+        nir_cal = vegetation_metadata["assets"]["nir"]
+        red_scale, red_offset = float(red_cal["scale"]), float(red_cal["offset"])
+        nir_scale, nir_offset = float(nir_cal["scale"]), float(nir_cal["offset"])
+    except (KeyError, TypeError, ValueError):
+        raise ValueError("Sentinel reflectance calibration metadata is required") from None
+    ndvi, ndvi_valid = calculate_ndvi(red_grid, nir_grid, optical_valid, red_scale, red_offset,
+                                      nir_scale, nir_offset)
 
     from datetime import date
     thermal_date = str(thermal_metadata["observation_datetime"])[:10]
@@ -298,6 +314,14 @@ def analyze_rasters(*, temperature_path: str | Path, uncertainty_path: str | Pat
     common_count = int(common.sum())
     ndvi_count = int(ndvi_valid.sum())
     stats_ndvi = _statistics(ndvi, ndvi_valid) if ndvi_count else None
+    stability = []
+    for percentile in sorted({max(0.001, temperature_percentile - 5), temperature_percentile,
+                              min(99.999, temperature_percentile + 5)}):
+        cut, candidate = percentile_mask(temp_c, land_valid_mask, percentile, high=True)
+        union = int((candidate | hotspot).sum())
+        stability.append({"percentile": percentile, "threshold_c": cut,
+                          "pixels": int(candidate.sum()), "area_m2": float(candidate.sum() * pixel_area),
+                          "jaccard_with_selected": float((candidate & hotspot).sum() / union) if union else None})
     bbox_wgs84 = list(aoi.bounds)
     summary = {
         "status": "EXPLORATORY_ONLY", "domain": "heat", "surface_temperature_not_air_temperature": True,
@@ -325,7 +349,8 @@ def analyze_rasters(*, temperature_path: str | Path, uncertainty_path: str | Pat
                       "date_difference_days": date_difference_days,
                       "maximum_temporal_offset_days": max_temporal_offset_days,
                       "temporally_compatible": temporal_compatible,
-                      "reflectance_scale": 0.0001, "reflectance_offset": -0.1,
+                      "reflectance_scale": red_scale, "reflectance_offset": red_offset,
+                      "nir_reflectance_scale": nir_scale, "nir_reflectance_offset": nir_offset,
                       "reflectance_conversion_applied_once": True,
                       "accepted_scl_classes": list(SENTINEL_LAND_CLASSES), "water_scl_class_excluded": 6,
                       "source_resolution_m": {"red": 10, "nir": 10, "scl": 20},
@@ -342,6 +367,13 @@ def analyze_rasters(*, temperature_path: str | Path, uncertainty_path: str | Pat
                                        "pixels": int(overlap.sum()), "area_m2": float(overlap.sum() * pixel_area),
                                        "area_km2": float(overlap.sum() * pixel_area / 1_000_000),
                                        "descriptive_only": True},
+        "diagnostics": {"land_valid_pixels": int(land_valid_mask.sum()),
+                        "thermal_valid_pixels": valid_count, "aoi_pixels": inside_count,
+                        "vegetation_valid_pixels": ndvi_count, "common_land_pixels": common_count,
+                        "vegetation_fraction_of_thermal_land": float(common_count / land_valid_mask.sum()) if land_valid_mask.any() else None,
+                        "hotspot_threshold_sensitivity": stability,
+                        "historical_comparison": "NOT_EXECUTED_SINGLE_THERMAL_OBSERVATION",
+                        "quality_scope": "QA_PIXEL bits 0–5 and ST_QA uncertainty; no separate radiometric saturation layer supplied"},
         "resampling": {"red_nir": "average to Landsat thermal grid", "scl": "nearest-neighbour",
                        "analysis_resolution_claim": "30 m Landsat analysis grid; optical data aggregated; no finer thermal detail implied"},
         "limitations": ["EXPLORATORY_ONLY; relative thresholds are not accuracy validated.",

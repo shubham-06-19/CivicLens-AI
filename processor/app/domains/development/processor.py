@@ -79,7 +79,10 @@ def run(request, store):
     with tempfile.TemporaryDirectory(prefix="civiclens-development-") as temp:
         result = analyze((a[0], a[1]), later, profile, inside, scenes, temp, threshold)
         result["compatibility"] = {"samePlatformTileAndProcessingBaseline": True,
-            "relativeOrbitVerified": all(s["relativeOrbit"] is not None for s in scenes),
+            "relativeOrbitVerified": all(s["relativeOrbit"] is not None for s in scenes)
+                                     and scenes[0]["relativeOrbit"] == scenes[1]["relativeOrbit"],
+            "orbitDirectionVerified": all(s["orbitState"] is not None for s in scenes)
+                                      and scenes[0]["orbitState"] == scenes[1]["orbitState"],
             "daysBetween": (date.fromisoformat(end) - date.fromisoformat(start)).days,
             "note": "Same tile and platform do not establish identical illumination or season."}
         Path(temp, "analysis.json").write_text(json.dumps(result, indent=2, allow_nan=False))

@@ -26,19 +26,20 @@ STABLE_NON_WATER, STABLE_WATER, EXPANSION, DEPLETION = 0, 1, 2, 3
 
 def reflectance(values: np.ndarray, scale: float, offset: float) -> np.ndarray:
     """Convert stored DN exactly once using STAC raster:bands scale/offset."""
-    return values.astype(np.float32) * np.float32(scale) + np.float32(offset)
+    if not math.isfinite(scale) or scale <= 0 or not math.isfinite(offset):
+        raise ValueError("reflectance scale and offset must be finite with positive scale")
+    scaled = np.asarray(values, dtype=np.float64) * scale
+    result = scaled + offset
+    # Only cancellation at float64 arithmetic precision is treated as zero.
+    error_bound = 4 * np.finfo(np.float64).eps * np.maximum(np.abs(scaled), abs(offset))
+    return np.where(np.abs(result) <= error_bound, 0.0, result)
 
 
 def calculate_ndwi(green: np.ndarray, nir: np.ndarray, valid: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     if green.shape != nir.shape or green.shape != valid.shape:
         raise ValueError("green, NIR, and validity arrays must have identical shapes")
-    # Float32 scale/offset arithmetic can put an exact theoretical zero a few
-    # ulps below zero (for example DN=1000 at scale .0001 and offset -.1).
-    # Normalize only this representational residual; physically negative values
-    # farther than one float32 epsilon remain invalid.
-    epsilon = np.finfo(np.float32).eps
-    green = np.where((green < 0) & (green >= -epsilon), 0.0, green)
-    nir = np.where((nir < 0) & (nir >= -epsilon), 0.0, nir)
+    # Reflectance conversion handles arithmetic cancellation. Negative physical
+    # reflectances remain unknown and are never clipped into the NDWI domain.
     denominator = green + nir
     # NDWI is bounded in [-1, 1] only for non-negative band reflectances.
     # Negative offset-corrected reflectance can make the denominator ill-conditioned
@@ -168,7 +169,7 @@ def analyze_arrays(green_dn: np.ndarray, nir_dn: np.ndarray, scl: np.ndarray,
     green = reflectance(green_dn, green_scale, green_offset)
     nir = reflectance(nir_dn, nir_scale, nir_offset)
     candidate_valid = valid.copy()
-    epsilon = np.finfo(np.float32).eps
+    epsilon = np.finfo(np.float64).eps
     roundoff_reflectance = candidate_valid & (((green < 0) & (green >= -epsilon)) | ((nir < 0) & (nir >= -epsilon)))
     negative_reflectance = candidate_valid & ((green < -epsilon) | (nir < -epsilon))
     denominator = green + nir
@@ -207,6 +208,10 @@ def analyze_arrays(green_dn: np.ndarray, nir_dn: np.ndarray, scl: np.ndarray,
                "float32_roundoff_zeroed_band_values": int(roundoff_reflectance.sum()),
                "near_zero_denominator_pixels": int(near_zero_denominator.sum()),
                "invalid_reflectance_pixels": int(np.count_nonzero(candidate_valid & ~valid)),
+               "reflectance_diagnostics": {"precision": "float64 scale/offset conversion",
+                   "denominator_minimum": float(np.finfo(np.float32).eps),
+                   "excluded_fraction_of_aoi": float(np.count_nonzero(candidate_valid & ~valid) / total) if total else 0.0,
+                   "area_interpretation": "Observed valid pixels only; no extrapolation to unknown areas."},
                "reflectance_conversion": {"green": {"scale": green_scale, "offset": green_offset},
                                           "nir": {"scale": nir_scale, "offset": nir_offset},
                                           "applied_once": True},
@@ -216,7 +221,7 @@ def analyze_arrays(green_dn: np.ndarray, nir_dn: np.ndarray, scl: np.ndarray,
                                "Invalid or cloud-obscured pixels remain unknown and are not extrapolated.",
                                "Pixels with negative corrected reflectance or a denominator no larger than float32 epsilon are excluded as unknown; NDWI is bounded only for non-negative reflectances.",
                                "Surface-water extent is not water volume or potable-water quality."],
-               "algorithm_id": "sentinel2-ndwi", "algorithm_version": "1.1.0"}
+               "algorithm_id": "sentinel2-ndwi", "algorithm_version": "1.2.0"}
     profile = dict(profile)
     _raster_bytes(output / "ndwi.tif", ndwi, profile, "float32", np.nan)
     _raster_bytes(output / "water-mask.tif", mask, profile, "uint8", UNKNOWN)

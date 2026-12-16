@@ -1,0 +1,2 @@
+date,task_id,provider,model,purpose,artifact_or_output,notes
+2026-12-16,CL-D04-022,OpenAI,Codex (GPT-6-based),Implementation and verification,evidence/CL-D04-022.md,Exact model identifier and reasoning effort unavailable

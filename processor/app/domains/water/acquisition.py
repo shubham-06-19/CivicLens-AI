@@ -82,10 +82,15 @@ def search_catalogue(bbox: list[float], start_date: str, end_date: str,
 
 def _bounded_window(dataset: rasterio.io.DatasetReader, bbox: list[float]) -> Window:
     bounds = transform_bounds("EPSG:4326", dataset.crs, *bbox, densify_pts=21)
-    raw = from_bounds(*bounds, transform=dataset.transform).round_offsets().round_lengths()
+    raw = from_bounds(*bounds, transform=dataset.transform)
+    col, row = math.floor(raw.col_off), math.floor(raw.row_off)
+    end_col, end_row = math.ceil(raw.col_off + raw.width), math.ceil(raw.row_off + raw.height)
+    raw = Window(col, row, end_col - col, end_row - row)
     window = raw.intersection(Window(0, 0, dataset.width, dataset.height))
     if window.width <= 0 or window.height <= 0:
         raise ValueError("AOI does not overlap a selected Sentinel-2 asset")
+    if window.width * window.height > 4_000_000:
+        raise ValueError("Water source window exceeds the bounded acquisition limit")
     return window
 
 
@@ -130,6 +135,11 @@ def acquire_scene(feature: dict[str, Any], bbox: list[float], geometry: dict[str
     scl_valid = (scl_valid > 0).astype(np.uint8) * inside.astype(np.uint8)
     green_band = (green_asset.get("raster:bands") or [{}])[0]
     props = feature.get("properties") or {}
+    for name, band in (("green", green_band), ("nir", nir_band)):
+        if "scale" not in band or "offset" not in band:
+            raise ValueError(f"Missing {name} reflectance calibration metadata")
+        if not math.isfinite(float(band["scale"])) or float(band["scale"]) <= 0 or not math.isfinite(float(band["offset"])):
+            raise ValueError(f"Invalid {name} reflectance calibration metadata")
     return {"green": green, "nir": nir, "scl": scl.astype(np.uint8), "green_mask": green_valid,
             "nir_mask": nir_valid, "scl_mask": scl_valid, "profile": profile,
             "green_scale": float(green_band.get("scale", 1.0)), "green_offset": float(green_band.get("offset", 0.0)),
