@@ -1,3 +1,4 @@
+import {VisualSuggestions} from '../../components/VisualSuggestions';
 import {useEffect,useRef,useState,type PointerEvent as ReactPointerEvent} from 'react';
 import {AoiSelector} from '../../components/AoiSelector';
 import {auth} from '../../services/auth';
@@ -62,9 +63,10 @@ export function RoadsDashboard(){
   <section className="panel"><h2>Camera locations</h2><RoadMap observations={analysis?.observations||[]} selected={selected} area={area?.geometry} drawing={drawing} points={points} onPoint={p=>setPoints(v=>[...v,p])} onSelect={setSelected}/><p>Points mark camera locations. A defect may be elsewhere in the image.</p></section>
   {analysis&&<section className="panel"><h2>Observation review</h2><p>{analysis.observations.length} images · {analysis.summary?.summary.near_duplicate_candidates.length||0} near-duplicate pairs for review</p>
    <label>Image<select value={selected} onChange={e=>setSelected(e.target.value)}><option value="">Select an image</option>{analysis.observations.map(o=><option key={o.findingId} value={o.findingId}>{o.observation.captured_at.slice(0,10)} · {o.observation.image_id}</option>)}</select></label>
-   {item&&<><p>Captured {item.observation.captured_at} · {item.observation.quality.status} · automated detection unavailable</p>
+   {item&&<><p>Captured {item.observation.captured_at} · {item.observation.quality.status}</p>
     <p><a href={item.observation.source_url} target="_blank" rel="noreferrer">{item.observation.attribution}</a> {item.observation.contributor_profile_url&&<> · <a href={item.observation.contributor_profile_url} target="_blank" rel="noreferrer">Contributor profile</a></>} · <a href={item.observation.license_url} target="_blank" rel="noreferrer">CC BY-SA 4.0</a></p>
     <ReviewImage item={item} token={token} box={box} setBox={setBox}/><p>Drag across a visible feature to mark a candidate box. Review the image and attribution before saving.</p>
+    <VisualSuggestions analysis={item.observation.candidate_analysis} domain="roads" onAdd={c=>{if(candidates.length<20){setCandidates(v=>[...v,{type:c.type as DefectType,box:c.box,confidence:null}]);setStatus('CANDIDATE')}}}/>
     <div className="roads-controls"><label>Candidate type<select value={type} onChange={e=>setType(e.target.value as DefectType)}><option value="POTHOLE">Pothole</option><option value="CRACKING">Cracking</option><option value="SURFACE_DETERIORATION">Surface deterioration</option></select></label>
      <label>Reviewer confidence (optional)<input type="number" min="0" max="1" step="0.1" value={confidence} onChange={e=>setConfidence(e.target.value)}/></label><button onClick={add} disabled={!box||candidates.length>=20}>Add marked candidate</button></div>
     <ul>{candidates.map((c,i)=><li key={i}>{c.type} · box {c.box.x.toFixed(2)}, {c.box.y.toFixed(2)} <button onClick={()=>setCandidates(v=>v.filter((_,j)=>j!==i))}>Remove</button></li>)}</ul>

@@ -1,7 +1,8 @@
+import type {CandidateAnalysis} from '../../components/visualSuggestionTypes';
 const base=(import.meta.env.VITE_API_BASE_URL||'').replace(/\/$/,'')+'/api/v1/nutrition';
 export type Institution={id:string;areaId:string;name:string};
 export type Review={reviewer:string;disposition:string;visibleItems:string[];comparison:{matched:string[];notObserved:string[];status:string};reason:string;createdAt:string};
-export type Observation={id:string;jobId:string;state:string;serviceDate:string;menuVersion:number;declaredMenu:string[];analysis:null|{quality:{status:string;reasons:string[]};recognition_status:string;embedding_model:{id:string;revision:string;status:string};embedding_seconds:number};duplicateAlerts:Array<{observationId:string;exact:boolean;phashDistance:number;cosineSimilarity:number|null}>;imageId:string;attribution:string;authorizationBasis:string;reviews:Review[];artifacts:Array<{id:string;name:string;mediaType:string}>};
+export type Observation={id:string;jobId:string;state:string;serviceDate:string;menuVersion:number;declaredMenu:string[];analysis:null|{quality:{status:string;reasons:string[]};recognition_status:string;candidate_analysis?:CandidateAnalysis;embedding_model:{id:string;revision:string;status:string};embedding_seconds:number};duplicateAlerts:Array<{observationId:string;exact:boolean;phashDistance:number;cosineSimilarity:number|null}>;imageId:string;attribution:string;authorizationBasis:string;reviews:Review[];artifacts:Array<{id:string;name:string;mediaType:string}>};
 export type Similar={observationId:string;phashDistance:number|null;cosineSimilarity:number|null};
 async function call<T>(path:string,token:string,init:RequestInit={}):Promise<T>{
  const response=await fetch(base+path,{...init,headers:{Authorization:'Bearer '+token,...init.headers}});

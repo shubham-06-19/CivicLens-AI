@@ -63,3 +63,42 @@ def test_mapillary_bounded_search_keeps_token_off_image_requests(monkeypatch):
     assert len(records)==1 and records[0][0]["source_id"]=="123"
     assert seen[0].get_header("Authorization")=="OAuth unit-test-token"
     assert seen[1].get_header("Authorization") is None
+
+
+@pytest.mark.parametrize("mode", ["UPLOAD", "LIVE"])
+def test_suggestions_use_the_stored_image_for_each_source(monkeypatch, mode):
+    import hashlib
+    import hmac
+    from app.domains.sanitation import processor
+
+    data = picture()
+    secret = "unit-test-signing-key-with-32-characters"
+    monkeypatch.setenv("SANITATION_SUBMISSION_KEY", secret)
+    ref = {"key": "sanitation-input/test.jpg", "sha256": hashlib.sha256(data).hexdigest(),
+           "artifact_id": "test", "byte_size": len(data), "media_type": "image/png"}
+    params = {"runId": "run", "capturedAt": "2024-01-01T00:00:00Z",
+              "longitude": 72.9, "latitude": 19.1, "authorizedNoPeople": True,
+              "authorizationBasis": "test", "attribution": "test"}
+    if mode == "UPLOAD":
+        params["imageArtifact"] = ref
+    else:
+        params.update(geometry={"type": "Polygon", "coordinates": [[[72.9,19.1],[72.91,19.1],
+            [72.91,19.11],[72.9,19.11],[72.9,19.1]]]}, startDate="2024-01-01", endDate="2024-01-02", maxImages=1)
+    digest = ref["sha256"] if mode == "UPLOAD" else ""
+    params["submissionSignature"] = hmac.new(secret.encode(), "\n".join(("job","run",mode,digest)).encode(), hashlib.sha256).hexdigest()
+    monkeypatch.setattr(processor, "get_encoder", lambda: None)
+    monkeypatch.setattr(processor, "fetch", lambda *args: [({"source_id": "123"}, data)])
+    seen = []
+    monkeypatch.setattr(processor, "suggest", lambda image, *args: seen.append(image) or {"status":"ABSTAINED","candidates":[]})
+    class Store:
+        def __init__(self):
+            self.written = []
+        def read(self, _):
+            return data
+        def put(self, key, content, *args):
+            self.written.append(content)
+            return SimpleNamespace(key=key, model_dump=lambda: {"key":key})
+    store = Store()
+    result = processor.run(SimpleNamespace(parameters=params, job_id="job", execution_id="execution"), store)
+    assert len(result["summary"]["observations"]) == 1
+    assert seen == ([data] if mode == "UPLOAD" else [store.written[0]])

@@ -17,3 +17,7 @@ date,task_id,provider,model,purpose,artifact_or_output,notes
 2026-12-16,CL-D03-018,OpenAI,Codex (GPT-6 based; exact revision and reasoning effort not exposed),Implement and verify Development intelligence,evidence/CL-D03-018.md,Deterministic spectral processing; no inference model used
 2026-12-16,CL-D03-019,Meta,facebook/dinov2-small@ed25f3a31f01632728cabb09d1542f84ab7b0056,Offline CPU similarity features in authenticated visual workflows,evidence/CL-D03-019.md,Apache-2.0; human-assisted review
 2026-12-16,CL-D03-019,OpenAI,Codex (GPT-6 based; exact revision and reasoning effort not exposed),Implement and verify final domain integration,evidence/CL-D03-019.md,Intelligence used deterministic grounding
+2026-12-16,CL-D04-023,Google,google/owlvit-base-patch32@cbc355fb364588351c5d51c7f74465e8e7ec6f72,Authenticated CPU visual suggestions and abstention checks,evidence/CL-D04-023.md,Apache-2.0; unconfirmed suggestions only
+2026-12-16,CL-D04-023,Meta,facebook/dinov2-small@ed25f3a31f01632728cabb09d1542f84ab7b0056,Authenticated visual similarity checks,evidence/CL-D04-023.md,Apache-2.0; similarity is not classification
+2026-12-16,CL-D04-023,Qwen,Qwen2.5-1.5B-Instruct-GGUF@91cad51170dc346986eccefdc2dd33a9da36ead9,CPU ordering of authorized stored claims through the application,evidence/CL-D04-023.md,Apache-2.0; Q4_K_M SHA-256 verified
+2026-12-16,CL-D04-023,OpenAI,Codex GPT-6,Integration changes and verification,evidence/CL-D04-023.md,Exact revision and reasoning effort unavailable

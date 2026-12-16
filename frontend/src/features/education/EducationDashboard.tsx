@@ -1,3 +1,4 @@
+import {VisualSuggestions} from '../../components/VisualSuggestions';
 import {useEffect,useRef,useState,type PointerEvent as PointerEventReact,type FormEvent} from 'react';
 import {auth} from '../../services/auth';
 import {categories,defects,normalizedBox,type Box,type Candidate,type Facility,type Photo,type Inspection,type Pair} from './educationTypes';
@@ -50,6 +51,7 @@ export function EducationDashboard(){
   const photo=photos.find(p=>p.id===selected);
   const inspection=inspections.find(i=>i.photoId===selected&&i.result);
   const latest=inspection?.reviews[0];
+  const latestRef=useRef(latest); latestRef.current=latest;
   useEffect(()=>{void auth?.getUser().then(u=>setToken(u&&!u.expired?u.access_token:''))},[]);
   useEffect(()=>{if(!token)return;let active=true;
     void Promise.all([api<{id:string;name:string}[]>('/areas',token),api<Facility[]>('/facilities',token)])
@@ -65,8 +67,8 @@ export function EducationDashboard(){
   },[token,facilityId,refresh]);
   useEffect(()=>{if(!inspections.some(i=>['QUEUED','RUNNING','RETRY_WAIT'].includes(i.state)))return;
     const t=setTimeout(()=>setRefresh(v=>v+1),2500);return()=>clearTimeout(t)},[inspections]);
-  useEffect(()=>{setDisposition(latest?.disposition||'UNCERTAIN');setComparison(latest?.declaredComparison||'UNASSESSED');
-    setReason(latest?.reason||'');setCandidates(latest?.candidates||[]);setBox(null);setPrivacy(false);setSimilar(null)},[selected,latest?.version]);
+  useEffect(()=>{const review=latestRef.current;setDisposition(review?.disposition||'UNCERTAIN');setComparison(review?.declaredComparison||'UNASSESSED');
+    setReason(review?.reason||'');setCandidates(review?.candidates||[]);setBox(null);setPrivacy(false);setSimilar(null)},[selected,latest?.version]);
   async function act(fn:()=>Promise<void>){setBusy(true);setError('');try{await fn();setRefresh(v=>v+1)}catch(e){setError(e instanceof Error?e.message:'Request failed')}finally{setBusy(false)}}
   function create(e:FormEvent){e.preventDefault();void act(async()=>{const f=await api<Facility>('/facilities',token,post({areaId,name,declaredConditions:declared}));
     setFacilityId(f.id);setName('');setDeclared('');setSelected('')})}
@@ -121,7 +123,8 @@ export function EducationDashboard(){
     <section className="panel"><h2>Inspection and annotation</h2>
       {inspections.filter(i=>i.photoId===selected).map(i=><p key={i.jobId}>{i.jobId} · {i.state}</p>)}
       {inspection&&<><p>Quality · {inspection.result?.quality.status} · {inspection.result?.quality.reasons.join(', ')} · embedding {inspection.result?.embedding_model.status}</p>
-        <p>Draw a box on the photograph for a visible candidate. Automated detection is unavailable.</p>
+        <p>Draw a box on the photograph or review a suggested candidate.</p>
+        <VisualSuggestions analysis={inspection.result?.candidate_analysis} domain="education" onAdd={c=>{if(candidates.length<20){setCandidates(v=>[...v,{type:c.type,box:c.box}]);setDisposition('CANDIDATE')}}}/>
         <label>Candidate type<select value={defect} onChange={e=>setDefect(e.target.value)}>{defects.map(d=><option key={d}>{d}</option>)}</select></label>
         <button disabled={!box||candidates.length>=20} onClick={()=>{if(box){setCandidates(c=>[...c,{type:defect,box}]);setDisposition('CANDIDATE');setBox(null)}}}>Add annotation</button>
         <ul>{candidates.map((c,i)=><li key={i}>{c.type} · {c.box.x.toFixed(2)}, {c.box.y.toFixed(2)} <button onClick={()=>setCandidates(v=>v.filter((_,j)=>j!==i))}>Remove</button></li>)}</ul>

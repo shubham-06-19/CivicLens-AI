@@ -44,6 +44,7 @@ try {
     return result.result?.value;
   };
   await send('Page.enable'); await send('Runtime.enable'); await send('Network.enable');
+  const enhancements = process.argv.includes('--enhancement-results');
   const batch2 = process.argv.includes('--batch2-results');
   const uiOnly = process.argv.includes('--final-ui-only');
   const final = process.argv.includes('--final-results') || uiOnly;
@@ -52,8 +53,8 @@ try {
     await waitFor(() => evaluate(`!!(${selector})`), 'select option ' + value);
     await evaluate(`{const s=${selector}; Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value').set.call(s,${JSON.stringify(value)}); s.dispatchEvent(new Event('change',{bubbles:true}));} true`);
   };
-  for (const origin of batch2 || uiOnly ? ['http://localhost:5173'] : ['http://localhost:5173', 'http://127.0.0.1:5173']) {
-    for (const route of uiOnly ? ['/sanitation', '/education', '/development'] : batch2 ? ['/nutrition', '/roads', '/intelligence'] : ['/', '/water', '/flood', '/heat', '/atmosphere', '/nutrition', '/roads', '/intelligence', '/sanitation', '/education', '/development']) {
+  for (const origin of enhancements || batch2 || uiOnly ? ['http://localhost:5173'] : ['http://localhost:5173', 'http://127.0.0.1:5173']) {
+    for (const route of enhancements ? ['/nutrition','/roads','/sanitation','/education'] : uiOnly ? ['/sanitation', '/education', '/development'] : batch2 ? ['/nutrition', '/roads', '/intelligence'] : ['/', '/water', '/flood', '/heat', '/atmosphere', '/nutrition', '/roads', '/intelligence', '/sanitation', '/education', '/development']) {
       await send('Page.navigate', { url: origin + '/' });
       await waitFor(() => evaluate(`location.origin === ${JSON.stringify(origin)} && !!document.body`), 'frontend origin');
       await evaluate('sessionStorage.clear(); localStorage.clear(); true');
@@ -65,6 +66,28 @@ try {
       const login = JSON.stringify(env.DEV_ANALYST_USERNAME), password = JSON.stringify(env.DEV_ANALYST_PASSWORD);
       await evaluate(`document.querySelector('#username').value=${login}; document.querySelector('#password').value=${password}; document.querySelector('#kc-form-login').requestSubmit(document.querySelector('#kc-login')); true`);
       await waitFor(() => evaluate(`location.origin === ${JSON.stringify(origin)} && location.pathname === ${JSON.stringify(route)} && [...document.querySelectorAll('button')].some(b => b.textContent.trim() === 'Sign out')`), 'authenticated return to ' + route);
+      if (enhancements) {
+        if (route === '/nutrition') {
+          await select(process.env.CIVICLENS_TEST_INSTITUTION);
+          await waitFor(() => evaluate("!!document.querySelector('.nutrition-history button')"), 'nutrition history');
+          await evaluate("document.querySelector('.nutrition-history button').click(); true");
+        }
+        if (route === '/roads') {
+          await select(process.env.CIVICLENS_TEST_ROADS_AREA);
+          await select(process.env.CIVICLENS_TEST_ROADS_JOB);
+        }
+        if (route === '/sanitation') {
+          await select(process.env.CIVICLENS_TEST_SANITATION_AREA);
+          await select(process.env.CIVICLENS_TEST_SANITATION_RUN);
+          await select(process.env.CIVICLENS_TEST_SANITATION_OBSERVATION);
+        }
+        if (route === '/education') {
+          await select(process.env.CIVICLENS_TEST_FACILITY);
+          await select(process.env.CIVICLENS_TEST_PHOTO);
+        }
+        await waitFor(() => evaluate("!!document.querySelector('[aria-label=\"Automated visual suggestions\"]')"), 'visual review suggestions');
+        await waitFor(() => evaluate("document.body.innerText.includes('Unconfirmed suggestions') || document.body.innerText.includes('Model abstained')"), 'suggestion status');
+      }
       if (batch2 && route === '/nutrition') {
         await select('84bf1972-63b9-4404-8ec3-2c6803005a18');
         await waitFor(() => evaluate("!!document.querySelector('.nutrition-history button')"), 'nutrition history');

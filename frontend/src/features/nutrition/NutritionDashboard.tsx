@@ -1,3 +1,4 @@
+import {VisualSuggestions} from '../../components/VisualSuggestions';
 import {useCallback,useEffect,useRef,useState} from 'react';
 import {auth} from '../../services/auth';
 import {AoiSelector} from '../../components/AoiSelector';
@@ -55,6 +56,6 @@ export function NutritionDashboard(){
  {current.duplicateAlerts.map(a=><p key={a.observationId}>Similarity alert · {a.exact?'Exact image':`pHash distance ${a.phashDistance}`} · <button onClick={()=>setSelected(a.observationId)}>Inspect related observation</button></p>)}
  {similar.length>0&&<div><h3>Similar observations</h3>{similar.map(s=><button key={s.observationId} onClick={()=>setSelected(s.observationId)}>Inspect · {s.cosineSimilarity===null?`pHash ${s.phashDistance}`:s.cosineSimilarity.toFixed(3)}</button>)}</div>}
  {current.reviews.map((r,i)=><p key={i}>{r.disposition} · {r.visibleItems.join(', ')} · {r.reason} · {r.createdAt}</p>)}
- {current.state==='SUCCEEDED'&&<><h3>Record human review</h3><label>Disposition<select value={disposition} onChange={e=>setDisposition(e.target.value)}><option>CONFIRM</option><option>CORRECT</option><option>DEFER</option></select></label><label>Visible items, separated by commas<input value={visible} onChange={e=>setVisible(e.target.value)}/></label><label>Reason<input value={reason} onChange={e=>setReason(e.target.value)}/></label><button disabled={!token||!reason||busy} onClick={()=>void action(async()=>{await nutritionApi.review(current.id,{disposition,visibleItems:split(visible),reason},token!);await refresh();if(!inHistory)setFocused(await nutritionApi.observation(current.id,token!));setReason('')})}>Save review</button></>}
+ {current.state==='SUCCEEDED'&&<><VisualSuggestions analysis={current.analysis?.candidate_analysis} domain="nutrition" onAdd={c=>setVisible(v=>[...new Set([...split(v),c.label])].join(', '))}/><h3>Record human review</h3><label>Disposition<select value={disposition} onChange={e=>setDisposition(e.target.value)}><option>CONFIRM</option><option>CORRECT</option><option>DEFER</option></select></label><label>Visible items, separated by commas<input value={visible} onChange={e=>setVisible(e.target.value)}/></label><label>Reason<input value={reason} onChange={e=>setReason(e.target.value)}/></label><button disabled={!token||!reason||busy} onClick={()=>void action(async()=>{await nutritionApi.review(current.id,{disposition,visibleItems:split(visible),reason},token!);await refresh();if(!inHistory)setFocused(await nutritionApi.observation(current.id,token!));setReason('')})}>Save review</button></>}
  </section>}</main>;
 }

@@ -6,6 +6,7 @@ import io
 import time
 
 import imagehash
+from app.vision.inference_guard import inference_slot
 import numpy as np
 from PIL import Image, ImageFilter, ImageOps
 
@@ -58,6 +59,6 @@ class OfflineEncoder:
 
     def embed(self, image):
         inputs = self.preprocessor(images=image, return_tensors="pt")
-        with self.torch.inference_mode():
+        with inference_slot(), self.torch.inference_mode():
             vector = self.model(**inputs).last_hidden_state[:, 0, :]
             return self.torch.nn.functional.normalize(vector, p=2, dim=1)[0].cpu().numpy()

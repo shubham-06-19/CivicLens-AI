@@ -67,3 +67,7 @@ coverage/
 experiments/satellite/output/
 experiments/vision/output/roads/
 experiments/vision/output/benchmark/
+
+# Isolated model setup environment
+.venv-model-setup/
+*.tsbuildinfo

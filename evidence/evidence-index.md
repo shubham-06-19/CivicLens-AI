@@ -43,3 +43,9 @@ This index links evidence for project tasks. Add records only after the work has
 ## Model usage
 
 See [`model-usage.csv`](model-usage.csv). Only genuine model use is recorded; deterministic geospatial processing has no model-usage row.
+
+### CL-D04-023
+
+[Unified intelligence enhancement integration](CL-D04-023.md) records the
+authenticated workflows, private Qwen inference, visual abstentions,
+scientific diagnostics, tests and remaining limitations.

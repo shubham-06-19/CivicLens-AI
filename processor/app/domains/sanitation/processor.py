@@ -58,7 +58,7 @@ def run(request, store):
                 # Hash the stored, normalized image rather than the provider response.
                 features = analyze(output.getvalue(), encoder)
             features = analyze(data, encoder) if ref else features
-            candidate_data = output.getvalue() if ref else data
+            candidate_data = data if ref else output.getvalue()
             features["candidate_analysis"] = suggest(candidate_data, "sanitation", features["quality"]["status"])
             refs.append(image_ref.model_dump())
             observations.append({**source, **features, "image_key": image_ref.key})

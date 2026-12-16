@@ -8,6 +8,7 @@ import threading
 from pathlib import Path
 
 from PIL import Image, ImageOps
+from app.vision.inference_guard import inference_slot
 
 MODEL_ID = "google/owlvit-base-patch32"
 REVISION = "cbc355fb364588351c5d51c7f74465e8e7ec6f72"
@@ -109,10 +110,11 @@ def suggest(data: bytes, domain: str, quality_status: str, detector=None, thresh
                 raise ValueError("Image dimensions outside bounds")
             image = ImageOps.exif_transpose(source).convert("RGB")
             image.load()
-        detector = detector or _get_detector(directory)
-        # Serialize inference to bound peak CPU memory across concurrent jobs.
-        with _lock:
-            candidates = detector.detect(image, domain, threshold)
+        # The shared slot also coordinates with the local language model service.
+        with inference_slot():
+            detector = detector or _get_detector(directory)
+            with _lock:
+                candidates = detector.detect(image, domain, threshold)
     except (ImportError, OSError, RuntimeError, ValueError):
         result["reason"] = "model_or_image_unavailable"
         return result

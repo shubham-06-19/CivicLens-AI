@@ -1,3 +1,4 @@
+import {ReliabilityDetails} from '../../components/ReliabilityDetails';
 import {useEffect,useState} from 'react';
 import {auth} from '../../services/auth';
 import {DevelopmentMap,type Corners} from './DevelopmentMap';
@@ -9,7 +10,7 @@ type Site={id:string;name:string;longitude:number;latitude:number};
 type Milestone={id:string;name:string;version:number;targetDate:string;notes:string;timing?:string};
 type Job={jobId:string;state:string;baselineDate?:string;eventDate?:string};
 type Artifact={id:string;name:string;mediaType:string};
-type Summary={scenes:{id:string;datetime:string;provider?:string;license?:string}[];compatibility?:{daysBetween:number;relativeOrbitVerified:boolean;note:string};grid:{resolution_m:number[];crs:string};
+type Summary={candidate_coherence?:unknown;scenes:{id:string;datetime:string;provider?:string;license?:string}[];compatibility?:{daysBetween:number;relativeOrbitVerified:boolean;note:string};grid:{resolution_m:number[];crs:string};
   image_corners_wgs84:Corners;common_valid_coverage_percent:number;areas_m2:Record<string,number>;
   sensitivity:{threshold:number;stable:number;changed:number;built_up_candidate:number}[];limitations:string[]};
 type Review={status:string;notes:string;version:number;photoArtifactId?:string};
@@ -126,6 +127,7 @@ export function DevelopmentDashboard(){
     {summary&&<section className="panel"><h2>Observed spectral change</h2>
       <p>{summary.scenes.map(s=>s.datetime.slice(0,10)).join(' → ')} · {summary.grid.resolution_m[0]} m · {summary.grid.crs}</p>
       <p>Common valid coverage {summary.common_valid_coverage_percent.toFixed(2)}%</p>
+      <ReliabilityDetails groups={[{label:"Candidate spatial coherence",value:summary.candidate_coherence}]}/>
       {summary.compatibility&&<p>{summary.compatibility.daysBetween} days between requested observations · {summary.compatibility.relativeOrbitVerified?'Relative orbit matched':'Relative orbit unverified'} · {summary.compatibility.note}</p>}
       <label><input type="checkbox" checked={overlay} onChange={e=>setOverlay(e.target.checked)}/> Show change overlay</label>
       <div className="development-maps"><div><h3>Baseline NDBI</h3><DevelopmentMap label="Baseline NDBI map" image={layers['baseline-ndbi.png']} overlay={overlay?layers['change-overlay.png']:undefined} corners={summary.image_corners_wgs84}/></div>

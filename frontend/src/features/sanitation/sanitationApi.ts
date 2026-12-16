@@ -1,10 +1,11 @@
+import type {CandidateAnalysis} from '../../components/visualSuggestionTypes';
 const base=(import.meta.env.VITE_API_BASE_URL||'').replace(/\/$/,'')+'/api/v1/sanitation';
 export type Area={id:string;name:string;geometry:GeoJSON.Polygon|GeoJSON.MultiPolygon};
 export type Box={x:number;y:number;width:number;height:number};
 export type Candidate={type:'WASTE_ACCUMULATION'|'OVERFLOWING_BIN';box:Box;confidence:number|null;priority:'LOW'|'MEDIUM'|'HIGH'|'UNASSESSED'};
 export type Review={version:number;status:string;candidates:Candidate[];reason:string;reviewer:string;createdAt:string};
 export type Observation={id:string;imageId:string;reportId:string|null;sourceId:string;capturedAt:string;longitude:number;latitude:number;
- details:{provider:string;attribution:string;license:string;source_url?:string;quality:{status:string;reasons:string[]};model:{id:string;status:string};detection_status:string};duplicateAlerts:Array<{observationId:string;exact:boolean;phashDistance:number;cosineSimilarity:number|null}>;reviews:Review[]};
+ details:{provider:string;attribution:string;license:string;source_url?:string;quality:{status:string;reasons:string[]};model:{id:string;status:string};detection_status:string;candidate_analysis?:CandidateAnalysis};duplicateAlerts:Array<{observationId:string;exact:boolean;phashDistance:number;cosineSimilarity:number|null}>;reviews:Review[]};
 export type Run={runId:string;jobId:string;observations:Observation[]};
 export type Finding={observationId:string;runId:string;capturedAt:string;longitude:number;latitude:number;candidates:Candidate[];reason:string;version:number};
 export type History={runId:string;jobId:string;sourceMode:string;state:string;createdAt:string};

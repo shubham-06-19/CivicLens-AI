@@ -1,3 +1,4 @@
+import {VisualSuggestions} from '../../components/VisualSuggestions';
 import {useEffect,useRef,useState,type PointerEvent as Pointer} from 'react';
 import {auth} from '../../services/auth';
 import {AoiSelector} from '../../components/AoiSelector';
@@ -81,10 +82,11 @@ export function SanitationDashboard(){
  <button onClick={()=>{setRun(undefined);setRunId(f.runId);setSelected(f.observationId)}}>Inspect finding evidence</button></div>)}</section>
  {item&&<section className="panel sanitation-form"><h2>Human-assisted review</h2><EvidenceImage item={item} token={token} box={box} boxes={candidates.map(c=>c.box)} onBox={setBox}/>
  <p>{item.details.attribution} · {item.details.license} · {item.capturedAt}</p>{item.details.source_url&&<a href={item.details.source_url} target="_blank" rel="noreferrer">Source image</a>}
- <p>Quality {item.details.quality.status} · {item.details.model.id} · automatic detection unavailable</p>
+ <p>Quality {item.details.quality.status} · {item.details.model.id}</p>
  {item.reportId&&<button onClick={()=>void action(async()=>{const blob=await api.image(item.id,item.reportId!,token);setReport(await blob.text())})}>Inspect analysis evidence</button>}
  {report&&<pre className="sanitation-report">{report}</pre>}
  {item.duplicateAlerts.map(d=><p key={d.observationId}>Review similarity: {d.exact?'exact copy':d.phashDistance+' pHash distance'} · {d.cosineSimilarity?.toFixed(3)||'no embedding'}</p>)}
+ <VisualSuggestions analysis={item.details.candidate_analysis} domain="sanitation" onAdd={c=>{if(candidates.length<20){setCandidates(v=>[...v,{type:c.type as Candidate['type'],box:c.box,priority:'UNASSESSED',confidence:null}]);setStatus('CANDIDATE')}}}/>
  <label>Candidate type<select value={type} onChange={e=>setType(e.target.value as Candidate['type'])}><option>WASTE_ACCUMULATION</option><option>OVERFLOWING_BIN</option></select></label>
  <label>Review priority<select value={priority} onChange={e=>setPriority(e.target.value as Candidate['priority'])}><option>UNASSESSED</option><option>LOW</option><option>MEDIUM</option><option>HIGH</option></select></label>
  <label>Reviewer confidence (0–1, optional)<input type="number" min="0" max="1" step=".1" value={confidence} onChange={e=>setConfidence(e.target.value)}/></label>

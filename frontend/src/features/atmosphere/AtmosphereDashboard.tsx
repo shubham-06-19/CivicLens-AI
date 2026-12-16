@@ -1,3 +1,4 @@
+import {ReliabilityDetails} from '../../components/ReliabilityDetails';
 import {lazy,Suspense,useEffect,useState} from 'react';
 import {AoiSelector} from '../../components/AoiSelector';
 import {State} from '../../components/States';
@@ -46,7 +47,9 @@ export function AtmosphereDashboard(){
     <section className="panel"><h2>{area?.name||'Draw a regional area'}</h2><p>Draw and save an AOI large enough to span multiple kilometre-scale satellite footprints.</p><Suspense fallback={<State kind="loading" title="Loading map">Preparing the AOI map.</State>}><AtmosphereMap drawing={drawing} points={points} area={area?.geometry} findings={features} onPoint={point=>setPoints(current=>[...current,point])}/></Suspense></section>
     {error&&<State kind="error" title="Atmosphere request failed">{error}</State>}
     {job&&<section className="panel"><h2>Processing status</h2><p role="status">{job.state} · attempt {job.attempt}</p>{job.state==='FAILED'&&<State kind="error" title="Analysis failed">The processor did not produce a result.</State>}</section>}
-    {finding&&<><section className="metric-grid">
+    {finding&&<><ReliabilityDetails groups={[{label:"Comparison support",value:comparison.support},{label:"Retrieval uncertainty",value:values.uncertainty}]}/>
+    {comparison.trend_claim_permitted===false&&<p>Reliable trend claims are unavailable for these observations.</p>}
+    <section className="metric-grid">
       {([['Mean AOT',stats.mean,stats.unit],['Median AOT',stats.median,stats.unit],['Valid grid coverage',typeof stats.coverage_fraction==='number'?(stats.coverage_fraction*100).toFixed(1)+'%':undefined,'5 km aggregation cells'],['Comparable cells',comparison.comparable_cells,'Both dates valid']] as const).map(([label,value,unit])=><article className="metric panel" key={label}><span>{label}</span><strong>{value===undefined?'Unavailable':typeof value==='number'?Number(value).toPrecision(4):String(value)}</strong><small>{typeof unit==='string'?unit:'No valid observation'}</small></article>)}
     </section><section className="panel"><h2>Regional observation map</h2><p>Gray areas are unavailable or quality-masked. Cell values summarize kilometre-scale source pixels.</p></section>
     <section className="panel"><h2>Interpretation</h2><p>AOT is a dimensionless atmospheric aerosol column retrieval. It is not NO₂, SO₂, CO or O₃ concentration, surface PM₂.₅/PM₁₀, AQI, or personal exposure.</p><p>Source: Modified Copernicus Sentinel-5P TROPOMI AER_OT data via S5P-PAL; AOT processor maintained by KNMI. Native source footprints are about 5.6 × 3.6 km; the displayed grid aggregates them into 5 km cells.</p><p>Analysis metadata records observation time, QA availability, precision, valid coverage and uncertainty. Paired-date values are shown as descriptive observations only; with three common valid cells, no reliable regional trend is claimed. S5P-PAL displays “all rights reserved”; redistribution terms remain unresolved. Relative hotspots are exploratory and lack independent local accuracy validation.</p></section></>}

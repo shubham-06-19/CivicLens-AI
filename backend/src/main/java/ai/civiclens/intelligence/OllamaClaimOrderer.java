@@ -24,6 +24,8 @@ public class OllamaClaimOrderer implements ClaimOrderer {
     private final Semaphore slot = new Semaphore(1);
     private final boolean enabled;
     private final String base, model, digest;
+    @Value("${CIVICLENS_LLM_SERVICE_TOKEN:}")
+    private String serviceToken = "";
     private final Duration generationTimeout;
 
     @Autowired
@@ -113,6 +115,7 @@ public class OllamaClaimOrderer implements ClaimOrderer {
 
     private JsonNode send(String path, Object body, Duration timeout) throws Exception {
         var builder = HttpRequest.newBuilder(URI.create(base + path)).timeout(timeout);
+        if (!serviceToken.isBlank()) builder.header("Authorization", "Bearer " + serviceToken);
         if (body != null) builder.header("Content-Type", "application/json")
             .POST(HttpRequest.BodyPublishers.ofString(json.writeValueAsString(body)));
         else builder.GET();

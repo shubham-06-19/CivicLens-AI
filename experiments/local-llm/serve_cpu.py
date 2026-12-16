@@ -1,6 +1,7 @@
 """Loopback-only evaluation bridge for a pinned GGUF using llama.cpp on CPU."""
 import argparse
 import hashlib
+import hmac
 import json
 import os
 import resource
@@ -27,13 +28,24 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--model", type=Path, required=True)
     parser.add_argument("--port", type=int, default=11434)
+    parser.add_argument("--host", default="127.0.0.1")
     args = parser.parse_args()
+    token = os.getenv("CIVICLENS_LLM_SERVICE_TOKEN", "")
+    if args.host != "127.0.0.1" and len(token) < 32:
+        parser.error("A service token is required for non-loopback binding")
+    try:
+        from inference_guard import inference_slot
+    except ImportError:
+        if os.getenv("CIVICLENS_INFERENCE_LOCK"):
+            raise
+        from contextlib import nullcontext as inference_slot
     verify(args.model)
     from llama_cpp import Llama
 
     started = time.perf_counter()
-    model = Llama(model_path=str(args.model), n_ctx=2048, n_gpu_layers=0,
-                  n_threads=min(4, os.cpu_count() or 1), verbose=False)
+    with inference_slot():
+        model = Llama(model_path=str(args.model), n_ctx=2048, n_gpu_layers=0,
+                      n_threads=min(4, os.cpu_count() or 1), verbose=False)
     print(json.dumps({"ready": True, "model": MODEL, "digest": SHA256,
                       "initialization_seconds": time.perf_counter() - started}), flush=True)
     slot = threading.Lock()
@@ -50,13 +62,22 @@ def main():
             self.end_headers()
             self.wfile.write(body)
 
+        def authorized(self):
+            return not token or hmac.compare_digest(self.headers.get("Authorization", ""), "Bearer " + token)
+
         def do_GET(self):
+            if not self.authorized():
+                self.reply(401, {})
+                return
             if self.path != "/api/tags":
                 self.reply(404, {})
                 return
             self.reply(200, {"models": [{"name": MODEL, "digest": SHA256}]})
 
         def do_POST(self):
+            if not self.authorized():
+                self.reply(401, {})
+                return
             if self.path != "/api/generate":
                 self.reply(404, {})
                 return
@@ -78,15 +99,16 @@ def main():
                 start = time.perf_counter()
                 first = None
                 pieces = []
-                stream = model.create_chat_completion(
+                with inference_slot():
+                    stream = model.create_chat_completion(
                     messages=[{"role": "user", "content": prompt}], temperature=0,
                     max_tokens=128, stream=True, response_format={"type": "json_object"})
-                for chunk in stream:
-                    part = chunk["choices"][0]["delta"].get("content") or ""
-                    if part:
-                        if first is None:
-                            first = time.perf_counter()
-                        pieces.append(part)
+                    for chunk in stream:
+                        part = chunk["choices"][0]["delta"].get("content") or ""
+                        if part:
+                            if first is None:
+                                first = time.perf_counter()
+                            pieces.append(part)
                 response = "".join(pieces)
                 end = time.perf_counter()
                 tokens = len(model.tokenize(response.encode(), add_bos=False))
@@ -101,7 +123,7 @@ def main():
             finally:
                 slot.release()
 
-    ThreadingHTTPServer(("127.0.0.1", args.port), Handler).serve_forever()
+    ThreadingHTTPServer((args.host, args.port), Handler).serve_forever()
 
 
 if __name__ == "__main__":

@@ -35,7 +35,7 @@ def admin_request(token, path, method="GET", body=None):
     return json.loads(content) if content else None
 
 
-def reviewer_grant(credentials):
+def admin_token(credentials):
     data = urllib.parse.urlencode({"grant_type": "password", "client_id": "admin-cli",
         "username": credentials.get("KEYCLOAK_ADMIN_USERNAME", "admin"),
         "password": credentials["KEYCLOAK_ADMIN_PASSWORD"]}).encode()
@@ -43,10 +43,14 @@ def reviewer_grant(credentials):
                                    data, {"Content-Type": "application/x-www-form-urlencoded"})
     if status != 200:
         raise RuntimeError("Local admin authentication failed")
-    token = json.loads(content)["access_token"]
+    return json.loads(content)["access_token"]
+
+
+def reviewer_grant(credentials, username=None):
+    token = admin_token(credentials)
     realm = "/admin/realms/civiclens"
     users = admin_request(token, realm + "/users?" + urllib.parse.urlencode({
-        "username": credentials["DEV_ANALYST_USERNAME"], "exact": "true"}))
+        "username": username or credentials["DEV_ANALYST_USERNAME"], "exact": "true"}))
     user = users[0]["id"]
     role = admin_request(token, realm + "/roles/reviewer")
     path = realm + "/users/" + user + "/role-mappings/realm"
@@ -54,7 +58,8 @@ def reviewer_grant(credentials):
     added = not any(r["id"] == role["id"] for r in existing)
     if added:
         admin_request(token, path, "POST", [role])
-    return lambda: admin_request(token, path, "DELETE", [role]) if added else None
+    # Long-running inference can outlive the administrative access token.
+    return lambda: admin_request(admin_token(credentials), path, "DELETE", [role]) if added else None
 
 
 def wait_job(token, job_id):

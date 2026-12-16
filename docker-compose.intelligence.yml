@@ -1,0 +1,47 @@
+# Add to the base Compose file after preparing the pinned local model files.
+services:
+  processor:
+    environment:
+      CIVICLENS_OWL_MODEL_DIR: /models/owl
+      CIVICLENS_INFERENCE_LOCK: /var/lib/civiclens/artifacts/.model-inference.lock
+    volumes:
+      - type: bind
+        source: ./models/visual/owlvit-base-patch32
+        target: /models/owl
+        read_only: true
+        bind: {create_host_path: false}
+
+  ollama:
+    image: civiclens-local-llm:local
+    build:
+      context: .
+      dockerfile: experiments/local-llm/Dockerfile
+    environment:
+      CIVICLENS_LLM_SERVICE_TOKEN: ${CIVICLENS_LLM_SERVICE_TOKEN:?Run scripts/setup/bootstrap-intelligence.sh}
+      CIVICLENS_INFERENCE_LOCK: /var/lib/civiclens/artifacts/.model-inference.lock
+    volumes:
+      - type: bind
+        source: ./models/llm/qwen2.5-1.5b-instruct-q4_k_m.gguf
+        target: /models/qwen.gguf
+        read_only: true
+        bind: {create_host_path: false}
+      - artifacts:/var/lib/civiclens/artifacts
+    expose: ["11434"]
+    mem_limit: 3g
+    healthcheck:
+      test: ["CMD", "python", "-c", "import os,urllib.request; r=urllib.request.Request('http://127.0.0.1:11434/api/tags',headers={'Authorization':'Bearer '+os.environ['CIVICLENS_LLM_SERVICE_TOKEN']}); urllib.request.urlopen(r,timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 120s
+    networks: [private]
+
+  backend:
+    environment:
+      CIVICLENS_OLLAMA_ENABLED: "true"
+      CIVICLENS_OLLAMA_URL: http://ollama:11434
+      CIVICLENS_OLLAMA_MODEL: qwen2.5:1.5b-civiclens
+      CIVICLENS_OLLAMA_DIGEST: 6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e
+      CIVICLENS_LLM_SERVICE_TOKEN: ${CIVICLENS_LLM_SERVICE_TOKEN:?Run scripts/setup/bootstrap-intelligence.sh}
+    depends_on:
+      ollama: {condition: service_healthy}

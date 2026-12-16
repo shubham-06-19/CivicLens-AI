@@ -1,6 +1,7 @@
 """Shared CPU-only, pinned and offline visual feature extraction."""
 import os
 import threading
+from app.vision.inference_guard import inference_slot
 import numpy as np
 from PIL import Image
 
@@ -31,6 +32,6 @@ class DINOv2Encoder:
 
     def embed(self, image: Image.Image) -> np.ndarray:
         inputs = self.preprocessor(images=image, return_tensors="pt")
-        with self.torch.inference_mode():
+        with inference_slot(), self.torch.inference_mode():
             vector = self.model(**inputs).last_hidden_state[:, 0, :]
             return self.torch.nn.functional.normalize(vector, p=2, dim=1)[0].cpu().numpy()

@@ -105,3 +105,10 @@ CL-DEVELOPMENT-FR-001–004 have bounded runtime evidence. Intelligence citation
 were verified for the new domains. Human review, sparse coverage and source
 limitations remain. Production scientific accuracy and full requirement
 acceptance remain unvalidated.
+
+### CL-D04-023 enhancement integration
+
+[Runtime evidence](../../evidence/CL-D04-023.md) verifies bounded authenticated
+workflows for all ten domains, private model ordering, review-only visual
+suggestions and persisted scientific diagnostics. Production visual accuracy,
+independent scientific validation and operational forecasting remain unverified.

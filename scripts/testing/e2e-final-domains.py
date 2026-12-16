@@ -36,23 +36,7 @@ def request(token, path, body=None, method="POST", headers=None, expected=200):
 
 
 def grant_reviewer(credentials, username):
-    form = urllib.parse.urlencode({"grant_type": "password", "client_id": "admin-cli",
-        "username": credentials.get("KEYCLOAK_ADMIN_USERNAME", "admin"),
-        "password": credentials["KEYCLOAK_ADMIN_PASSWORD"]}).encode()
-    status, body, _ = api.http(urllib.request.build_opener(),
-        "http://localhost:8180/realms/master/protocol/openid-connect/token", form,
-        {"Content-Type": "application/x-www-form-urlencoded"})
-    if status != 200:
-        raise RuntimeError("Local identity administration unavailable")
-    token = json.loads(body)["access_token"]
-    realm = "/admin/realms/civiclens"
-    users = batch.admin_request(token, realm + "/users?" + urllib.parse.urlencode({"username": username, "exact": "true"}))
-    role = batch.admin_request(token, realm + "/roles/reviewer")
-    path = realm + "/users/" + users[0]["id"] + "/role-mappings/realm"
-    added = not any(r["id"] == role["id"] for r in batch.admin_request(token, path))
-    if added:
-        batch.admin_request(token, path, "POST", [role])
-    return lambda: batch.admin_request(token, path, "DELETE", [role]) if added else None
+    return batch.reviewer_grant(credentials, username)
 
 
 def artifact(token, path):
