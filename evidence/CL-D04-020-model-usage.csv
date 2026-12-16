@@ -1,0 +1,3 @@
+date,task_id,provider,model,purpose,artifact_or_output,notes
+2026-12-16,CL-D04-020,Google,google/owlvit-base-patch32@cbc355fb364588351c5d51c7f74465e8e7ec6f72,Offline CPU candidate generation and benchmark,evidence/CL-D04-020.md,Apache-2.0; task accuracy unvalidated
+2026-12-16,CL-D04-020,OpenAI,Codex GPT-6 based,Implementation and verification,evidence/CL-D04-020.md,Exact revision and reasoning effort unavailable

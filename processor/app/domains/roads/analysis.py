@@ -95,4 +95,4 @@ def analyze(records):
             "limitations": ["Images describe conditions at capture time only; current road condition is unknown.",
                             "Camera locations do not establish defect locations or road segment association.",
                             "Quality and pHash are heuristics; visual content, duplicates and viewpoint require review.",
-                            "Automated defect detection is unavailable. No physical dimensions or engineering severity are inferred."]}
+                            "Automated suggestions require review and have no validated defect accuracy. No physical dimensions or engineering severity are inferred."]}

@@ -11,6 +11,7 @@ from pathlib import Path
 from app.core.errors import ProcessorError
 from app.core.models import ArtifactRef
 from .vision import analyze_image
+from app.vision.civic_candidates import suggest
 from app.vision.dinov2 import get_encoder as shared_encoder
 
 def get_encoder():
@@ -35,6 +36,8 @@ def run(request, store):
             raise ValueError("invalid image scope")
         data = store.read(ref)
         result = analyze_image(data, get_encoder())
+        result["candidate_analysis"] = suggest(data, "nutrition", result["quality"]["status"])
+        result["visible_candidates"] = result["candidate_analysis"]["candidates"]
     except ProcessorError:
         raise
     except (KeyError, ValueError, TypeError):

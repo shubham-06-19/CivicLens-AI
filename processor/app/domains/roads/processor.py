@@ -8,6 +8,7 @@ import io
 import numpy as np
 from PIL import Image
 from app.vision.dinov2 import get_encoder, MODEL_ID, MODEL_REVISION
+from app.vision.civic_candidates import suggest
 from datetime import date
 from pathlib import Path
 
@@ -65,6 +66,9 @@ def run(parameters, job_id, execution_id, store):
     result["request"] = {"startDate": start, "endDate": end, "maxImages": limit}
     refs = []
     for observation, (_, data) in zip(result["observations"], records):
+        observation["candidate_analysis"] = suggest(data, "roads", observation["quality"]["status"])
+        if observation["candidate_analysis"]["status"] == "REVIEW_REQUIRED":
+            observation["detection_status"] = "REVIEW_REQUIRED"
         key = f"{job_id}/roads/{execution_id}/{observation['image_id']}.jpg"
         # The provider thumbnails are JPEG in the verified sample. Use the actual format for live assets.
         with Image.open(io.BytesIO(data)) as image:
