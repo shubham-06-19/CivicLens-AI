@@ -11,6 +11,7 @@ export type Finding={observationId:string;runId:string;capturedAt:string;longitu
 export type History={runId:string;jobId:string;sourceMode:string;state:string;createdAt:string};
 async function call<T>(path:string,token:string,init:RequestInit={}):Promise<T>{
  const r=await fetch(base+path,{...init,headers:{Authorization:'Bearer '+token,...init.headers}});
+ if(r.status===409&&path.endsWith('/reviews'))throw new Error('This review changed. Reload the observation before saving.');
  if(!r.ok){const p=await r.json().catch(()=>({}));throw new Error(p.detail||p.title||'Request failed ('+r.status+')')}
  const body=await r.text();return body?JSON.parse(body) as T:undefined as T;
 }
