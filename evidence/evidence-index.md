@@ -49,3 +49,8 @@ See [`model-usage.csv`](model-usage.csv). Only genuine model use is recorded; de
 [Unified intelligence enhancement integration](CL-D04-023.md) records the
 authenticated workflows, private Qwen inference, visual abstentions,
 scientific diagnostics, tests and remaining limitations.
+
+### CL-D04-024
+
+[Unified nontechnical UX design](CL-D04-024.md) records the source-based audit,
+design system, wireframes, ownership plan and proposed browser acceptance checks.
