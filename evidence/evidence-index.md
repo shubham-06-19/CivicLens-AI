@@ -68,3 +68,5 @@ remains pending.
 - [CL-D05-027B release remediation](CL-D05-027B.md) — provider controls, dependency dispositions and authenticated regression checks.
 
 - [CL-D05-027C bounded release closure](CL-D05-027C.md) — verified local profile and deployment limits.
+
+- [CL-D05-028 local feature freeze](CL-D05-028.md) — ten-domain acceptance, reliability, timing and clean installation handoff.

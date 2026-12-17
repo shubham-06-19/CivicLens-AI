@@ -31,3 +31,5 @@ date,task_id,provider,model,purpose,artifact_or_output,notes
 2026-12-17,CL-D05-027C,Qwen,Qwen2.5-1.5B-Instruct Q4_K_M,Authenticated claim ordering,evidence/CL-D05-027C.md,CPU local application regression
 2026-12-17,CL-D05-027C,Meta,facebook/dinov2-small@ed25f3a31f01632728cabb09d1542f84ab7b0056,Offline image embedding regression,evidence/CL-D05-027C.md,Two Mapillary images
 2026-12-17,CL-D05-027C,Google,google/owlvit-base-patch32@cbc355fb364588351c5d51c7f74465e8e7ec6f72,Offline suggestion regression,evidence/CL-D05-027C.md,Two abstentions
+2026-12-17,CL-D05-028,OpenAI,gpt-6.3-astra,Local performance reliability and acceptance verification,evidence/CL-D05-028.md,Reasoning effort unavailable
+2026-12-17,CL-D05-028,Qwen,Qwen2.5-1.5B-Instruct Q4_K_M,Authenticated claim ordering and isolated opt-in evaluation,evidence/CL-D05-028.md,Three timed API queries plus browser question and ten evaluation fixtures

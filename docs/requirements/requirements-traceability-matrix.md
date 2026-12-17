@@ -131,3 +131,7 @@ accessibility and dependency checks. Public release acceptance remains open.
 ### CL-D05-027C
 
 [Local release evidence](../../evidence/CL-D05-027C.md) covers authenticated access, processor capacity and expiry, packaged dependencies, cached analyses and supervised review boundaries. Public deployment, visual classification accuracy and formal accessibility remain unaccepted.
+
+### CL-D05-028
+
+[Final acceptance](../testing/final-acceptance-report.md) maps all ten workflows to their observed evidence and limits. [Reliability](../testing/reliability-validation.md) covers capacity, publication, recovery and fallback. [Local benchmarks](../testing/performance-benchmark.md) establish bounded measurements only. No change to scientific validation or public hosting status.
