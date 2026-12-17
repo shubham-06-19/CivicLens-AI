@@ -1,0 +1,10 @@
+/* Keep form controls and grid children within narrow viewports. */
+.civic-shell .content, .civic-shell .main, .civic-shell .content > *,
+.civic-shell .panel, .civic-shell .location-picker, .civic-shell .topbar .crumb {
+  min-width: 0;
+}
+.civic-shell :is(input, select, textarea) { min-width: 0; max-width: 100%; }
+.civic-shell .topbar .crumb { overflow-wrap: anywhere; }
+.civic-shell .top-actions { flex-shrink: 0; }
+.civic-shell .location-picker { display: grid; gap: .75rem; }
+.map-wrap:has(.roads-map), .map-wrap:has(.sanitation-map) { height: auto; }

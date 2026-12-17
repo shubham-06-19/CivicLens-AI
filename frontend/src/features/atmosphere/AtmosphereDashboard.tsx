@@ -1,9 +1,10 @@
+import {SavedAnalyses} from '../../components/SavedAnalyses';
 import {downloadArtifact} from './downloadArtifact';
 import {api} from '../../services/api';
 import {useAuthorizedAreas} from './useAuthorizedAreas';
 import {ReliabilityDetails} from '../../components/ReliabilityDetails';
 import {lazy,Suspense,useEffect,useState} from 'react';
-import {AoiSelector} from '../../components/AoiSelector';
+import {LocationPicker} from '../../components/LocationPicker';
 import {State} from '../../components/States';
 import {auth} from '../../services/auth';
 import type {Area,Job} from '../../types/api';
@@ -51,7 +52,7 @@ export function AtmosphereDashboard(){
   return <div className="atmosphere-page environmental-workspace">
     <header className="page-heading"><div><div className="eyebrow">Environmental intelligence</div><h1>Atmosphere</h1><p>Explore regional observations of particles in the atmospheric column.</p></div></header>
     <section className="panel" aria-label="Analysis controls"><form onSubmit={submit} className="atmosphere-controls">
-      <div><h2>1. Choose an area</h2><label>Saved area<select value={area?.id||''} onChange={e=>selectArea(areas.find(a=>a.id===e.target.value))}><option value="">{loading?'Loading areas…':'Select a regional area'}</option>{areas.map(a=><option key={a.id} value={a.id}>{a.name}</option>)}</select></label>{areaError&&<p role="alert">{areaError}</p>}<AoiSelector token={token} onSaved={a=>{setAreas(old=>[a,...old.filter(x=>x.id!==a.id)]);selectArea(a)}} drawing={drawing} onDrawing={setDrawing} points={points} onPoints={setPoints}/>{area&&<small>{area.name}</small>}</div>
+      <div><h2>1. Choose an area</h2>{areaError&&<p role="alert">{areaError}</p>}<LocationPicker areas={areas} selectedId={area?.id} loading={loading} token={token} onSelect={a=>{setAreas(old=>[a,...old.filter(x=>x.id!==a.id)]);selectArea(a)}} onDrawing={setDrawing} points={points} onPoints={setPoints}/><SavedAnalyses areaId={area?.id} token={token} domain="atmosphere" onOpen={(_,id)=>{if(token){setAccepted(undefined);setJob(undefined);setDownloads([]);void api.finding(id,token).then(f=>{setFinding(f);setFeatures({type:'FeatureCollection',features:f.geometry?[{type:'Feature',id:f.id,geometry:f.geometry,properties:{domain:'atmosphere'}}]:[]})}).catch(e=>setError(e.message))}}}/>{area&&<small>{area.name}</small>}</div>
       <details className="environment-advanced"><summary>Observation source</summary><div><label htmlFor="atmosphere-product">Product</label><select id="atmosphere-product" value="AEROSOL_OPTICAL_THICKNESS" disabled><option value="AEROSOL_OPTICAL_THICKNESS">TROPOMI aerosol optical thickness · 494 nm</option></select><small>Regional aerosol optical thickness</small></div></details>
       <div><label htmlFor="observation-date">Observation date</label><input id="observation-date" type="date" max={today} value={observationDate} onChange={e=>setObservationDate(e.target.value)}/></div>
       <div><label htmlFor="comparison-date">Earlier comparison date</label><input id="comparison-date" type="date" max={today} value={comparisonDate} onChange={e=>setComparisonDate(e.target.value)}/></div>

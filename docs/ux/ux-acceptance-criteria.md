@@ -33,3 +33,10 @@ Run against the integrated stack with real authorized records. Record browser, v
 - Civic analyst can compare supported observations and download an authorized report. Insufficient evidence and cross-user access are handled safely.
 
 Capture screenshots or test records only with approved non-sensitive data. These are proposed acceptance checks and have not yet been executed for the redesign.
+
+## CL-D04-026 local acceptance
+
+[Execution evidence](../../evidence/CL-D04-026.md) records authenticated route
+checks at 1440, 768 and 390 px, saved-result inspection, cached Flood and Heat
+submissions, keyboard focus and annotation, and assistant report download.
+A formal screen-reader, contrast and assistive-technology audit remains open.

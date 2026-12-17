@@ -3,7 +3,7 @@ import {beforeEach,describe,expect,it,vi} from 'vitest';
 import {HeatDashboard} from './HeatDashboard';
 
 const submit=vi.fn();
-vi.mock('../../services/api',()=>({api:{submit:(...args:unknown[])=>submit(...args),job:vi.fn().mockResolvedValue({jobId:'job-heat',state:'QUEUED',progress:0,attempt:1,createdAt:'2025-01-01'}),areaFindings:vi.fn(),finding:vi.fn(),evidence:vi.fn()}}));
+vi.mock('../../services/api',()=>({api:{submit:(...args:unknown[])=>submit(...args),job:vi.fn().mockResolvedValue({jobId:'job-heat',state:'QUEUED',progress:0,attempt:1,createdAt:'2025-01-01'}),areaFindings:vi.fn().mockResolvedValue({features:[]}),finding:vi.fn(),evidence:vi.fn()}}));
 vi.mock('./HeatMap',()=>({HeatMap:({layer}:{layer:string})=><div aria-label={`map ${layer}`}/> }));
 describe('Heat dashboard',()=>{
  beforeEach(()=>submit.mockReset().mockResolvedValue({jobId:'job-heat',state:'QUEUED',statusUrl:'/api/v1/jobs/job-heat',correlationId:'c'}));

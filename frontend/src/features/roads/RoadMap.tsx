@@ -15,7 +15,7 @@ export function RoadMap(props:Props){
   (m.getSource('road-area') as maplibregl.GeoJSONSource).setData(polygon?{type:'Feature',properties:{},geometry:polygon}:{type:'FeatureCollection',features:[]});
  };
  useEffect(()=>{if(!host.current)return;const m=new maplibregl.Map({container:host.current,center:[72.91,19.125],zoom:12,
-  style:{version:8,sources:{osm:{type:'raster',tiles:['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],tileSize:256,attribution:'© OpenStreetMap contributors'}},layers:[{id:'osm',type:'raster',source:'osm'}]}});map.current=m;
+  style:{version:8,sources:{},layers:[{id:'background',type:'background',paint:{'background-color':'#e8eef0'}}]}});map.current=m;
   m.addControl(new maplibregl.NavigationControl({showCompass:false}),'top-right');m.on('load',()=>{
    m.addSource('road-area',{type:'geojson',data:{type:'FeatureCollection',features:[]}});
    m.addLayer({id:'road-area-fill',type:'fill',source:'road-area',paint:{'fill-color':'#22a99a','fill-opacity':.17}});
@@ -27,5 +27,5 @@ export function RoadMap(props:Props){
   return()=>{m.remove();map.current=null};},[]);
  useEffect(()=>{if(!props.area||!map.current)return;const polygons=props.area.type==='Polygon'?[props.area.coordinates]:props.area.coordinates;const points=polygons.flat(2);if(points.length){const bounds=new maplibregl.LngLatBounds();for(const p of points)bounds.extend([p[0],p[1]]);map.current.fitBounds(bounds,{padding:32,maxZoom:15,duration:0})}},[props.area]);
  useEffect(refresh,[props.observations,props.selected,props.area,props.points,props.drawing]);
- return <div className="roads-map" ref={host} aria-label="Map of road image camera locations"/>;
+ return <div className="map-wrap"><div className="roads-map" ref={host} aria-label="Map of road image camera locations"/><p className="map-note">Coordinate canvas · No basemap configured</p></div>;
 }

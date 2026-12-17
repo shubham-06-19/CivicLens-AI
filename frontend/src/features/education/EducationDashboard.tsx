@@ -129,11 +129,11 @@ export function EducationDashboard(){
       {inspection&&<><p>Photo check · {readable(inspection.result?.quality.status||'Pending')}</p><details><summary>Technical image details</summary><p>{inspection.result?.quality.reasons.join(', ')} · Similarity {inspection.result?.embedding_model.status}</p></details>
         <p>Draw a box on the photograph or enter its position below.</p><BoxFields key={selected} onChange={setBox}/>
         <SuggestionPanel analysis={inspection.result?.candidate_analysis} domain="education" onAdd={c=>{if(candidates.length<20){setCandidates(v=>[...v,{type:c.type,box:c.box}]);setDisposition('CANDIDATE')}}}/>
-        <label>Candidate type<select value={defect} onChange={e=>setDefect(e.target.value)}>{defects.map(d=><option key={d}>{readable(d)}</option>)}</select></label>
+        <label>Candidate type<select value={defect} onChange={e=>setDefect(e.target.value)}>{defects.map(d=><option key={d} value={d}>{readable(d)}</option>)}</select></label>
         <button disabled={!box||candidates.length>=20} onClick={()=>{if(box){setCandidates(c=>[...c,{type:defect,box}]);setDisposition('CANDIDATE');setBox(null)}}}>Add annotation</button>
         <ul>{candidates.map((c,i)=><li key={i}>{readable(c.type)} · marked area <button onClick={()=>setCandidates(v=>v.filter((_,j)=>j!==i))}>Remove</button></li>)}</ul>
-        <label>Disposition<select value={disposition} onChange={e=>setDisposition(e.target.value)}>{['UNCERTAIN','NO_VISIBLE_DEFECT','CANDIDATE'].map(d=><option key={d}>{readable(d)}</option>)}</select></label>
-        <label>Declared information comparison<select value={comparison} onChange={e=>setComparison(e.target.value)}>{['UNASSESSED','AGREES','DISCREPANCY'].map(d=><option key={d}>{readable(d)}</option>)}</select></label>
+        <label>Disposition<select value={disposition} onChange={e=>setDisposition(e.target.value)}>{['UNCERTAIN','NO_VISIBLE_DEFECT','CANDIDATE'].map(d=><option key={d} value={d}>{readable(d)}</option>)}</select></label>
+        <label>Declared information comparison<select value={comparison} onChange={e=>setComparison(e.target.value)}>{['UNASSESSED','AGREES','DISCREPANCY'].map(d=><option key={d} value={d}>{readable(d)}</option>)}</select></label>
         <label>Review reason<textarea required value={reason} maxLength={1000} onChange={e=>setReason(e.target.value)}/></label>
         <button disabled={busy||!reason.trim()||(disposition==='CANDIDATE'&&!candidates.length)} onClick={save}>Save review version {(latest?.version||0)+1}</button>
         <p>Reviewer or administrator role required.</p>

@@ -85,8 +85,8 @@ try {
           await select(process.env.CIVICLENS_TEST_FACILITY);
           await select(process.env.CIVICLENS_TEST_PHOTO);
         }
-        await waitFor(() => evaluate("!!document.querySelector('[aria-label=\"Automated visual suggestions\"]')"), 'visual review suggestions');
-        await waitFor(() => evaluate("document.body.innerText.includes('Unconfirmed suggestions') || document.body.innerText.includes('Model abstained')"), 'suggestion status');
+        await waitFor(() => evaluate("!!document.querySelector('[aria-label=\"Visual suggestions\"]')"), 'visual review suggestions');
+        await waitFor(() => evaluate("document.body.innerText.includes('Unconfirmed') || document.body.innerText.includes('No suggestion is available')"), 'suggestion status');
       }
       if (batch2 && route === '/nutrition') {
         await select('84bf1972-63b9-4404-8ec3-2c6803005a18');
@@ -97,7 +97,16 @@ try {
       if (batch2 && route === '/roads') {
         await select('6d58eca3-6d92-4e02-b17d-3f32d9fbe4ba');
         await select('1a6aba14-acb8-4a31-bc0b-f8039b07f911');
-        await waitFor(() => evaluate("document.body.innerText.includes('Observation review') && document.body.innerText.includes('20 images')"), 'roads observations');
+        await waitFor(() => evaluate("document.body.innerText.includes('Observation review') && document.body.innerText.includes('20 photographs')"), 'roads observations');
+        const image = await waitFor(() => evaluate("[...document.querySelectorAll('label')].find(l=>l.textContent.trim().startsWith('Image'))?.querySelector('select option:nth-child(2)')?.value"), 'road photograph');
+        await select(image);
+        await waitFor(() => evaluate("!!document.querySelector('.roads-image img') && !!document.querySelector('.community-suggestions')"), 'road image and suggestion status');
+        await evaluate("document.querySelector('.community-box-fields summary').click();true");
+        await evaluate("{const inputs=[...document.querySelectorAll('.community-box-fields input')];inputs.forEach((e,i)=>{Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(e,['10','10','20','20'][i]);e.dispatchEvent(new Event('input',{bubbles:true}));});}true");
+        await evaluate("[...document.querySelectorAll('button')].find(b=>b.textContent.trim()==='Apply box').click();true");
+        await waitFor(() => evaluate("document.body.innerText.includes('Box applied to the image.')"), 'keyboard annotation');
+        await evaluate("[...document.querySelectorAll('button')].find(b=>b.textContent.trim()==='Add marked candidate').click();true");
+        await waitFor(() => evaluate("document.body.innerText.includes('marked area')"), 'annotation draft');
       }
       if (batch2 && route === '/intelligence') {
         await select('f0644051-9bf9-428e-a536-df06dbfa2438');
@@ -123,12 +132,12 @@ try {
         if (route === '/education') {
           await select(process.env.CIVICLENS_FINAL_FACILITY);
           await firstOption('Photograph');
-          await waitFor(() => evaluate("document.body.innerText.includes('embedding VERIFIED') && document.body.innerText.includes('UNCERTAIN')"), 'education inspection');
+          await waitFor(() => evaluate("!!document.querySelector('.education-page .education-image') && document.querySelector('.education-page').textContent.includes('Similarity VERIFIED') && !![...document.querySelectorAll('button')].find(b=>b.textContent.includes('Save review version'))"), 'education inspection');
         }
         if (route === '/development') {
           await select(process.env.CIVICLENS_FINAL_PROJECT);
           await select(process.env.CIVICLENS_FINAL_DEV_JOB);
-          await waitFor(() => evaluate("document.body.innerText.includes('Observed spectral change')"), 'development result');
+          await waitFor(() => evaluate("document.body.innerText.includes('Review landscape change') && document.body.innerText.includes('exploratory candidates')"), 'development result');
         }
       }
       console.log(`Browser PKCE sign-in and return: PASS ${origin}${route}`);

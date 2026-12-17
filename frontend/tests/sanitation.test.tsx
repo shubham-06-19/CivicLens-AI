@@ -10,7 +10,7 @@ describe('Sanitation dashboard',()=>{
  it('requires an authorized area before searching',async()=>{
   render(<SanitationDashboard/>);await waitFor(()=>expect(screen.getByText('Test area')).toBeInTheDocument());
   expect(screen.getByRole('button',{name:/Search licensed/})).toBeDisabled();
-  fireEvent.change(screen.getByLabelText('Authorized area'),{target:{value:'a'}});
+  fireEvent.change(screen.getByLabelText('Saved area'),{target:{value:'a'}});
   fireEvent.click(screen.getByRole('button',{name:/Search licensed/}));
   await waitFor(()=>expect(mocks.search).toHaveBeenCalledWith(expect.objectContaining({areaId:'a',maxImages:25}),'test',expect.any(String)));
  });

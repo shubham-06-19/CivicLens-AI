@@ -1,10 +1,11 @@
+import {SavedAnalyses} from '../../components/SavedAnalyses';
 import {downloadArtifact} from './downloadArtifact';
 import {ReliabilityDetails} from '../../components/ReliabilityDetails';
 import {useCallback,useEffect,useMemo,useState} from 'react';
 import {auth,authEnabled} from '../../services/auth';
 import {waterApi,type WaterAnalysis} from '../../services/api';
 import type {Area} from '../../types/api';
-import {AoiSelector} from '../../components/AoiSelector';
+import {LocationPicker} from '../../components/LocationPicker';
 import {State} from '../../components/States';
 import {WaterMap} from './WaterMap';
 import './water.css';
@@ -35,12 +36,12 @@ export function WaterDashboard(){
   {error&&<State kind="error" title="Water request failed">{error}</State>}
   <div className="water-grid">
    <section className="panel water-controls"><div className="panel-title"><div><span className="eyebrow">Step 1 · Location and dates</span><h2>Plan an investigation</h2></div></div>
-    <label>Area<select value={areaId} onChange={e=>selectArea(e.target.value)}><option value="">Select an area</option>{areas.map(area=><option key={area.id} value={area.id}>{area.name}</option>)}</select></label>
+
     <div className="water-date-grid"><label>From<input type="date" value={startDate} onChange={e=>setStartDate(e.target.value)}/></label><label>To<input type="date" value={endDate} onChange={e=>setEndDate(e.target.value)}/></label></div>
     <details className="environment-advanced"><summary>Advanced settings</summary><div className="water-date-grid"><label>Water detection cutoff<input type="number" min="-1" max="1" step="0.1" value={threshold} onChange={e=>setThreshold(e.target.value)}/></label><label>Max cloud %<input type="number" min="0" max="100" value={cloud} onChange={e=>setCloud(e.target.value)}/></label></div></details>
     <button className="chip water-run" disabled={busy||!token||!areaId} onClick={()=>void submit()}>{busy?'Submitting…':'Start water analysis'}</button>
     {analysis&&<p role="status">Analysis: {analysis.state.toLowerCase().replaceAll("_"," ")} · {analysis.startDate} to {analysis.endDate}</p>}
-    <AoiSelector token={token} onSaved={saved} drawing={drawing} onDrawing={setDrawing} points={points} onPoints={setPoints}/>
+    <LocationPicker areas={areas} selectedId={areaId} token={token} onSelect={saved} onDrawing={setDrawing} points={points} onPoints={setPoints}/><SavedAnalyses areaId={areaId} token={token} domain="water" onOpen={(id)=>{selectArea(areaId);if(token)void waterApi.analysis(id,token).then(setAnalysis).catch(e=>setError(e.message))}}/>
     {analysis&&!['SUCCEEDED','FAILED','CANCELLED'].includes(analysis.state)&&<progress aria-label="Analysis in progress"/>}
    </section>
    <section className="panel water-map-panel"><div className="panel-title"><div><span className="eyebrow">Results map</span><h2>Observed extent and change</h2></div><label className="environment-map-choice">Map view <select value={mapMode} onChange={e=>setMapMode(e.target.value as "extent"|"change")}><option value="extent">Water extent</option><option value="change" disabled={!comparison}>Historical change</option></select></label><div className="water-legend">{mapMode==="extent"?<><span><i className="legend-nonwater"/>Non-water</span><span><i className="legend-water"/>Water</span><span><i className="legend-unknown"/>Unknown</span></>:<><span><i className="legend-stable"/>Stable water</span><span><i className="legend-expand"/>Expansion</span><span><i className="legend-deplete"/>Depletion</span><span><i className="legend-unknown"/>Unknown</span></>}</div></div><WaterMap water={mapMode==="extent"?water:undefined} nonwater={mapMode==="extent"?nonwater:undefined} unknown={mapMode==="extent"?unknown:undefined} stableWater={mapMode==="change"?stableWater:undefined} stableNonwater={mapMode==="change"?stableNonwater:undefined} changeUnknown={mapMode==="change"?changeUnknown:undefined} expansion={mapMode==="change"?expansion:undefined} depletion={mapMode==="change"?depletion:undefined} drawing={drawing} points={points} area={areas.find(a=>a.id===areaId)?.geometry} onPoint={p=>setPoints(v=>[...v,p])}/><p className="muted">Gray areas lack usable observations. Change is shown only where both dates have usable observations.</p></section>

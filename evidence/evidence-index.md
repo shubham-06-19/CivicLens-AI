@@ -54,3 +54,9 @@ scientific diagnostics, tests and remaining limitations.
 
 [Unified nontechnical UX design](CL-D04-024.md) records the source-based audit,
 design system, wireframes, ownership plan and proposed browser acceptance checks.
+
+### CL-D04-026
+
+[Unified UX runtime acceptance](CL-D04-026.md) records authenticated responsive
+routes, saved results, cached jobs and report checks. A full accessibility audit
+remains pending.

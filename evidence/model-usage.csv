@@ -22,3 +22,5 @@ date,task_id,provider,model,purpose,artifact_or_output,notes
 2026-12-16,CL-D04-023,Qwen,Qwen2.5-1.5B-Instruct-GGUF@91cad51170dc346986eccefdc2dd33a9da36ead9,CPU ordering of authorized stored claims through the application,evidence/CL-D04-023.md,Apache-2.0; Q4_K_M SHA-256 verified
 2026-12-16,CL-D04-023,OpenAI,Codex GPT-6,Integration changes and verification,evidence/CL-D04-023.md,Exact revision and reasoning effort unavailable
 2026-12-17,CL-D04-024,OpenAI,Codex,UX architecture and design documentation,evidence/CL-D04-024.md,Exact model version and reasoning effort unavailable
+2026-12-17,CL-D04-026,Qwen,Qwen2.5-1.5B-Instruct-GGUF@91cad51170dc346986eccefdc2dd33a9da36ead9,Authenticated grounded answers and report verification,evidence/CL-D04-026.md,Existing local Q4_K_M model; claim ordering only
+2026-12-17,CL-D04-026,OpenAI,Codex,UX integration and runtime acceptance,evidence/CL-D04-026.md,Exact model revision and reasoning effort unavailable

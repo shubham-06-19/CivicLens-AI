@@ -112,3 +112,9 @@ acceptance remain unvalidated.
 workflows for all ten domains, private model ordering, review-only visual
 suggestions and persisted scientific diagnostics. Production visual accuracy,
 independent scientific validation and operational forecasting remain unverified.
+
+### CL-D04-026 — UX acceptance
+
+[Local runtime evidence](../../evidence/CL-D04-026.md) covers authenticated
+navigation, responsive layouts, saved results, cached submissions and grounded
+report access. Domain scientific and production accuracy statuses remain unchanged.

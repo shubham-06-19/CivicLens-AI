@@ -1,7 +1,7 @@
 import {readable} from './reviewLabels';
 import {SuggestionPanel,BoxFields} from './ReviewTools';
 import {useEffect,useRef,useState,type PointerEvent as ReactPointerEvent} from 'react';
-import {AoiSelector} from '../../components/AoiSelector';
+import {LocationPicker} from '../../components/LocationPicker';
 import {auth} from '../../services/auth';
 import type {Area,Job} from '../../types/api';
 import {RoadMap} from './RoadMap';
@@ -58,7 +58,7 @@ export function RoadsDashboard(){
  async function openAnalysis(id:string){setAnalysis(undefined);setSelected('');setError('');if(!id){setJob(undefined);return}try{setJob(await jobStatus(id,token))}catch(e){setError(e instanceof Error?e.message:'Unable to open analysis')}}
  return <main className="roads-page"><header className="page-heading"><div><h1>Road conditions</h1><p>Inspect dated street photographs and record visible road features.</p></div></header>
   <section className="panel"><h2>Photograph locations</h2><RoadMap observations={analysis?.observations||[]} selected={selected} area={area?.geometry} drawing={drawing} points={points} onPoint={p=>setPoints(v=>[...v,p])} onSelect={setSelected}/><p>Points mark camera locations. A defect may be elsewhere in the image.</p></section>
-  <section className="panel roads-setup"><h2>Find photographs</h2><div className="roads-controls"><label>Area<select value={area?.id||''} onChange={e=>{const a=areas.find(x=>x.id===e.target.value);if(a)selectArea(a)}}><option value="">Select an authorized area</option>{areas.map(a=><option key={a.id} value={a.id}>{a.name}</option>)}</select></label><AoiSelector token={token} onSaved={selectArea} drawing={drawing} onDrawing={setDrawing} points={points} onPoints={setPoints}/>
+  <section className="panel roads-setup"><h2>Find photographs</h2><div className="roads-controls"><LocationPicker areas={areas} selectedId={area?.id} token={token} onSelect={selectArea} onDrawing={setDrawing} points={points} onPoints={setPoints}/>
    <label>From date<input type="date" value={start} onChange={e=>setStart(e.target.value)}/></label><label>To date<input type="date" value={end} onChange={e=>setEnd(e.target.value)}/></label>
    <label>Source<select value={mode} onChange={e=>setMode(e.target.value)}><option value="CACHE">Configured local Mapillary cache</option><option value="LIVE">Live Mapillary search</option></select></label>
    <button className="primary-button" disabled={!token||!area||busy} onClick={()=>void submit()}>{busy?'Submitting…':'Find street imagery'}</button></div></section>

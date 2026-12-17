@@ -2,7 +2,7 @@ import {readable} from './reviewLabels';
 import {SuggestionPanel,BoxFields} from './ReviewTools';
 import {useEffect,useRef,useState,type PointerEvent as Pointer} from 'react';
 import {auth} from '../../services/auth';
-import {AoiSelector} from '../../components/AoiSelector';
+import {LocationPicker} from '../../components/LocationPicker';
 import type {Area as CoreArea} from '../../types/api';
 import {api,type Area,type Box,type Candidate,type Finding,type History,type Observation,type Run} from './sanitationApi';
 import {SanitationMap} from './SanitationMap';
@@ -63,9 +63,9 @@ export function SanitationDashboard(){
  async function compare(){const c=await api.compare(pair[0].id,pair[1].id,token);setComparison(c.earlier+' → '+c.later+' · '+c.distanceMetres.toFixed(1)+' m · '+c.status+' · '+c.limitation)}
  return <main className="sanitation-page"><header><h1>Sanitation inspections</h1><p>Review dated imagery for visible waste candidates. Images cannot establish disease risk, chemical hazards or waste quantity.</p></header>
  {error&&<p role="alert" className="community-error">{error}</p>}{notice&&<p role="status">{notice}</p>}
- <section className="panel sanitation-form"><h2>1. Choose an area and source</h2><label>Authorized area<select value={area} onChange={e=>chooseArea(e.target.value)}><option value="">Choose area</option>{areas.map(a=><option key={a.id} value={a.id}>{a.name}</option>)}</select></label>
- <details><summary>Create an area</summary><AoiSelector token={token} onSaved={addArea} drawing={drawing} onDrawing={setDrawing} points={points} onPoints={setPoints}/>
- {drawing&&<SanitationMap items={[]} drawing points={points} onPoint={p=>setPoints(old=>[...old,p])} onSelect={()=>{}}/>}</details>
+ <section className="panel sanitation-form"><h2>1. Choose an area and source</h2>
+ <LocationPicker areas={areas} selectedId={area} token={token} onSelect={addArea} onDrawing={setDrawing} points={points} onPoints={setPoints}/>
+ {drawing&&<SanitationMap items={[]} drawing points={points} onPoint={p=>setPoints(old=>[...old,p])} onSelect={()=>{}}/>}
  <label>From<input type="date" value={start} onChange={e=>{setStart(e.target.value);changed()}}/></label><label>To<input type="date" value={end} onChange={e=>{setEnd(e.target.value);changed()}}/></label>
  <button disabled={!token||!area||busy||end<start} onClick={()=>void action(search)}>Search licensed Mapillary imagery</button>
  <details><summary>Grant reviewer access</summary><label>Reviewer subject<input value={subject} onChange={e=>setSubject(e.target.value)}/></label><button disabled={!area||!subject||busy} onClick={()=>void action(async()=>{await api.grant(area,subject,token);setSubject('')})}>Grant access</button></details></section>
