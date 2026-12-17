@@ -23,12 +23,14 @@ def get_encoder():
 class DINOv2Encoder:
     """CPU only, pinned and offline. Instantiate only when the local model cache is configured."""
     def __init__(self):
+        from app.vision.checkpoint import verify_dino
+        verify_dino()
         import torch
         from transformers import AutoImageProcessor, AutoModel
         torch.set_num_threads(1)
         self.torch = torch
-        self.preprocessor = AutoImageProcessor.from_pretrained(MODEL_ID, revision=MODEL_REVISION, local_files_only=True)
-        self.model = AutoModel.from_pretrained(MODEL_ID, revision=MODEL_REVISION, local_files_only=True).to("cpu").eval()
+        self.preprocessor = AutoImageProcessor.from_pretrained(MODEL_ID, revision=MODEL_REVISION, local_files_only=True, trust_remote_code=False)
+        self.model = AutoModel.from_pretrained(MODEL_ID, revision=MODEL_REVISION, local_files_only=True, trust_remote_code=False, use_safetensors=True).to("cpu").eval()
 
     def embed(self, image: Image.Image) -> np.ndarray:
         inputs = self.preprocessor(images=image, return_tensors="pt")

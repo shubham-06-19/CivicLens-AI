@@ -18,3 +18,7 @@ Compared the twelve previously matched packages using [OSV version queries](http
 | [transformers](https://osv.dev/vulnerability/GHSA-29pf-2h5f-8g72) | 4.46.3 → 4.46.3 | 44 → 44 | 26 | 4.48.0, 4.49.0, 4.50.0, 4.51.0, 4.52.1, 4.53.0, 5.0.0, 5.0.0rc3, 5.10.0, 5.3.0, 5.5.0 | Direct optional visual runtime. Restrict to pinned offline checkpoints. Validate adapter before major upgrade. |
 
 The final query returned 115 IDs. See [Pillow 13.0.0](https://pypi.org/project/pillow/13.0.0/). No Pillow matches remained. The five previous critical matches were in that package. Full container and transitive coverage remain outstanding. No framework, numerical or model library upgrades were attempted. The NetCDF parser passed its fixture despite a NumPy binary-size warning. Recheck representative files with a compatible wheel build before release. Disabling the pytest cache in the read-only test container removed cache permission warnings without changing runtime permissions.
+
+## 027C follow-up
+
+[Release inventory and individual visual CVEs](runtime-dependency-inventory.md) supersede the candidate decisions above. The expanded inventory includes previously unmapped Maven dependencies.

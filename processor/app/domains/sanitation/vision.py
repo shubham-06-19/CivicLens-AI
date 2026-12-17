@@ -32,12 +32,14 @@ def inspect_image(data):
 
 class Encoder:
     def __init__(self):
+        from app.vision.checkpoint import verify_dino
+        verify_dino()
         import torch
         from transformers import AutoImageProcessor, AutoModel
         torch.set_num_threads(1)
         self.torch = torch
-        self.processor = AutoImageProcessor.from_pretrained(MODEL, revision=REVISION, local_files_only=True)
-        self.model = AutoModel.from_pretrained(MODEL, revision=REVISION, local_files_only=True).to("cpu").eval()
+        self.processor = AutoImageProcessor.from_pretrained(MODEL, revision=REVISION, local_files_only=True, trust_remote_code=False)
+        self.model = AutoModel.from_pretrained(MODEL, revision=REVISION, local_files_only=True, trust_remote_code=False, use_safetensors=True).to("cpu").eval()
 
     def embed(self, image):
         inputs = self.processor(images=image, return_tensors="pt")

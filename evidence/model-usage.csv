@@ -27,3 +27,7 @@ date,task_id,provider,model,purpose,artifact_or_output,notes
 2026-12-17,CL-D05-027,OpenAI,Codex,Security privacy accessibility audit and targeted fixes,evidence/CL-D05-027.md,Exact revision and reasoning effort unavailable
 2026-12-17,CL-D05-027B,OpenAI,gpt-6.3-astra,Release security remediation and verification,evidence/CL-D05-027B.md,Reasoning effort unavailable
 2026-12-17,CL-D05-027B,Qwen,Qwen2.5-1.5B-Instruct Q4_K_M,Authenticated claim ordering regression,evidence/CL-D05-027B.md,Three local responses from saved observations
+2026-12-17,CL-D05-027C,OpenAI,gpt-6.3-astra,Release remediation and verification,evidence/CL-D05-027C.md,Reasoning effort unavailable
+2026-12-17,CL-D05-027C,Qwen,Qwen2.5-1.5B-Instruct Q4_K_M,Authenticated claim ordering,evidence/CL-D05-027C.md,CPU local application regression
+2026-12-17,CL-D05-027C,Meta,facebook/dinov2-small@ed25f3a31f01632728cabb09d1542f84ab7b0056,Offline image embedding regression,evidence/CL-D05-027C.md,Two Mapillary images
+2026-12-17,CL-D05-027C,Google,google/owlvit-base-patch32@cbc355fb364588351c5d51c7f74465e8e7ec6f72,Offline suggestion regression,evidence/CL-D05-027C.md,Two abstentions

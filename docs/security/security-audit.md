@@ -41,3 +41,7 @@ blocked pending the high severity items and dependency triage.
 | Remaining advisories | High priority | JSON processing, internal API, model and tool packages | [Per-package review](dependency-advisory-disposition.md) | 115 advisory IDs across eight packages | Input parsing and resource exhaustion require further review | Block |
 | Execution retention | Medium | Long-lived processor | Existing concurrency cap | Source inspection | Completed results still need expiry | Limit deployment |
 | Accessibility | Medium | Authenticated navigation | Extend browser checks | 33 automated scans | Manual assistive technology checks pending | Partial |
+
+## 027C follow-up
+
+[Local release boundaries](release-security-disposition.md) supersede the earlier blanket hold for authenticated local use only. Public deployment and repository publication remain separate decisions.

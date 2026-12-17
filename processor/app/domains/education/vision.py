@@ -50,12 +50,14 @@ def analyze(data: bytes, encoder=None) -> dict:
 class OfflineEncoder:
     """Pinned CPU-only inference. Never contacts the model hub."""
     def __init__(self):
+        from app.vision.checkpoint import verify_dino
+        verify_dino()
         import torch
         from transformers import AutoImageProcessor, AutoModel
         torch.set_num_threads(1)
         self.torch = torch
-        self.preprocessor = AutoImageProcessor.from_pretrained(MODEL_ID, revision=MODEL_REVISION, local_files_only=True)
-        self.model = AutoModel.from_pretrained(MODEL_ID, revision=MODEL_REVISION, local_files_only=True).to("cpu").eval()
+        self.preprocessor = AutoImageProcessor.from_pretrained(MODEL_ID, revision=MODEL_REVISION, local_files_only=True, trust_remote_code=False)
+        self.model = AutoModel.from_pretrained(MODEL_ID, revision=MODEL_REVISION, local_files_only=True, trust_remote_code=False, use_safetensors=True).to("cpu").eval()
 
     def embed(self, image):
         inputs = self.preprocessor(images=image, return_tensors="pt")

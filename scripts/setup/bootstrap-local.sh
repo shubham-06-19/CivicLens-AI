@@ -1,6 +1,7 @@
 #!/bin/sh
 set -eu
 cd "$(dirname "$0")/../.."
+mkdir -p experiments/vision/output/roads
 touch .env
 chmod 600 .env
 ensure_secret() {

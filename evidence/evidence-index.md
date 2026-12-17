@@ -66,3 +66,5 @@ remains pending.
 [Release audit](CL-D05-027.md) records checks, fixes and outstanding risks.
 
 - [CL-D05-027B release remediation](CL-D05-027B.md) — provider controls, dependency dispositions and authenticated regression checks.
+
+- [CL-D05-027C bounded release closure](CL-D05-027C.md) — verified local profile and deployment limits.

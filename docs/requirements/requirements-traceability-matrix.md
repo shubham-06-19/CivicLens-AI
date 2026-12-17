@@ -127,3 +127,7 @@ accessibility and dependency checks. Public release acceptance remains open.
 ### CL-D05-027B
 
 [Remediation evidence](../../evidence/CL-D05-027B.md) extends provider input validation, access isolation, dependency and accessibility checks. Release acceptance remains open. Domain science and accuracy claims are unchanged.
+
+### CL-D05-027C
+
+[Local release evidence](../../evidence/CL-D05-027C.md) covers authenticated access, processor capacity and expiry, packaged dependencies, cached analyses and supervised review boundaries. Public deployment, visual classification accuracy and formal accessibility remain unaccepted.

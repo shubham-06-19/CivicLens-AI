@@ -48,9 +48,9 @@ class OwlViTDetector:
 
         self.torch = torch
         torch.set_num_threads(1)
-        self.processor = AutoProcessor.from_pretrained(str(directory), local_files_only=True)
+        self.processor = AutoProcessor.from_pretrained(str(directory), local_files_only=True, trust_remote_code=False)
         self.model = AutoModelForZeroShotObjectDetection.from_pretrained(
-            str(directory), local_files_only=True, use_safetensors=True
+            str(directory), local_files_only=True, trust_remote_code=False, use_safetensors=True
         ).to("cpu").eval()
 
     def detect(self, image, domain, threshold):

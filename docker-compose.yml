@@ -58,11 +58,11 @@ services:
     networks: [private]
 
   processor:
-    image: civiclens-processor:batch2
+    image: civiclens-processor:release
     build:
       context: ./processor
       dockerfile: Dockerfile
-      target: visual
+      target: release
     environment:
       ARTIFACT_ROOT: /var/lib/civiclens/artifacts
       OIDC_ISSUER: http://localhost:8180/realms/civiclens
@@ -76,9 +76,9 @@ services:
       FLOOD_RASTER_DIR: /opt/civiclens/satellite/output/flood/rasters
       NUTRITION_SUBMISSION_KEY: ${NUTRITION_SUBMISSION_KEY:?Run scripts/setup/bootstrap-local.sh first}
       SANITATION_SUBMISSION_KEY: ${SANITATION_SUBMISSION_KEY:?Run scripts/setup/bootstrap-local.sh first}
-      SANITATION_DINO_ENABLED: "true"
-      EDUCATION_DINO_ENABLED: "true"
-      CIVICLENS_DINO_ENABLED: "true"
+      SANITATION_DINO_ENABLED: "false"
+      EDUCATION_DINO_ENABLED: "false"
+      CIVICLENS_DINO_ENABLED: "false"
       HF_HOME: /models/hf-cache
       HF_HUB_OFFLINE: "1"
       TRANSFORMERS_OFFLINE: "1"
@@ -87,11 +87,6 @@ services:
     volumes:
       - artifacts:/var/lib/civiclens/artifacts
       - ./experiments/satellite:/opt/civiclens/satellite:ro
-      - type: bind
-        source: ${CIVICLENS_HF_CACHE:-./experiments/vision/output/benchmark/hf-cache}
-        target: /models/hf-cache
-        read_only: true
-        bind: {create_host_path: false}
       - type: bind
         source: ./experiments/vision/output/roads
         target: /opt/civiclens/roads-cache

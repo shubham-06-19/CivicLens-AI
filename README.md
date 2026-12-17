@@ -74,10 +74,11 @@ For a local stack, run `scripts/setup/bootstrap-local.sh`, then `docker compose 
 
 Local browser sign-in returns through `/auth/callback` on `http://localhost:5173` or `http://127.0.0.1:5173`. Keycloak bootstrap reconciles the existing frontend client as well as the imported realm. To use a different origin, set `FRONTEND_PUBLIC_ORIGINS` to a comma-separated list of explicit origins (HTTPS outside loopback), configure the frontend's OIDC issuer as appropriate, and rerun `docker compose up --force-recreate keycloak-bootstrap`. Do not use wildcard origins. After startup, `python3 scripts/testing/e2e-batch1.py` runs real domain jobs; it can reuse completed jobs with `--reuse-job DOMAIN:JOB:AREA`.
 
-Batch 2 uses the pinned offline DINOv2 cache and the local attributed Mapillary
-cache. Compose expects `experiments/vision/output/benchmark/hf-cache` (or the
-absolute path in `CIVICLENS_HF_CACHE`) and
-`experiments/vision/output/roads` to exist. These directories contain local
+The local release uses supervised review with visual inference disabled.
+[Optional model setup](docs/deployment/intelligence-models.md) separates Qwen
+from the experimental visual profile. Bootstrap creates the empty Roads
+directory. Cached analysis requires authorized inputs under
+`experiments/vision/output/roads`. These directories contain local
 assets and must remain outside Git. Bootstrap generates the local Nutrition
 submission-signing key without replacing existing secrets. The optional
 `MAPILLARY_ACCESS_TOKEN` enables live Roads catalogue access; cached workflows

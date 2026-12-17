@@ -1,16 +1,5 @@
 # Add to the base Compose file after preparing the pinned local model files.
 services:
-  processor:
-    environment:
-      CIVICLENS_OWL_MODEL_DIR: /models/owl
-      CIVICLENS_INFERENCE_LOCK: /var/lib/civiclens/artifacts/.model-inference.lock
-    volumes:
-      - type: bind
-        source: ./models/visual/owlvit-base-patch32
-        target: /models/owl
-        read_only: true
-        bind: {create_host_path: false}
-
   ollama:
     image: civiclens-local-llm:local
     build:

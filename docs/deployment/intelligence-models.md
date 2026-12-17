@@ -1,13 +1,22 @@
 # Local intelligence deployment
 
 The base Compose stack keeps local language inference disabled. To enable the
-private CPU model service and OWL suggestions, add
+private Qwen CPU model service, add
 `-f docker-compose.intelligence.yml` to each Compose command. The service named
 `ollama` provides the small Ollama-compatible API through the validated
 llama-cpp-python 0.3.16 CPU bridge. It has no published port and requires a
 separate bearer token. The backend accepts only the pinned model digest and
 renders only approved stored claims. If the service fails or returns an invalid
 ordering, answers use the deterministic fallback.
+
+The default image excludes PyTorch and Transformers. Manual review, image
+quality checks and hashing remain available. New DINOv2 similarity scores
+and OWL suggestions require the separately restricted visual profile. For
+trusted evaluation only, append `-f docker-compose.visual.yml` after the base
+and intelligence files before `up`. Use the same files for subsequent commands.
+The optional profile requires verified read-only model directories, including
+the DINOv2 safetensors file. Do not accept uploaded model configurations.
+Review [release security](../security/release-security-disposition.md) first.
 
 ## Prepare local files
 

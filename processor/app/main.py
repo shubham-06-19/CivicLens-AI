@@ -3,7 +3,7 @@ import asyncio, os, uuid, json, base64, logging
 from datetime import datetime, timezone
 from fastapi import FastAPI, Header, HTTPException
 from fastapi.responses import JSONResponse
-from app.core.models import ExecutionRequest, ExecutionResult, ExecutionState, ProcessingError
+from app.core.models import ArtifactRef, ExecutionRequest, ExecutionResult, ExecutionState, ProcessingError
 from app.core.artifacts import LocalArtifactStore
 from app.core.registry import ProcessorRegistry
 from app.core.errors import ProcessorError
@@ -16,6 +16,48 @@ registry=ProcessorRegistry()
 store=LocalArtifactStore(os.getenv("ARTIFACT_ROOT", "/var/lib/civiclens/artifacts"), int(os.getenv("MAX_ARTIFACT_BYTES", str(512*1024*1024))))
 results={}; tasks={}; request_hashes={}; semaphore=asyncio.Semaphore(int(os.getenv("MAX_CONCURRENT_EXECUTIONS", "1")))
 TIMEOUT=int(os.getenv("PROCESSOR_TIMEOUT_SECONDS", "900"))
+
+MAX_BODY = 2 * 1024 * 1024
+MAX_EXECUTIONS = 256
+RETENTION_SECONDS = 3600
+
+
+class ExecutionBodyLimit:
+    """Bound JSON before FastAPI parsing, including requests without a length."""
+
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] != "http" or scope["method"] != "POST":
+            return await self.app(scope, receive, send)
+        body = bytearray()
+        while True:
+            message = await receive()
+            if message["type"] == "http.disconnect":
+                return
+            chunk = message.get("body", b"")
+            if len(body) + len(chunk) > MAX_BODY:
+                return await JSONResponse({"detail": "Request too large"}, status_code=413)(scope, receive, send)
+            body.extend(chunk)
+            if not message.get("more_body"):
+                break
+
+        async def replay():
+            return {"type": "http.request", "body": bytes(body), "more_body": False}
+
+        await self.app(scope, replay, send)
+
+
+app.add_middleware(ExecutionBodyLimit)
+
+
+def expire_execution(key, result):
+    # A delayed callback must never purge a replacement execution.
+    if results.get(key) is result:
+        results.pop(key)
+        request_hashes.pop(key, None)
+
 
 def introspect_service_token(token: str) -> dict:
     url=os.getenv("PROCESSOR_TOKEN_INTROSPECTION_URL")
@@ -84,8 +126,10 @@ async def run(req, result):
         fn=registry.resolve(req.domain,req.operation)
         left=(req.deadline_at-datetime.now(timezone.utc)).total_seconds()
         if left<=0: raise ProcessorError("DEADLINE_EXCEEDED","Execution deadline passed",True)
-        async with semaphore: out=await asyncio.wait_for(fn(req,Context(req)),min(TIMEOUT,left))
-        result.output_artifacts=out.pop("output_artifacts",[]); result.result=out; result.state=ExecutionState.SUCCEEDED
+        async with asyncio.timeout(min(TIMEOUT, left)):
+            async with semaphore:
+                out = await fn(req, Context(req))
+        result.output_artifacts=[ArtifactRef.model_validate(ref) for ref in out.pop("output_artifacts",[])]; result.result=out; result.state=ExecutionState.SUCCEEDED
     except asyncio.TimeoutError:
         result.state=ExecutionState.FAILED; result.error=ProcessingError(code="EXECUTION_TIMEOUT",safe_message="Execution timed out",retryable=True,correlation_id=req.correlation_id)
     except ProcessorError as e:
@@ -93,6 +137,11 @@ async def run(req, result):
     except Exception:
         logger.exception("Processor execution failed for %s", req.execution_id)
         result.state=ExecutionState.FAILED; result.error=ProcessingError(code="PROCESSING_FAILED",safe_message="Processor failed",correlation_id=req.correlation_id)
+
+    finally:
+        tasks.pop(req.execution_id, None)
+        asyncio.get_running_loop().call_later(RETENTION_SECONDS, expire_execution, req.execution_id, result)
+
 
 @app.get("/health/live")
 async def live(): return {"status":"live"}
@@ -107,6 +156,8 @@ async def submit(req: ExecutionRequest, authorization: str | None=Header(default
     if req.execution_id in request_hashes:
         if request_hashes[req.execution_id]!=digest: raise HTTPException(409,detail="Execution identifier conflict")
         return {"execution_id":req.execution_id,"state":results[req.execution_id].state,"correlation_id":req.correlation_id}
+    if len(results) >= MAX_EXECUTIONS:
+        raise HTTPException(503, detail="Execution capacity reached", headers={"Retry-After": "60"})
     request_hashes[req.execution_id]=digest
     result=ExecutionResult(execution_id=req.execution_id,job_id=req.job_id,state=ExecutionState.ACCEPTED,correlation_id=req.correlation_id); results[req.execution_id]=result
     tasks[req.execution_id]=asyncio.create_task(run(req,result))

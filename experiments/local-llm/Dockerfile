@@ -7,7 +7,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends build-essential
 FROM python:3.12.9-slim-bookworm
 COPY --from=build /wheels /wheels
 RUN python -m pip install --no-index --find-links=/wheels llama-cpp-python==0.3.16 \
-    && rm -rf /wheels && groupadd --gid 2000 artifactshare \
+    && python -m pip uninstall -y pip \
+    && rm -rf /usr/local/lib/python3.12/ensurepip /wheels && groupadd --gid 2000 artifactshare \
     && useradd --system --gid artifactshare --create-home inference \
     && mkdir -p /var/lib/civiclens/artifacts \
     && chown inference:artifactshare /var/lib/civiclens/artifacts \
