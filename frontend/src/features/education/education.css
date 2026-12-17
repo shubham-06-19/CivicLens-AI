@@ -6,3 +6,23 @@
 .education-image span{position:absolute;border:2px solid #ffcb45;background:#ffcb4528;pointer-events:none;box-sizing:border-box}
 .education-page figure{margin:1rem 0}.education-page figcaption{font-size:.85rem;line-height:1.4}
 .education-pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem}
+
+/* Light, scoped community review surfaces. */
+.education-page { --ink:#142d42; --secondary:#465c6d; --border:#cbd7dc; --teal:#006d68; color:var(--ink); background:#f4f7f8; padding:clamp(1rem,2.5vw,2rem); border-radius:12px; min-width:0; }
+.education-page header h1 { color:var(--ink); font-size:clamp(1.8rem,3vw,2.6rem); letter-spacing:-.035em; }
+.education-page .panel { background:#fff; border:1px solid var(--border); border-radius:10px; padding:clamp(.9rem,2vw,1.5rem); min-width:0; }
+.education-page h1, .education-page h2, .education-page h3 { color:var(--ink); }
+.education-page p, .education-page figcaption { color:var(--secondary); line-height:1.5; }
+.education-page label, .education-page summary { color:var(--ink); }
+.education-page input:not([type=checkbox]), .education-page select, .education-page textarea { background:#fff; color:var(--ink); border:1px solid #8297a2; border-radius:6px; padding:.55rem; max-width:100%; }
+.education-page button:not(.maplibregl-ctrl button) { background:#e7f2f0; color:#005650; border:1px solid #84aaa6; border-radius:6px; padding:.55rem .8rem; font:inherit; cursor:pointer; }
+.education-page button.primary-button:not(.maplibregl-ctrl button) { background:var(--teal); color:white; border-color:var(--teal); }
+.education-page button:disabled { opacity:.55; cursor:not-allowed; }
+.education-page :focus-visible { outline:3px solid #007c76; outline-offset:3px; }
+.education-page a { color:#005e67; text-decoration:underline; }
+.education-page .community-suggestions, .education-page .community-box-fields { border:1px solid var(--border); border-radius:8px; padding:.9rem; margin:.75rem 0; background:#f4f8f8; }
+.education-page .community-box-fields > div { display:grid; grid-template-columns:repeat(auto-fit,minmax(110px,1fr)); gap:.6rem; margin:.75rem 0; }
+.education-page .community-error { color:#952c24; background:#fff2ef; padding:.75rem; border-radius:6px; }
+.education-page .community-suggestions li { margin:.5rem 0; }
+.education-page summary { cursor:pointer; }
+@media(max-width:640px) { .education-page { padding:.75rem; } .education-page .roads-controls { align-items:stretch; flex-direction:column; } }

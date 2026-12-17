@@ -25,6 +25,7 @@ export function RoadMap(props:Props){
   });m.on('click',e=>{if(latest.current.drawing){latest.current.onPoint([e.lngLat.lng,e.lngLat.lat]);return;}
    if(!m.getLayer('road-points'))return;const hit=m.queryRenderedFeatures(e.point,{layers:['road-points']})[0];if(hit?.properties?.id)latest.current.onSelect(String(hit.properties.id));});
   return()=>{m.remove();map.current=null};},[]);
+ useEffect(()=>{if(!props.area||!map.current)return;const polygons=props.area.type==='Polygon'?[props.area.coordinates]:props.area.coordinates;const points=polygons.flat(2);if(points.length){const bounds=new maplibregl.LngLatBounds();for(const p of points)bounds.extend([p[0],p[1]]);map.current.fitBounds(bounds,{padding:32,maxZoom:15,duration:0})}},[props.area]);
  useEffect(refresh,[props.observations,props.selected,props.area,props.points,props.drawing]);
  return <div className="roads-map" ref={host} aria-label="Map of road image camera locations"/>;
 }

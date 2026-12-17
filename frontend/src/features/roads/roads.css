@@ -1,2 +1,22 @@
 .roads-page{display:grid;gap:1rem}.roads-controls{display:flex;gap:.8rem;align-items:end;flex-wrap:wrap}.roads-page label{display:grid;gap:.3rem}.roads-map{height:360px;border-radius:10px;overflow:hidden}.roads-image{display:inline-block;position:relative;max-width:min(100%,900px);touch-action:none;cursor:crosshair;line-height:0}.roads-image img{display:block;width:100%;height:auto;user-select:none}.roads-box{position:absolute;border:2px solid #ffb400;background:#ffb40025;pointer-events:none;box-sizing:border-box}.roads-page button{cursor:pointer}.roads-page button:disabled{cursor:not-allowed}
 .roads-comparison{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem}.roads-comparison figure{margin:0}.roads-comparison img{width:100%;height:auto}.roads-comparison figcaption{font-size:.85rem}
+
+/* Light, scoped community review surfaces. */
+.roads-page { --ink:#142d42; --secondary:#465c6d; --border:#cbd7dc; --teal:#006d68; color:var(--ink); background:#f4f7f8; padding:clamp(1rem,2.5vw,2rem); border-radius:12px; min-width:0; }
+.roads-page .page-heading h1 { color:var(--ink); font-size:clamp(1.8rem,3vw,2.6rem); letter-spacing:-.035em; }
+.roads-page .panel { background:#fff; border:1px solid var(--border); border-radius:10px; padding:clamp(.9rem,2vw,1.5rem); min-width:0; }
+.roads-page h1, .roads-page h2, .roads-page h3 { color:var(--ink); }
+.roads-page p, .roads-page figcaption { color:var(--secondary); line-height:1.5; }
+.roads-page label, .roads-page summary { color:var(--ink); }
+.roads-page input:not([type=checkbox]), .roads-page select, .roads-page textarea { background:#fff; color:var(--ink); border:1px solid #8297a2; border-radius:6px; padding:.55rem; max-width:100%; }
+.roads-page button:not(.maplibregl-ctrl button) { background:#e7f2f0; color:#005650; border:1px solid #84aaa6; border-radius:6px; padding:.55rem .8rem; font:inherit; cursor:pointer; }
+.roads-page button.primary-button:not(.maplibregl-ctrl button) { background:var(--teal); color:white; border-color:var(--teal); }
+.roads-page button:disabled { opacity:.55; cursor:not-allowed; }
+.roads-page :focus-visible { outline:3px solid #007c76; outline-offset:3px; }
+.roads-page a { color:#005e67; text-decoration:underline; }
+.roads-page .community-suggestions, .roads-page .community-box-fields { border:1px solid var(--border); border-radius:8px; padding:.9rem; margin:.75rem 0; background:#f4f8f8; }
+.roads-page .community-box-fields > div { display:grid; grid-template-columns:repeat(auto-fit,minmax(110px,1fr)); gap:.6rem; margin:.75rem 0; }
+.roads-page .community-error { color:#952c24; background:#fff2ef; padding:.75rem; border-radius:6px; }
+.roads-page .community-suggestions li { margin:.5rem 0; }
+.roads-page summary { cursor:pointer; }
+@media(max-width:640px) { .roads-page { padding:.75rem; } .roads-page .roads-controls { align-items:stretch; flex-direction:column; } }
