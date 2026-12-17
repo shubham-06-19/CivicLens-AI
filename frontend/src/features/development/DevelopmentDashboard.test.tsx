@@ -24,7 +24,7 @@ describe('Development dashboard',()=>{
     fireEvent.change(screen.getByLabelText('Project name'),{target:{value:'Site project'}});
     fireEvent.click(screen.getByRole('button',{name:'Create project'}));
     await screen.findByRole('option',{name:'Site project'});
-    fireEvent.click(screen.getByRole('button',{name:'Run comparison'}));
+    fireEvent.click(screen.getByRole('button',{name:'Start comparison'}));
     await waitFor(()=>expect(fetcher.mock.calls.some(([p,i])=>p.endsWith('/analyses')&&i?.method==='POST')).toBe(true));
     const post=fetcher.mock.calls.find(([p,i])=>p.endsWith('/analyses')&&i?.method==='POST');
     expect(JSON.parse(String(post?.[1]?.body))).toMatchObject({projectId:'project',baselineDate:'2025-03-12',eventDate:'2025-03-22'});

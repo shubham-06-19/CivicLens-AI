@@ -94,10 +94,10 @@ export function DevelopmentDashboard(){
     setDetail(await api<Detail>('/analyses/'+job,token));
   });
   const summary=detail?.summary;
-  return <main className="development-page"><header className="page-heading"><div><div className="eyebrow">EXPLORATORY SATELLITE INTELLIGENCE</div>
-    <h1>Development intelligence</h1><p>Review spectral change candidates and their evidence across two observations.</p></div></header>
+  return <main className="development-page environmental-workspace"><header className="page-heading"><div><div className="eyebrow">Environmental intelligence</div>
+    <h1>Landscape development</h1><p>Compare observed landscape changes and review possible built-up change.</p></div></header>
     {!token&&<p role="status">Sign in to access projects.</p>}{error&&<p role="alert">{error}</p>}
-    <section className="panel"><h2>Projects and sites</h2><div className="development-controls">
+    <section className="panel"><h2>1. Choose a project</h2><div className="development-controls">
       <label>Project<select value={project} onChange={e=>{setProject(e.target.value);setSite('')}}><option value="">Select project</option>
         {projects.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
       <label>Area for new project<select value={area} onChange={e=>setArea(e.target.value)}><option value="">Select area</option>{areas.map(a=><option key={a.id} value={a.id}>{a.name}</option>)}</select></label>
@@ -108,7 +108,7 @@ export function DevelopmentDashboard(){
       <label>Longitude<input type="number" value={lon} onChange={e=>setLon(e.target.value)}/></label>
       <label>Latitude<input type="number" value={lat} onChange={e=>setLat(e.target.value)}/></label>
       <button disabled={busy||!siteName.trim()||!lon||!lat} onClick={()=>void createSite()}>Add site</button></div>}</section>
-    {project&&<section className="panel"><h2>Declared milestones</h2><div className="development-controls">
+    {project&&<section className="panel"><h2>Project milestones</h2><div className="development-controls">
       <label>Milestone for comparison<select value={milestone} onChange={e=>setMilestone(e.target.value)}><option value="">No milestone</option>
         {milestones.map(m=><option key={m.id} value={m.id}>{m.name} · v{m.version} · {m.targetDate}</option>)}</select></label>
       <label>Milestone name<input value={milestoneName} maxLength={160} onChange={e=>setMilestoneName(e.target.value)}/></label>
@@ -116,32 +116,32 @@ export function DevelopmentDashboard(){
       <label>Declaration notes<input value={milestoneNotes} maxLength={1000} onChange={e=>setMilestoneNotes(e.target.value)}/></label>
       <button disabled={busy||!milestoneName.trim()||!targetDate} onClick={()=>void createMilestone()}>Save milestone version</button>
     </div></section>}
-    <section className="panel"><h2>Historical observations</h2><div className="development-controls">
+    <section className="panel"><h2>2. Compare observations</h2><div className="development-controls">
       <label>Baseline date<input type="date" value={baseline} onChange={e=>setBaseline(e.target.value)}/></label>
       <label>Later date<input type="date" value={event} onChange={e=>setEvent(e.target.value)}/></label>
-      <label>Index threshold<input type="number" min="0.01" max="1" step="0.01" value={threshold} onChange={e=>setThreshold(e.target.value)}/></label>
-      <button disabled={busy||!token||!project} onClick={()=>void submit()}>Run comparison</button>
+      <details className="environment-advanced"><summary>Advanced settings</summary><label>Change sensitivity<input type="number" min="0.01" max="1" step="0.01" value={threshold} onChange={e=>setThreshold(e.target.value)}/></label></details>
+      <button disabled={busy||!token||!project} onClick={()=>void submit()}>Start comparison</button>
       <label>Saved analysis<select value={job} onChange={e=>setJob(e.target.value)}><option value="">Select analysis</option>
         {jobs.map(j=><option key={j.jobId} value={j.jobId}>{j.baselineDate||'New'} → {j.eventDate||'comparison'} · {j.state}</option>)}</select></label>
-    </div>{detail&&<p role="status">Job {detail.jobId} · {detail.state}</p>}</section>
-    {summary&&<section className="panel"><h2>Observed spectral change</h2>
+    </div>{detail?.state==='FAILED'&&<p role="alert">Comparison failed. Check the dates and project area, then try again.</p>}{detail&&<p role="status">Analysis {detail.state.toLowerCase().replaceAll("_"," ")}</p>}</section>
+    {summary&&<section className="panel"><h2>3. Review landscape change</h2><p>These are exploratory candidates. Satellite change does not confirm construction or completion.</p>
       <p>{summary.scenes.map(s=>s.datetime.slice(0,10)).join(' → ')} · {summary.grid.resolution_m[0]} m · {summary.grid.crs}</p>
       <p>Common valid coverage {summary.common_valid_coverage_percent.toFixed(2)}%</p>
       <ReliabilityDetails groups={[{label:"Candidate spatial coherence",value:summary.candidate_coherence}]}/>
       {summary.compatibility&&<p>{summary.compatibility.daysBetween} days between requested observations · {summary.compatibility.relativeOrbitVerified?'Relative orbit matched':'Relative orbit unverified'} · {summary.compatibility.note}</p>}
       <label><input type="checkbox" checked={overlay} onChange={e=>setOverlay(e.target.checked)}/> Show change overlay</label>
-      <div className="development-maps"><div><h3>Baseline NDBI</h3><DevelopmentMap label="Baseline NDBI map" image={layers['baseline-ndbi.png']} overlay={overlay?layers['change-overlay.png']:undefined} corners={summary.image_corners_wgs84}/></div>
-      <div><h3>Later NDBI</h3><DevelopmentMap label="Later NDBI map" image={layers['event-ndbi.png']} overlay={overlay?layers['change-overlay.png']:undefined} corners={summary.image_corners_wgs84}/></div></div>
+      <div className="development-maps"><div><h3>Earlier observation</h3><DevelopmentMap label="Earlier observation map" image={layers['baseline-ndbi.png']} overlay={overlay?layers['change-overlay.png']:undefined} corners={summary.image_corners_wgs84}/></div>
+      <div><h3>Later observation</h3><DevelopmentMap label="Later observation map" image={layers['event-ndbi.png']} overlay={overlay?layers['change-overlay.png']:undefined} corners={summary.image_corners_wgs84}/></div></div>
       {detail?.milestone&&<p>Declared milestone {detail.milestone.name} v{detail.milestone.version} · {detail.milestone.targetDate} · {detail.milestone.timing?.replaceAll('_',' ')}. Timing is not evidence of completion.</p>}
-      <p>Overlay green stable · amber spectral change · red built-up candidate · gray unknown</p>
+      <p>Map legend: green — stable, amber — observed change, red — built-up candidate, gray — unknown.</p>
       <ul>{Object.entries(summary.areas_m2).map(([k,v])=><li key={k}>{k.replaceAll('_',' ')} · {v.toLocaleString()} m²</li>)}</ul>
-      <h3>Threshold sensitivity</h3><table><thead><tr><th>Threshold</th><th>Changed m²</th><th>Candidate m²</th></tr></thead>
-        <tbody>{summary.sensitivity.map(s=><tr key={s.threshold}><td>{s.threshold}</td><td>{s.changed}</td><td>{s.built_up_candidate}</td></tr>)}</tbody></table>
+      <details className="environment-advanced"><summary>Change sensitivity</summary><table><thead><tr><th>Threshold</th><th>Changed m²</th><th>Candidate m²</th></tr></thead>
+        <tbody>{summary.sensitivity.map(s=><tr key={s.threshold}><td>{s.threshold}</td><td>{s.changed}</td><td>{s.built_up_candidate}</td></tr>)}</tbody></table></details>
       <ul>{summary.limitations.map(l=><li key={l}>{l}</li>)}</ul>
-      <h3>Sources and artifacts</h3><ul>{summary.scenes.map(s=><li key={s.id}>{s.id} · {s.datetime} · {s.provider} · {s.license}</li>)}</ul>
+      <h3>Sources and downloads</h3><ul>{summary.scenes.map(s=><li key={s.id}>{s.id} · {s.datetime} · {s.provider} · {s.license}</li>)}</ul>
       {detail?.artifacts.map(a=><a key={a.id} href="#" onClick={e=>{e.preventDefault();if(!token)return;void fetch('/api/v1/artifacts/'+a.id+'/content',{headers:{Authorization:'Bearer '+token}}).then(r=>{if(!r.ok)throw new Error('Download failed');return r.blob()}).then(blob=>{const u=URL.createObjectURL(blob);const link=document.createElement('a');link.href=u;link.download=a.name;link.click();window.setTimeout(()=>URL.revokeObjectURL(u),1000)}).catch(err=>setError(err.message))}}> {a.name} </a>)}
       <h3>Human review</h3><p>Review requires the reviewer or administrator role.</p>
-      <select value={reviewStatus} onChange={e=>setReviewStatus(e.target.value)}><option>UNCERTAIN</option><option>CANDIDATE</option><option>NO_VISIBLE_CHANGE</option></select>
+      <label>Review outcome<select value={reviewStatus} onChange={e=>setReviewStatus(e.target.value)}><option>UNCERTAIN</option><option>CANDIDATE</option><option>NO_VISIBLE_CHANGE</option></select></label>
       <input aria-label="Review notes" value={notes} maxLength={1000} onChange={e=>setNotes(e.target.value)}/>
       <label>Site photograph (optional)<input type="file" accept="image/jpeg,image/png" onChange={e=>setPhotoFile(e.target.files?.[0])}/></label>
       <label>Photo attribution<input value={attribution} maxLength={300} onChange={e=>setAttribution(e.target.value)}/></label>

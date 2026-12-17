@@ -1,13 +1,45 @@
-import {useEffect,useRef} from 'react';
+import {useEffect,useRef,useState} from 'react';
 import maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
-type Props={water?:GeoJSON.FeatureCollection;nonwater?:GeoJSON.FeatureCollection;unknown?:GeoJSON.FeatureCollection;stableWater?:GeoJSON.FeatureCollection;stableNonwater?:GeoJSON.FeatureCollection;changeUnknown?:GeoJSON.FeatureCollection;expansion?:GeoJSON.FeatureCollection;depletion?:GeoJSON.FeatureCollection};
+type Props={water?:GeoJSON.FeatureCollection;nonwater?:GeoJSON.FeatureCollection;unknown?:GeoJSON.FeatureCollection;stableWater?:GeoJSON.FeatureCollection;stableNonwater?:GeoJSON.FeatureCollection;changeUnknown?:GeoJSON.FeatureCollection;expansion?:GeoJSON.FeatureCollection;depletion?:GeoJSON.FeatureCollection;drawing?:boolean;points?:number[][];area?:GeoJSON.Polygon|GeoJSON.MultiPolygon;onPoint?:(point:number[])=>void};
 const empty:GeoJSON.FeatureCollection={type:'FeatureCollection',features:[]};
-function coordinates(value:unknown,out:number[][]){if(Array.isArray(value)){if(value.length>=2&&typeof value[0]==='number'&&typeof value[1]==='number')out.push([value[0],value[1]]);else value.forEach(v=>coordinates(v,out))}}
-export function WaterMap({water,nonwater,unknown,stableWater,stableNonwater,changeUnknown,expansion,depletion}:Props){
- const host=useRef<HTMLDivElement>(null),map=useRef<maplibregl.Map|null>(null),latest=useRef({water,nonwater,unknown,stableWater,stableNonwater,changeUnknown,expansion,depletion});
- latest.current={water,nonwater,unknown,stableWater,stableNonwater,changeUnknown,expansion,depletion};
- useEffect(()=>{if(!host.current)return;const instance=new maplibregl.Map({container:host.current,style:{version:8,sources:{},layers:[{id:'background',type:'background',paint:{'background-color':'#101923'}}]},center:[72.91,19.125],zoom:12,attributionControl:false});map.current=instance;instance.addControl(new maplibregl.NavigationControl({showCompass:false}),'top-right');instance.on('load',()=>{for(const [name,color,data] of [['nonwater','#8d7f5b',latest.current.nonwater],['stable-nonwater','#746746',latest.current.stableNonwater],['unknown','#8f9499',latest.current.unknown],['water','#1676d2',latest.current.water],['stable-water','#67b5e8',latest.current.stableWater],['change-unknown','#aeb4ba',latest.current.changeUnknown],['expansion','#36b46a',latest.current.expansion],['depletion','#d74843',latest.current.depletion]] as const){instance.addSource(name,{type:'geojson',data:data||empty});instance.addLayer({id:`${name}-fill`,type:'fill',source:name,paint:{'fill-color':color,'fill-opacity':.64}});instance.addLayer({id:`${name}-line`,type:'line',source:name,paint:{'line-color':color,'line-width':1.4}})}});return()=>{instance.remove();map.current=null}},[]);
- useEffect(()=>{const instance=map.current;if(!instance?.isStyleLoaded())return;for(const [name,data] of [['water',water],['nonwater',nonwater],['unknown',unknown],['stable-water',stableWater],['stable-nonwater',stableNonwater],['change-unknown',changeUnknown],['expansion',expansion],['depletion',depletion]] as const){const source=instance.getSource(name) as maplibregl.GeoJSONSource|undefined;source?.setData(data||empty)}const all:number[][]=[];[water,nonwater,unknown,stableWater,stableNonwater,changeUnknown,expansion,depletion].forEach(fc=>fc?.features.forEach(f=>{if(f.geometry&&f.geometry.type!=='GeometryCollection')coordinates(f.geometry.coordinates,all)}));if(all.length>1){const xs=all.map(p=>p[0]),ys=all.map(p=>p[1]);instance.fitBounds([[Math.min(...xs),Math.min(...ys)],[Math.max(...xs),Math.max(...ys)]],{padding:36,maxZoom:15,duration:0})}},[water,nonwater,unknown,stableWater,stableNonwater,changeUnknown,expansion,depletion]);
- return <div className="water-map" ref={host} aria-label="Water extent and historical change map"/>;
+const colors={nonwater:'#8d7f5b','stable-nonwater':'#746746',unknown:'#8f9499',water:'#1676d2','stable-water':'#67b5e8','change-unknown':'#aeb4ba',expansion:'#36b46a',depletion:'#d74843'};
+export function WaterMap({water,nonwater,unknown,stableWater,stableNonwater,changeUnknown,expansion,depletion,drawing=false,points,area,onPoint}:Props){
+ const host=useRef<HTMLDivElement>(null),map=useRef<maplibregl.Map|null>(null),interaction=useRef({drawing,onPoint});
+ const [loaded,setLoaded]=useState(false);
+ useEffect(()=>{interaction.current={drawing,onPoint}},[drawing,onPoint]);
+ useEffect(()=>{
+  if(!host.current)return;
+  const instance=new maplibregl.Map({container:host.current,style:{version:8,sources:{},layers:[{id:'background',type:'background',paint:{'background-color':'#e8eef0'}}]},center:[72.91,19.125],zoom:12,attributionControl:false});
+  map.current=instance;instance.addControl(new maplibregl.NavigationControl({showCompass:false}),'top-right');
+  instance.on('click',e=>{if(interaction.current.drawing)interaction.current.onPoint?.([e.lngLat.lng,e.lngLat.lat])});
+  instance.on('load',()=>{
+   for(const [name,color] of Object.entries(colors)){
+    instance.addSource(name,{type:'geojson',data:empty});
+    instance.addLayer({id:name+'-fill',type:'fill',source:name,paint:{'fill-color':color,'fill-opacity':.7}});
+    instance.addLayer({id:name+'-line',type:'line',source:name,paint:{'line-color':color,'line-width':1}});
+   }
+   instance.addSource('selection',{type:'geojson',data:empty});
+   instance.addLayer({id:'selection-line',type:'line',source:'selection',paint:{'line-color':'#006d68','line-width':3}});
+   setLoaded(true);
+  });
+  return()=>{instance.remove();map.current=null};
+ },[]);
+ useEffect(()=>{
+  const m=map.current;if(!loaded||!m)return;
+  const data={'water':water,nonwater,unknown,'stable-water':stableWater,'stable-nonwater':stableNonwater,'change-unknown':changeUnknown,expansion,depletion};
+  for(const [name,value] of Object.entries(data))(m.getSource(name) as maplibregl.GeoJSONSource)?.setData(value||empty);
+ },[loaded,water,nonwater,unknown,stableWater,stableNonwater,changeUnknown,expansion,depletion]);
+ useEffect(()=>{
+  const m=map.current;if(!loaded||!m)return;
+  const geometry:GeoJSON.Geometry|undefined=drawing&&points&&points.length>=3?{type:'Polygon',coordinates:[[...points,points[0]]]}:area;
+  (m.getSource('selection') as maplibregl.GeoJSONSource)?.setData(geometry?{type:'Feature',properties:{},geometry}:empty);
+ },[loaded,drawing,points,area]);
+ useEffect(()=>{
+  const m=map.current;if(!loaded||!m||!area)return;
+  const bounds=new maplibregl.LngLatBounds();
+  const visit=(v:unknown):void=>{if(Array.isArray(v)){if(typeof v[0]==='number'&&typeof v[1]==='number')bounds.extend([v[0],v[1]]);else v.forEach(visit)}};
+  visit(area.coordinates);if(!bounds.isEmpty())m.fitBounds(bounds,{padding:35,maxZoom:15,duration:0});
+ },[loaded,area]);
+ return <div className="water-map-wrap"><div className={'water-map'+(drawing?' map-drawing':'')} ref={host} aria-label="Water extent and historical change map"/><p className="environment-map-note">{drawing?'Click at least three points to outline the area.':'Coordinate canvas without a basemap. Select a layer to inspect the result.'}</p></div>;
 }
