@@ -9,7 +9,7 @@ export function DevelopmentMap({image,overlay,corners,label}:{image?:string;over
     if(!host.current||!image||corners.length!==4)return;
     const c=corners as [[number,number],[number,number],[number,number],[number,number]];
     const map=new maplibregl.Map({container:host.current,style:{version:8,sources:{},
-      layers:[{id:'background',type:'background',paint:{'background-color':'#26323e'}}]},
+      layers:[{id:'background',type:'background',paint:{'background-color':'#e8eef0'}}]},
       center:c[0],zoom:12,attributionControl:false});
     map.addControl(new maplibregl.NavigationControl({showCompass:false}));
     map.on('load',()=>{
