@@ -30,3 +30,14 @@ references rely on the trusted catalogue and GDAL URL handling.
 These findings include source review and advisory matches. Exploitability has
 not been demonstrated. No external systems were probed. Public release remains
 blocked pending the high severity items and dependency triage.
+
+## CL-D05-027B disposition
+
+| Finding | Severity | Applicability | Remediation | Verification | Residual risk | Release |
+| --- | --- | --- | --- | --- | --- | --- |
+| Provider URL trust | High | Six production adapters | [Pinned connections and bounded reads](provider-url-security.md) | 24 provider tests and live Earth Search window | PAL unavailable, signed and CDN paths need live acceptance and egress controls | Hold live rollout |
+| Pillow advisories | Critical | Image input | 13.0.0 retained | PyPI, container inventory, processor tests and OSV | Future advisories | Closed for matching IDs |
+| Logging and JWT | High priority | Server dependencies | Update three managed versions | Packaged JAR, Maven and OSV | Redeploy candidate | Closed in source for matching IDs |
+| Remaining advisories | High priority | JSON processing, internal API, model and tool packages | [Per-package review](dependency-advisory-disposition.md) | 115 advisory IDs across eight packages | Input parsing and resource exhaustion require further review | Block |
+| Execution retention | Medium | Long-lived processor | Existing concurrency cap | Source inspection | Completed results still need expiry | Limit deployment |
+| Accessibility | Medium | Authenticated navigation | Extend browser checks | 33 automated scans | Manual assistive technology checks pending | Partial |

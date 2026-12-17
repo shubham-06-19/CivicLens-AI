@@ -12,6 +12,7 @@ import urllib.request
 from datetime import date
 from pathlib import Path
 from typing import Any
+from app.core import provider as external
 from urllib.parse import urlsplit, urlunsplit
 
 import numpy as np
@@ -33,8 +34,8 @@ def _json_request(url: str, payload: dict[str, Any] | None = None, timeout: int 
         "Accept": "application/geo+json, application/json",
         **({"Content-Type": "application/json"} if body is not None else {}),
     })
-    with urllib.request.urlopen(request, timeout=timeout) as response:
-        return json.loads(response.read())
+    with external.fetch(request, external.PC if url.startswith(PLANETARY_COMPUTER + "/") else external.EARTH, timeout=timeout) as response:
+        return external.catalogue(response)
 
 
 def search(endpoint: str, collection: str, bbox: list[float], start_date: str,
@@ -74,15 +75,15 @@ def choose_sentinel(items: list[dict[str, Any]], target_date: str) -> dict[str, 
 
 def _sign_landsat(item: dict[str, Any]) -> tuple[dict[str, str], int]:
     request = urllib.request.Request(PC_SIGN, headers={"Accept": "application/json"})
-    with urllib.request.urlopen(request, timeout=30) as response:
+    with external.fetch(request, external.PC, timeout=30) as response:
         status = int(response.status)
-        doc = json.loads(response.read())
+        doc = external.catalogue(response)
     token = doc.get("token")
     if not token:
         raise RuntimeError("Planetary Computer signing response did not contain a token")
     signed: dict[str, str] = {}
     for key in LANDSAT_KEYS:
-        parts = urlsplit(item["assets"][key]["href"])
+        parts = external.destination(item["assets"][key]["href"], external.LANDSAT[:1])
         query = "&".join(p for p in (parts.query, token.lstrip("?")) if p)
         signed[key] = urlunsplit((parts.scheme, parts.netloc, parts.path, query, parts.fragment))
     return signed, status
@@ -109,11 +110,11 @@ def _window(ds: rasterio.io.DatasetReader, bbox: list[float]) -> Window:
     return Window(c0, r0, c1-c0, r1-r0)
 
 
-def _read_asset(href: str, bbox: list[float], destination: Path) -> dict[str, Any]:
+def _read_asset(href: str, bbox: list[float], destination: Path, hosts=external.SENTINEL) -> dict[str, Any]:
     try:
         with rasterio.Env(GDAL_DISABLE_READDIR_ON_OPEN="EMPTY_DIR",
                           CPL_VSIL_CURL_ALLOWED_EXTENSIONS=".tif,.tiff"):
-            with rasterio.open(href) as src:
+            with external.remote_raster(href, hosts) as src:
                 window = _window(src, bbox)
                 transform = window_transform(window, src.transform)
                 profile = src.profile.copy()
@@ -170,7 +171,7 @@ def acquire(output_dir: str | Path, bbox: list[float], start_date: str, end_date
         hrefs, signing_status = _asset_hrefs(landsat, planetary=False)
     thermal_info: dict[str, Any] = {}
     for key, filename in zip(LANDSAT_KEYS, ("surface-temperature-dn.tif", "qa-pixel.tif", "surface-temperature-uncertainty-dn.tif")):
-        thermal_info[key] = _read_asset(hrefs[key], bbox, thermal / filename)
+        thermal_info[key] = _read_asset(hrefs[key], bbox, thermal / filename, external.LANDSAT)
         band = landsat["assets"][key].get("raster:bands", [{}])[0]
         thermal_info[key]["product_scale"] = band.get("scale")
         thermal_info[key]["product_offset"] = band.get("offset")

@@ -3,9 +3,10 @@ import json
 import os
 import re
 from datetime import datetime, timezone
+from app.core import provider
 from urllib.error import HTTPError
 from urllib.parse import urlencode, urlparse
-from urllib.request import HTTPRedirectHandler, Request, build_opener
+from urllib.request import Request
 from shapely.geometry import Point, shape
 from app.core.errors import ProcessorError
 
@@ -18,18 +19,6 @@ def allowed(url):
     host = (p.hostname or "").lower()
     return p.scheme == "https" and not p.username and not p.password and any(
         host == s or host.endswith("." + s) for s in ("mapillary.com", "fbcdn.net", "fbsbx.com"))
-
-
-class NoRedirect(HTTPRedirectHandler):
-    def redirect_request(self, *args, **kwargs):
-        raise ValueError("Redirect not permitted")
-
-
-class ImageRedirect(HTTPRedirectHandler):
-    def redirect_request(self, req, fp, code, msg, headers, newurl):
-        if not allowed(newurl):
-            raise ValueError("Unapproved image redirect")
-        return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
 def read_limited(response, size):
@@ -47,7 +36,7 @@ def fetch(geometry, start, end, limit):
     query = urlencode({"bbox": ",".join(map(str, polygon.bounds)), "fields": FIELDS, "limit": min(100, limit * 4)})
     req = Request("https://graph.mapillary.com/images?" + query, headers={"Authorization": "OAuth " + token})
     try:
-        with build_opener(NoRedirect).open(req, timeout=30) as response:
+        with provider.fetch(req, provider.GRAPH, timeout=30) as response:
             body = json.loads(read_limited(response, 1024 * 1024))
         if body.get("error"):
             raise ValueError("Catalogue error")
@@ -64,7 +53,7 @@ def fetch(geometry, start, end, limit):
                 continue
             creator = record.get("creator") or {}
             name = str(creator.get("username") or creator.get("id") or "Mapillary contributor")[:150] if isinstance(creator, dict) else "Mapillary contributor"
-            with build_opener(ImageRedirect).open(Request(url), timeout=45) as response:
+            with provider.fetch(Request(url), provider.CDN, timeout=45, redirects=3) as response:
                 data = read_limited(response, MAX_IMAGE)
             selected.append(({"source_id": source_id, "captured_at": captured.isoformat(), "longitude": lon, "latitude": lat,
                               "provider": "Mapillary", "license": "CC BY-SA 4.0",

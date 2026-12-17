@@ -13,3 +13,5 @@ remain unresolved. Keep source imagery local. Rotate any credentials previously
 shared outside the local environment. No history was rewritten.
 
 Publication remains on hold for security findings and release review.
+
+Before release, revoke previously shared provider credentials at their issuers, update ignored local values, invalidate old sessions and verify replacements. Create a fresh local environment from the placeholder example and bootstrap unique secrets. Never ship development accounts, volumes, source imagery or model caches. The 027B ignore rules also cover uploads and private-uploads directories.

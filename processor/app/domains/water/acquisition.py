@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import math
+from app.core import provider
 import urllib.error
 import urllib.request
 import time
@@ -39,8 +40,8 @@ def search_catalogue(bbox: list[float], start_date: str, end_date: str,
                                      headers={"Content-Type": "application/json", "Accept": "application/geo+json"}, method="POST")
     for attempt in range(3):
         try:
-            with urllib.request.urlopen(request, timeout=30) as response:
-                data = json.loads(response.read())
+            with provider.fetch(request, provider.EARTH, timeout=30) as response:
+                data = provider.catalogue(response)
             break
         except urllib.error.HTTPError as exc:
             if attempt < 2 and (exc.code == 429 or exc.code >= 500):
@@ -103,7 +104,7 @@ def acquire_scene(feature: dict[str, Any], bbox: list[float], geometry: dict[str
         raise ValueError("Green asset reference is missing")
     with rasterio.Env(GDAL_DISABLE_READDIR_ON_OPEN="EMPTY_DIR", CPL_VSIL_CURL_ALLOWED_EXTENSIONS=".tif,.TIF",
                       GDAL_HTTP_MAX_RETRY="2", GDAL_HTTP_RETRY_DELAY="1"):
-        with rasterio.open(green_asset["href"]) as green_ds:
+        with provider.remote_raster(green_asset["href"]) as green_ds:
             window = _bounded_window(green_ds, bbox)
             green = green_ds.read(1, window=window, masked=False)
             green_valid = green_ds.read_masks(1, window=window)
@@ -113,7 +114,7 @@ def acquire_scene(feature: dict[str, Any], bbox: list[float], geometry: dict[str
             ref_transform, ref_crs = profile["transform"], profile["crs"]
         def align(name: str, resampling: Resampling) -> tuple[np.ndarray, np.ndarray, dict[str, Any]]:
             asset = assets[name]
-            with rasterio.open(asset["href"]) as source:
+            with provider.remote_raster(asset["href"]) as source:
                 src_window = _bounded_window(source, bbox)
                 values = source.read(1, window=src_window)
                 mask = source.read_masks(1, window=src_window)

@@ -123,3 +123,7 @@ report access. Domain scientific and production accuracy statuses remain unchang
 
 [Release audit](../../evidence/CL-D05-027.md) records security, privacy,
 accessibility and dependency checks. Public release acceptance remains open.
+
+### CL-D05-027B
+
+[Remediation evidence](../../evidence/CL-D05-027B.md) extends provider input validation, access isolation, dependency and accessibility checks. Release acceptance remains open. Domain science and accuracy claims are unchanged.

@@ -71,3 +71,7 @@ experiments/vision/output/benchmark/
 # Isolated model setup environment
 .venv-model-setup/
 *.tsbuildinfo
+
+# Private local uploads
+uploads/
+private-uploads/

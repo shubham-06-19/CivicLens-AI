@@ -57,7 +57,7 @@ def test_mapillary_bounded_search_keeps_token_off_image_requests(monkeypatch):
                        "thumb_1024_url":"https://images.fbcdn.net/test","creator":{"username":"test"}}]
                 return io.BytesIO(json.dumps({"data":rows}).encode())
             return io.BytesIO(picture())
-    monkeypatch.setattr(provider,"build_opener",lambda *args:Opener())
+    monkeypatch.setattr(provider.provider,"fetch",lambda req, hosts, timeout, **kw: Opener().open(req, timeout))
     geometry={"type":"Polygon","coordinates":[[[72.9,19.1],[72.92,19.1],[72.92,19.14],[72.9,19.14],[72.9,19.1]]]}
     records=provider.fetch(geometry,"2020-01-01","2021-12-31",1)
     assert len(records)==1 and records[0][0]["source_id"]=="123"

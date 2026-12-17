@@ -6,7 +6,8 @@ import math
 import os
 from datetime import date
 from pathlib import Path
-from urllib.request import Request, urlopen
+from app.core import provider
+from urllib.request import Request
 from urllib.parse import urlparse
 
 import numpy as np
@@ -28,8 +29,8 @@ def search(bbox, day, max_cloud=20):
                "datetime": f"{day}T00:00:00Z/{day}T23:59:59Z", "limit": 30}
     request = Request(STAC + "/search", data=json.dumps(payload).encode(),
                       headers={"Content-Type": "application/json"}, method="POST")
-    with urlopen(request, timeout=30) as response:
-        features = json.load(response).get("features", [])
+    with provider.fetch(request, provider.EARTH, timeout=30) as response:
+        features = provider.catalogue(response).get("features", [])
     return [f for f in features if f.get("properties", {}).get("eo:cloud_cover", 101) <= max_cloud
             and all(k in f.get("assets", {}) for k in BANDS)]
 
@@ -101,7 +102,7 @@ def acquire(feature, bbox, geometry, cache_dir=None):
             } or parsed.username or parsed.password:
                 raise ValueError("Unexpected Sentinel COG source")
             source = str(cache / (name + ".tif")) if cache and (cache / (name + ".tif")).is_file() else href
-            with rasterio.open(source) as ds:
+            with (rasterio.open(source) if source != href else provider.remote_raster(href)) as ds:
                 # The reference grid must cover the entire AOI. Other bands may
                 # have partial cached windows; reprojected masks mark missing edges invalid.
                 win = _window(ds, bbox, require_full=profile is None)

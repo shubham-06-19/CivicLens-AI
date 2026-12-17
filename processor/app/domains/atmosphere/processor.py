@@ -7,8 +7,9 @@ import re
 import tempfile
 from datetime import date, datetime, time, timezone
 from pathlib import Path
+from app.core import provider
 from urllib.error import HTTPError
-from urllib.request import Request, urlopen
+from urllib.request import Request
 
 from app.core.errors import ProcessorError
 from .aot import read_granule
@@ -67,8 +68,8 @@ def _search(day: date, bbox: tuple[float, float, float, float]) -> dict:
     request = Request(SEARCH, data=body, headers={"Content-Type": "application/json",
         "Accept": "application/geo+json", "User-Agent": "CivicLens-Atmosphere/0.1"})
     try:
-        with urlopen(request, timeout=45) as response:
-            features = json.load(response).get("features", [])
+        with provider.fetch(request, provider.PAL, timeout=45) as response:
+            features = provider.catalogue(response).get("features", [])
     except HTTPError as exc:
         raise ProcessorError("ATMOSPHERE_CATALOGUE_UNAVAILABLE",
                              "Atmospheric catalogue returned HTTP {}".format(exc.code), True) from None
@@ -89,7 +90,7 @@ def _download(item: dict, path: Path) -> tuple[int, str]:
     digest = hashlib.sha256()
     count = 0
     try:
-        with urlopen(request, timeout=90) as response, path.open("wb") as out:
+        with provider.fetch(request, provider.PAL, timeout=90, redirects=2) as response, path.open("wb") as out:
             if response.status != 200:
                 raise ProcessorError("ATMOSPHERE_DOWNLOAD_FAILED", "Atmospheric product download failed", True)
             while True:

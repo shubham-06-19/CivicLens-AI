@@ -20,3 +20,5 @@ dependency:list failed to resolve plugin dependencies, so the packaged JAR
 inventory was used. Container tags are mutable and image scanning remains
 outstanding. Model manifests pin local weights and licenses. Dataset terms
 and attribution must be checked before redistribution.
+
+See the [027B disposition](dependency-advisory-disposition.md) for the targeted rescan and candidate Java versions.

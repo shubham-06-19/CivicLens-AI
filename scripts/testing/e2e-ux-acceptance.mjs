@@ -60,7 +60,15 @@ try {
       await waitFor(()=>evaluate("location.pathname==="+JSON.stringify(route)+" && !!document.querySelector('main h1') && [...document.querySelectorAll('button')].some(b=>b.textContent.trim()==='Sign out')"),'route '+route);
       await sleep(350);
       const result=await evaluate("(()=>{const w=innerWidth;return {width:w,scroll:document.documentElement.scrollWidth,heading:!!document.querySelector('main h1'),unlabelled:[...document.querySelectorAll('main input,main select,main textarea')].filter(e=>e.offsetParent&&!e.labels?.length&&!e.getAttribute('aria-label')&&!e.getAttribute('aria-labelledby')).length,overflow:[...document.querySelectorAll('body *')].filter(e=>{const r=e.getBoundingClientRect();return r.width&&r.right>w+1&&getComputedStyle(e).position!=='absolute'}).slice(0,5).map(e=>e.tagName+'.'+String(e.className).slice(0,70))}})()");
-      if(result.scroll>width||!result.heading)failures++;
+      if(result.scroll>width||!result.heading||result.unlabelled)failures++;
+      if(process.env.AXE_PATH){
+        await evaluate(await readFile(process.env.AXE_PATH,'utf8'));
+        const violations=await evaluate(`axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}}).then(r=>r.violations.map(v=>[v.id,v.impact,v.nodes.length,v.nodes[0].target]))`);
+        if(!Array.isArray(violations))throw new Error('Accessibility checker unavailable');
+        console.log(JSON.stringify({route,width,violations}));
+        if(violations.some(v=>['serious','critical'].includes(v[1])))failures++;
+        continue;
+      }
       console.log(JSON.stringify({route,width,...result}));
       if(width===1440&&route==='/' || width===390&&route==='/heat'){
         await evaluate("{const style=document.createElement('style');style.textContent='.top-actions,.crumb {visibility:hidden!important}';document.head.appendChild(style)} true");

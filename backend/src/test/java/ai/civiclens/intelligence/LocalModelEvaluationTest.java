@@ -54,6 +54,10 @@ class LocalModelEvaluationTest {
         var orderer = new OllamaClaimOrderer(json, true,
             System.getenv().getOrDefault("CIVICLENS_LLM_EVAL_URL", "http://127.0.0.1:11434"),
             "qwen2.5:1.5b-civiclens", "6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e");
+        String token = System.getenv("CIVICLENS_LLM_EVAL_TOKEN");
+        if (token != null && !token.isBlank()) {
+            org.springframework.test.util.ReflectionTestUtils.setField(orderer, "serviceToken", token);
+        }
         var service = new IntelligenceService(repo, orderer, engine);
         List<String> questions = new ArrayList<>();
         for (var f : fixtures) questions.add("Summarize " + f.domain());

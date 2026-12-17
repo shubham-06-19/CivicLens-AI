@@ -15,7 +15,7 @@ def response(payload):
     class FakeResponse:
         def __enter__(self): return self
         def __exit__(self,*args): return None
-        def read(self): return json.dumps(payload).encode()
+        def read(self, limit): return json.dumps(payload).encode()
     return FakeResponse()
 
 
@@ -23,7 +23,7 @@ def test_catalogue_search_filters_cloud_and_requires_all_bands():
     valid={"id":"S2-real-format","properties":{"datetime":"2025-03-12T00:00:00Z","eo:cloud_cover":2},
            "assets":{"green":{"href":"g"},"nir":{"href":"n"},"scl":{"href":"s"}}}
     cloudy={**valid,"id":"cloudy","properties":{"datetime":"2025-03-13T00:00:00Z","eo:cloud_cover":50}}
-    with patch('app.domains.water.acquisition.urllib.request.urlopen',return_value=response({"features":[cloudy,valid]})):
+    with patch('app.domains.water.acquisition.provider.fetch',return_value=response({"features":[cloudy,valid]})):
         found=search_catalogue([72.895,19.115,72.925,19.14],'2025-03-01','2025-03-31',20)
     assert [scene['id'] for scene in found]==['S2-real-format']
     assert set(found[0]['_water_assets'])=={'green','nir','scl'}
@@ -36,7 +36,7 @@ def test_catalogue_input_validation(bbox):
 
 
 def test_catalogue_network_failure_is_sanitized_and_retryable():
-    with patch('app.domains.water.acquisition.urllib.request.urlopen',side_effect=TimeoutError()):
+    with patch('app.domains.water.acquisition.provider.fetch',side_effect=TimeoutError()):
         with pytest.raises(ProcessorError) as error:
             search_catalogue([72.895,19.115,72.925,19.14],'2025-03-01','2025-03-31')
     assert error.value.code=='CATALOGUE_UNAVAILABLE'
@@ -57,7 +57,8 @@ def test_crop_reads_only_aoi_window_and_aligns_scl(tmp_path):
        "nir":{"href":str(paths['nir']),'raster:bands':[{'scale':.0001,'offset':-.1}]},
        "scl":{"href":str(paths['scl']),'raster:bands':[{}]}}}
     geometry={"type":"Polygon","coordinates":[[[bbox[0],bbox[1]],[bbox[2],bbox[1]],[bbox[2],bbox[3]],[bbox[0],bbox[3]],[bbox[0],bbox[1]]]]}
-    acquired=acquire_scene(feature,bbox,geometry)
+    with patch("app.domains.water.acquisition.provider.remote_raster", side_effect=rasterio.open):
+        acquired=acquire_scene(feature,bbox,geometry)
     assert acquired['green'].shape==acquired['nir'].shape==acquired['scl'].shape
     assert acquired['profile']['width'] < width
     assert acquired['green_mask'].sum()>0

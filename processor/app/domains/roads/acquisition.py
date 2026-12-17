@@ -8,9 +8,10 @@ import os
 import re
 from datetime import datetime, timezone
 from pathlib import Path
+from app.core import provider
 from urllib.error import HTTPError
 from urllib.parse import urlencode, urlparse
-from urllib.request import HTTPRedirectHandler, Request, build_opener
+from urllib.request import Request
 
 from PIL import Image
 from shapely.geometry import Point, shape
@@ -41,13 +42,6 @@ def _cdn_url(url):
     return (parsed.scheme == "https" and not parsed.username and not parsed.password
             and any(host == suffix or host.endswith("." + suffix)
                     for suffix in ("mapillary.com", "fbcdn.net", "fbsbx.com")))
-
-
-class _CdnRedirect(HTTPRedirectHandler):
-    def redirect_request(self, req, fp, code, msg, headers, newurl):
-        if not _cdn_url(newurl):
-            raise ValueError("Unapproved image redirect")
-        return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
 def _read_limited(response, limit):
@@ -140,10 +134,7 @@ def fetch_mapillary(geometry: dict, start: str, end: str, limit: int):
     request = Request(API + "?" + query, headers={"Authorization": "OAuth " + token})
     try:
         # Never forward OAuth to an image host or redirect target.
-        class NoRedirect(HTTPRedirectHandler):
-            def redirect_request(self, *args, **kwargs):
-                raise ValueError("Catalogue redirects are not allowed")
-        with build_opener(NoRedirect).open(request, timeout=30) as response:
+        with provider.fetch(request, provider.GRAPH, timeout=30) as response:
             body = json.loads(_read_limited(response, MAX_RESPONSE_BYTES))
         if body.get("error"):
             raise ValueError("Catalogue error")
@@ -167,7 +158,7 @@ def fetch_mapillary(geometry: dict, start: str, end: str, limit: int):
                     "contributor_username": creator.get("username") if isinstance(creator, dict) else None}
             if not _eligible(item, polygon, start, end):
                 continue
-            with build_opener(_CdnRedirect).open(Request(url), timeout=45) as response:
+            with provider.fetch(Request(url), provider.CDN, timeout=45, redirects=3) as response:
                 data = _read_limited(response, MAX_IMAGE_BYTES)
             selected.append((_entry(item, data), data))
             seen.add(image_id)
