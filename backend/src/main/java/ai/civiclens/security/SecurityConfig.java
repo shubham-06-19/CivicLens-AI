@@ -20,7 +20,9 @@ import java.util.stream.Collectors;
 public class SecurityConfig {
     @Bean
     SecurityFilterChain api(HttpSecurity http, Converter<Jwt, org.springframework.security.authentication.AbstractAuthenticationToken> authenticationConverter) throws Exception {
-        return http.csrf(csrf -> csrf.disable())
+        return http.sessionManagement(session -> session.sessionCreationPolicy(
+                org.springframework.security.config.http.SessionCreationPolicy.STATELESS))
+                .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth.requestMatchers("/actuator/health/**","/internal/v1/**").permitAll().anyRequest().authenticated())
                 .oauth2ResourceServer(oauth -> oauth.jwt(jwt -> jwt.jwtAuthenticationConverter(authenticationConverter))).build();
     }

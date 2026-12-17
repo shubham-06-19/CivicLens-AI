@@ -118,3 +118,8 @@ independent scientific validation and operational forecasting remain unverified.
 [Local runtime evidence](../../evidence/CL-D04-026.md) covers authenticated
 navigation, responsive layouts, saved results, cached submissions and grounded
 report access. Domain scientific and production accuracy statuses remain unchanged.
+
+### CL-D05-027
+
+[Release audit](../../evidence/CL-D05-027.md) records security, privacy,
+accessibility and dependency checks. Public release acceptance remains open.

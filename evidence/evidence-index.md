@@ -60,3 +60,7 @@ design system, wireframes, ownership plan and proposed browser acceptance checks
 [Unified UX runtime acceptance](CL-D04-026.md) records authenticated responsive
 routes, saved results, cached jobs and report checks. A full accessibility audit
 remains pending.
+
+### CL-D05-027
+
+[Release audit](CL-D05-027.md) records checks, fixes and outstanding risks.

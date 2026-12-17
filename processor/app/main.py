@@ -120,4 +120,4 @@ async def get_execution(execution_id: str, authorization: str | None=Header(defa
     return results[execution_id]
 
 @app.exception_handler(ProcessorError)
-async def processor_error(_, exc): return JSONResponse(422,{"type":"about:blank","title":"Processing request failed","status":422,"code":exc.code,"correlationId":"unknown","retryable":exc.retryable})
+async def processor_error(_, exc): return JSONResponse(status_code=422,content={"type":"about:blank","title":"Processing request failed","status":422,"code":exc.code,"correlationId":"unknown","retryable":exc.retryable})
