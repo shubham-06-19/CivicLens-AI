@@ -80,3 +80,5 @@ remains pending.
 - [CL-D06-030B](CL-D06-030B.md) — independent evidence quality review and standalone reading copy.
 
 - [CL-D06-031A](CL-D06-031A.md) — government-focused presentation and visual verification.
+
+- [CL-D06-031A-R1](CL-D06-031A-R1.md) — authenticated presentation captures, provenance and visual review.

@@ -38,3 +38,4 @@ date,task_id,provider,model,purpose,artifact_or_output,notes
 2026-12-18,CL-D06-030A,OpenAI,Codex GPT-6,Consolidate evidence and render report,evidence/CL-D06-030A.md,Exact revision and reasoning effort unavailable
 2026-12-19,CL-D06-030B,OpenAI,Codex,Review evidence and render standalone reading copy,evidence/CL-D06-030B.md,Exact model revision and reasoning effort unavailable
 2026-12-19,CL-D06-031A,OpenAI,Codex,Author and verify government presentation,evidence/CL-D06-031A.md,Exact model revision and reasoning effort unavailable
+2026-12-19,CL-D06-031A-R1,OpenAI,Codex,Enhance government presentation with authenticated screenshots,evidence/CL-D06-031A-R1.md,Exact model revision and reasoning effort unavailable
