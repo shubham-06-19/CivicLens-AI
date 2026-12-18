@@ -33,3 +33,4 @@ date,task_id,provider,model,purpose,artifact_or_output,notes
 2026-12-17,CL-D05-027C,Google,google/owlvit-base-patch32@cbc355fb364588351c5d51c7f74465e8e7ec6f72,Offline suggestion regression,evidence/CL-D05-027C.md,Two abstentions
 2026-12-17,CL-D05-028,OpenAI,gpt-6.3-astra,Local performance reliability and acceptance verification,evidence/CL-D05-028.md,Reasoning effort unavailable
 2026-12-17,CL-D05-028,Qwen,Qwen2.5-1.5B-Instruct Q4_K_M,Authenticated claim ordering and isolated opt-in evaluation,evidence/CL-D05-028.md,Three timed API queries plus browser question and ten evaluation fixtures
+2026-12-18,CL-D06-029A-01-R1,OpenAI,Codex (exact model unavailable),Implement and verify resumable real-observation demo loader,evidence/CL-D06-029A.md,Reasoning effort unavailable; application Q&A was deterministic

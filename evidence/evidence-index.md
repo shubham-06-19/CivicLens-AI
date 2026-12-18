@@ -70,3 +70,5 @@ remains pending.
 - [CL-D05-027C bounded release closure](CL-D05-027C.md) — verified local profile and deployment limits.
 
 - [CL-D05-028 local feature freeze](CL-D05-028.md) — ten-domain acceptance, reliability, timing and clean installation handoff.
+
+- [CL-D06-029A release preparation](CL-D06-029A.md) — release preparation; CL-D06-029A-01-R1 real-photo loader and repeat-run demonstration verified; broader packaging remains separate.
