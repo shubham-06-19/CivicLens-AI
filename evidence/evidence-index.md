@@ -74,3 +74,5 @@ remains pending.
 - [CL-D06-029A release preparation](CL-D06-029A.md) — release preparation; CL-D06-029A-01-R1 real-photo loader and repeat-run demonstration verified; evaluator packaging and source-archive verification recorded; independent install remains CL-D06-029B.
 
 - [CL-D06-029B](CL-D06-029B.md) — independent source extraction, fresh installation and demo acceptance.
+
+- [CL-D06-030A](CL-D06-030A.md) — consolidated Codex evidence pack and validation.
