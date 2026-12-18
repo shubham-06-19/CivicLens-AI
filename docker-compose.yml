@@ -19,14 +19,14 @@ services:
 
   keycloak:
     image: quay.io/keycloak/keycloak:26.3.3
-    command: ["start-dev", "--import-realm", "--http-port=8080", "--hostname=http://localhost:8180", "--hostname-strict=false"]
+    command: ["start-dev", "--import-realm", "--http-port=8080", "--hostname=http://localhost:${CIVICLENS_OIDC_PORT:-8180}", "--hostname-strict=false"]
     environment:
       KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN_USERNAME:-admin}
       KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?Run scripts/setup/bootstrap-local.sh first}
       KC_HEALTH_ENABLED: "true"
       KC_METRICS_ENABLED: "true"
     ports:
-      - "127.0.0.1:8180:8080"
+      - "127.0.0.1:${CIVICLENS_OIDC_PORT:-8180}:8080"
     volumes:
       - ./infrastructure/docker/keycloak/realm:/opt/keycloak/data/import:ro
     healthcheck:
@@ -65,7 +65,7 @@ services:
       target: release
     environment:
       ARTIFACT_ROOT: /var/lib/civiclens/artifacts
-      OIDC_ISSUER: http://localhost:8180/realms/civiclens
+      OIDC_ISSUER: http://localhost:${CIVICLENS_OIDC_PORT:-8180}/realms/civiclens
       PROCESSOR_TOKEN_INTROSPECTION_URL: http://keycloak:8080/realms/civiclens/protocol/openid-connect/token/introspect
       PROCESSOR_CLIENT_ID: civiclens-backend
       PROCESSOR_CLIENT_SECRET: ${PROCESSOR_CLIENT_SECRET:?Run scripts/setup/bootstrap-local.sh first}
@@ -112,7 +112,7 @@ services:
       DATABASE_URL: jdbc:postgresql://database:5432/civiclens
       DATABASE_USER: civiclens
       DATABASE_PASSWORD: ${DATABASE_PASSWORD:?Run scripts/setup/bootstrap-local.sh first}
-      OIDC_ISSUER_URI: http://localhost:8180/realms/civiclens
+      OIDC_ISSUER_URI: http://localhost:${CIVICLENS_OIDC_PORT:-8180}/realms/civiclens
       OIDC_JWK_SET_URI: http://keycloak:8080/realms/civiclens/protocol/openid-connect/certs
       OIDC_AUDIENCE: civiclens-api
       OIDC_PRINCIPAL_CLAIM: civiclens_subject
@@ -153,7 +153,7 @@ services:
       DATABASE_URL: jdbc:postgresql://database:5432/civiclens
       DATABASE_USER: civiclens
       DATABASE_PASSWORD: ${DATABASE_PASSWORD:?Run scripts/setup/bootstrap-local.sh first}
-      OIDC_ISSUER_URI: http://localhost:8180/realms/civiclens
+      OIDC_ISSUER_URI: http://localhost:${CIVICLENS_OIDC_PORT:-8180}/realms/civiclens
       OIDC_JWK_SET_URI: http://keycloak:8080/realms/civiclens/protocol/openid-connect/certs
       OIDC_AUDIENCE: civiclens-api
       OIDC_PRINCIPAL_CLAIM: civiclens_subject
@@ -169,10 +169,10 @@ services:
       dockerfile: frontend/Dockerfile
       args:
         VITE_API_BASE_URL: ""
-        VITE_OIDC_ISSUER: http://localhost:8180/realms/civiclens
+        VITE_OIDC_ISSUER: http://localhost:${CIVICLENS_OIDC_PORT:-8180}/realms/civiclens
         VITE_OIDC_CLIENT_ID: civiclens-frontend
     ports:
-      - "127.0.0.1:5173:5173"
+      - "127.0.0.1:${CIVICLENS_APP_PORT:-5173}:5173"
     depends_on:
       backend: {condition: service_healthy}
     healthcheck:

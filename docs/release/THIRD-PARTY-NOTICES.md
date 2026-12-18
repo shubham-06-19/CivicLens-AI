@@ -1,0 +1,12 @@
+# Third-party sources and notices
+
+This source package does not grant a project-code license. Owner selection is pending. Dependencies, datasets, models and generated derivatives retain their own terms; this inventory is not a replacement for upstream license texts or legal clearance.
+
+- **Demonstration photographs:** Saral Shots, *Empty class room.jpg*, CC0 1.0; Anushtha Raghuwanshi, *INDIAN FOOD.jpg*, CC BY-SA 4.0; Radhika41, *Indian homemade thali.jpg*, CC BY-SA 4.0. [Source URLs, transformations and hashes](DEMO-DATA.md). Downloaded only; not bundled. Preserve attribution and share-alike requirements when distributing adaptations.
+- **Optional Qwen:** Qwen2.5-1.5B-Instruct GGUF, pinned revision and SHA-256 in [INSTALLATION](INSTALLATION.md#optional-local-qwen); existing model records identify Apache-2.0. Weights are not bundled. Preserve upstream notices if separately redistributing.
+- **Excluded visual models:** DINOv2 and OWL-ViT provenance is in [model manifests](../../models/manifests/) and visual feasibility records. No weights are bundled, and the security-restricted visual overlay is not part of the default release.
+- **Satellite/street data:** [Dataset manifests](../../datasets/manifests/) and experiment source manifests identify provider-specific terms. EOS-04/Bhoonidhi, atmospheric source files, Mapillary photographs, GFM and private uploads are not bundled. Do not infer redistribution permission from technical access.
+- **Software dependencies:** Java/Spring/Maven, Python/FastAPI/geospatial libraries, React/TypeScript/MapLibre, PostgreSQL/PostGIS, Keycloak, nginx and container base images retain upstream terms. Dependency specifications, lockfiles and [the recorded runtime inventory](../security/runtime-dependency-inventory.md) identify the actual components. Builds fetch upstream packages/images; no third-party weights or imagery are embedded in this source archive.
+- **Screenshots:** The two retained CivicLens UI captures show empty states, no third-party basemap, source photograph, personal record or credential. They are presentation examples of this application, not evidence of a measured environmental result.
+
+Before external distribution, the owner must select the project license, complete the dependency/container notice review for the actual distribution format, and review history/credentials. No public publication is authorized by this document.

@@ -20,6 +20,8 @@ Review [release security](../security/release-security-disposition.md) first.
 
 ## Prepare local files
 
+For the evaluator release, use the [Qwen-only instructions](../release/INSTALLATION.md#optional-local-qwen). The historical all-model procedure below also downloads excluded visual weights; it is not the default release path.
+
 Run the existing `scripts/setup/bootstrap-local.sh` if the base local
 configuration has not been created. Run `scripts/setup/bootstrap-intelligence.sh`
 to append a random service token to the ignored `.env`. Existing values are

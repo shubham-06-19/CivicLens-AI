@@ -1,97 +1,124 @@
 # CivicLens AI
 
-CivicLens AI is an open-source hackathon project with a submission deadline of December 22, 2026. The repository contains an integrated application foundation and validated feasibility PoCs. Domain algorithms and production domain acceptance remain outstanding.
+**Civic evidence people can inspect, question and act on.**
 
-## Repository hierarchy and responsibilities
+Civic decisions often depend on scattered satellite observations, photographs and reports. CivicLens brings those sources into one map-first workspace, with traceable findings, explicit uncertainty and authorized human review. Citizens can understand local observations; municipal officers can compare evidence; school administrators can review meals and facilities; analysts can ask grounded questions across domains.
 
-```text
-backend/                  Java API and service modules, grouped by shared concern and civic domain
-  application/            Application orchestration
-  common/                 Shared backend types and utilities
-  acquisition/            Data source adapters
-  evidence/               Evidence metadata and provenance
-  geospatial/             Spatial services and operations
-  jobs/                   Background job boundaries
-  security/               Authentication and authorization boundaries
-  reporting/              Report assembly and delivery
-  domains/                Domain-specific backend modules (roads, flood, water, heat, nutrition,
-                          sanitation, education, development, intelligence)
-processor/                Python data and AI processing service
-  app/core/               Processor configuration and shared core
-  app/acquisition/        Satellite and street imagery acquisition adapters
-  app/geospatial/         Geospatial processing
-  app/vision/             Computer vision workflows
-  app/inference/          Model runtime integration boundary
-  app/preprocessing/      Input normalization and preparation
-  app/domains/            Domain processing (roads, flood, water, heat, nutrition, sanitation,
-                          education, development)
-  tests/                  Processor unit, integration, and regression test locations
-frontend/                 Web client
-  public/                 Static assets
-  src/components/         Shared UI components
-  src/layouts/            Page layouts
-  src/pages/              Top-level pages
-  src/features/           Civic domain and overview features
-  src/maps/               Mapping components and utilities
-  src/hooks/              Shared frontend hooks
-  src/services/           API and service clients
-  src/types/              Shared TypeScript types
-  src/utils/              Frontend utilities
-  src/styles/             Global and shared styles
-  tests/                  Frontend tests
-database/                 Database assets: migrations and seeds
-infrastructure/           Runtime/deployment assets: Docker, monitoring, deployment
-datasets/                 Local datasets are ignored; manifests and approved fixtures are trackable
-  manifests/               Dataset source, license, and provenance manifests
-  fixtures/                Small approved test fixtures
-models/                    Model weights are ignored; manifests remain trackable
-  manifests/               Model metadata, licensing, and retrieval notes
-experiments/               Feasibility experiments for satellite, street imagery, vision, and LLMs
-benchmarks/                Satellite, computer vision, LLM, and performance benchmarks
-scripts/                   Setup, data, testing, and deployment scripts
-tests/                     Cross-component integration, end-to-end, security, and performance tests
-docs/                      Requirements, architecture, ADRs, API, feasibility, algorithms, planning,
-                           security, reviews, deployment, and user guide
-evidence/                  Discovery through deployment task records and supporting evidence
-.github/                   GitHub workflows and issue templates
+Built for the 22 December 2026 hackathon. Ten domains are integrated in an authenticated **local evaluation application**. This is not an operational public-warning service or a deployed municipal system. Project licensing is awaiting owner approval.
+
+[Quickstart](docs/release/QUICKSTART.md) · [Demo guide](docs/release/DEMO-GUIDE.md) · [Evidence](evidence/evidence-index.md) · [Limitations](docs/security/release-security-disposition.md)
+
+## A civic workspace, not a model console
+
+Select an area, choose observations, run a background analysis, inspect the results and their sources, then download an authorized report. Photographic workflows preserve human review; Ask CivicLens cites stored evidence and abstains when it cannot support a conclusion.
+
+![CivicLens desktop Explore workspace](docs/ux/screenshots/explore-desktop.png)
+
+*Actual desktop interface in an empty state. No observations or metrics are fabricated; the coordinate canvas explicitly indicates that no basemap is configured.*
+
+<img src="docs/ux/screenshots/heat-mobile.png" width="320" alt="CivicLens mobile Heat workflow with exploratory-only label and no selected area">
+
+*Actual mobile Heat interface. Its cached-data description is a workflow prerequisite, not a promise that satellite data ships with the release. Both retained screenshots were inspected for disclosure; neither contains credentials, personal records or licensed source imagery.*
+
+## Ten intelligence domains
+
+| Domain | What users can do | Interpretation boundary |
+| --- | --- | --- |
+| Water | Compare observed water extent with valid-coverage accounting | Exploratory segmentation; not automatically lake-specific |
+| Flood | Inspect SAR change candidates and geometry/coverage diagnostics | Potential inundation, not confirmed flood extent or forecasting |
+| Heat | Compare surface temperature and vegetation context | Surface temperature is not air temperature or health risk |
+| Atmosphere | Inspect satellite atmospheric columns and aerosol observations | Aerosol optical thickness is not surface PM or AQI; sparse support limits trends |
+| Roads | Review attributed street photographs, annotations and evidence | Automatic pothole/defect classification is not validated |
+| Nutrition | Inspect meal photos, exact duplicates, declared-menu context and reviews | No validated food recognition, nutrition estimate or proof of consumption |
+| Sanitation | Review authorized images and visible-condition candidates | No validated automatic waste detection |
+| Education | Review privacy-approved facility photographs and inspections | No automated structural safety or compliance certification |
+| Development | Review historical observations and declared milestones | Spectral change is not proof of construction progress |
+| AI Intelligence | Ask questions grounded in authorized findings, with citations and reports | Abstention and deterministic numerical claims remain authoritative |
+
+## Run the real-photograph demonstration
+
+Prerequisites: Docker with Compose v2+, Python 3.9+ and a trusted local machine. Initial builds need internet access. ARM64 requires AMD64 emulation for PostGIS; other supported services run natively. No paid API, provider credential, GPU or model weights are required for the base demonstration.
+
+```sh
+./scripts/release/setup.sh
+./scripts/release/start.sh
+./scripts/release/load-demo.sh --download-inputs
+./scripts/release/verify.sh
 ```
 
-Empty leaf directories contain `.gitkeep` placeholders until real project artifacts are added.
+Open [CivicLens on localhost](http://localhost:5173). Read `DEV_ANALYST_USERNAME` and `DEV_ANALYST_PASSWORD` privately from the generated `.env`; never upload that file. The loader creates a separate scoped reviewer, whose login is in ignored `outputs/demo/state.reviewer.env`. Keep these local credentials private.
 
-## Runtime baseline
+1. Sign in as the analyst and open **School meals**. Inspect the demonstration institution, two real public food photographs and the intentional third duplicate.
+2. Review the declared menu and explicitly deferred menu comparison. The menu and service date are illustrative, not observed meal-service facts.
+3. Open **School facilities**. Inspect the licensed empty classroom, independent privacy approval and uncertain inspection with no invented defects.
+4. Open **Ask CivicLens**. Inspect the saved “Summarize nutrition and education” answer, follow its two citations and download the authorized report. “Predict flood risk” demonstrates abstention.
+5. Rerun the loader with the same state to verify that records and reviews are reused.
 
-- Backend: Java 25 and Maven.
-- Processor: Python 3.12.9 in its container.
-- Frontend: Node.js 24 in its container.
-- PostgreSQL 17 with PostGIS 3.5. The local PostGIS container uses `linux/amd64` emulation on ARM64; other supported containers run natively.
-- Processing and visual inference are CPU-only; paid APIs and GPUs are not required.
+Reviews are labeled **SCRIPTED DEMONSTRATION REVIEW**. A distinct reviewer account exercises the authorization and persistence workflow; this is not a new independent human assessment. The registered location is illustrative, not verified photograph geolocation. [Inputs and licenses](docs/release/DEMO-DATA.md).
 
-These are integration task runtime targets. See the deployment architecture and task evidence for executed checks.
+```sh
+./scripts/release/stop.sh
+```
 
-## Getting started
+Shutdown stops containers without deleting identity state, database records or artifacts. See [installation](docs/release/INSTALLATION.md) for custom ports and [troubleshooting](docs/release/TROUBLESHOOTING.md) for recovery. Independent clean-install acceptance is the next CL-D06-029B gate; bounded checks against an existing isolated installation do not replace it.
 
-For a local stack, run `scripts/setup/bootstrap-local.sh`, then `docker compose up --build -d`. Run `docker compose --profile test run --build --rm backend-integration-tests` for real PostGIS tests and `python3 scripts/testing/e2e-diagnostic.py` for the end-to-end path. The local Keycloak realm uses browser authorization-code/PKCE; the CLI harness uses a separate local-only test client. Stop with `docker compose down`; retain or remove persistent volumes explicitly with Docker Compose options. Operational notes are in [`docs/architecture/deployment-and-data-flow.md`](docs/architecture/deployment-and-data-flow.md). `.env` is ignored; bootstrap preserves existing provider credentials and appends generated local secrets only when missing. Read [`AGENTS.md`](AGENTS.md) before contributing.
+## Architecture
 
-Local browser sign-in returns through `/auth/callback` on `http://localhost:5173` or `http://127.0.0.1:5173`. Keycloak bootstrap reconciles the existing frontend client as well as the imported realm. To use a different origin, set `FRONTEND_PUBLIC_ORIGINS` to a comma-separated list of explicit origins (HTTPS outside loopback), configure the frontend's OIDC issuer as appropriate, and rerun `docker compose up --force-recreate keycloak-bootstrap`. Do not use wildcard origins. After startup, `python3 scripts/testing/e2e-batch1.py` runs real domain jobs; it can reuse completed jobs with `--reuse-job DOMAIN:JOB:AREA`.
+```mermaid
+flowchart LR
+  User[Browser: React / TypeScript / MapLibre] -->|OIDC + PKCE| Identity[Local Keycloak]
+  User -->|Same-origin authorized API| Java[Java 25 / Spring Boot]
+  Java -->|Jobs, findings, evidence, audit| DB[(PostgreSQL 17 / PostGIS 3.5)]
+  Java -->|Private authenticated execution| Python[Python 3.12 processors]
+  Java --> Store[(Private artifacts)]
+  Python --> Store
+  Java -. Optional grounded claim ordering .-> Qwen[Private CPU Qwen runtime]
+```
 
-The local release uses supervised review with visual inference disabled.
-[Optional model setup](docs/deployment/intelligence-models.md) separates Qwen
-from the experimental visual profile. Bootstrap creates the empty Roads
-directory. Cached analysis requires authorized inputs under
-`experiments/vision/output/roads`. These directories contain local
-assets and must remain outside Git. Bootstrap generates the local Nutrition
-submission-signing key without replacing existing secrets. The optional
-`MAPILLARY_ACCESS_TOKEN` enables live Roads catalogue access; cached workflows
-do not require it. Run `python3 scripts/testing/e2e-batch2.py` against the
-running stack to exercise attributed food and road samples, review, artifact
-integrity and grounded queries. The harness creates local records and
-temporarily grants the local analyst reviewer access, revoking it afterward.
-Use the documented local setup only in a trusted development environment.
+Spring Boot owns authorization, durable jobs and transactional result persistence. Python owns computation. PostgreSQL/PostGIS and Flyway provide spatial storage and migrations. React/TypeScript and MapLibre provide the interface; Maven and Node 24 build the application. Docker Compose runs services locally. GitHub Actions provides repository verification. Database and processor endpoints are not published to the host.
 
-## Evidence and governance
+## Base deployment and optional inference
 
-Record commands and observed outcomes in `evidence/` using the task record template. Link task records from the evidence index. Record genuine model usage in the CSV ledger; do not invent model names or results.
+The base release supports quality checks, hashing, supervised reviews and deterministic evidence-grounded answers. Torch/Transformers, DINOv2 similarity and OWL visual suggestions are excluded from the default serving image. The experimental visual overlay remains security-restricted and is **not an evaluator prerequisite**.
 
-## License
+Optional **Qwen2.5-1.5B-Instruct Q4_K_M** runs through the validated CPU llama-cpp bridge, behind an authenticated private API. It orders approved claims; it does not supply unchecked numerical facts. Unavailable or invalid inference falls back to deterministic answers. Follow [Qwen-only setup](docs/release/INSTALLATION.md#optional-local-qwen); do not run the all-model downloader for the base release.
 
-License selection is pending project owner approval. No license is implied by this repository scaffold.
+## Verified engineering evidence
+
+These are recorded outcomes, not newly repeated or additive benchmark runs:
+
+- **Ten integrated domains**, **12 database migrations** and **281 final application regression tests**: 81 backend, 123 processor and 77 frontend; zero failures and zero skips. [Final acceptance](evidence/CL-D05-028.md).
+- **33 authenticated route/viewport checks** and **60 original artifact integrity checks** in that acceptance. They are not additional unit tests.
+- **12 additional focused demo-loader tests**, **four fresh reproducible processing jobs**, and **14 demonstration artifact retrieval paths** verified with checksum, size and cross-user denial checks. Repeat runs retained identical counts. [Demo evidence](evidence/CL-D06-029A.md).
+- **2.75 GiB combined peak sampled memory** in the documented local benchmark with private Qwen and no visual overlay. This is a maximum among ten samples, not a continuous peak, minimum system requirement or capacity guarantee. [Benchmark configuration](docs/testing/performance-benchmark.md).
+
+## Limits, security and privacy
+
+Satellite analyses retain source dates, spatial support, valid coverage and uncertainty. Flood independent accuracy validation is NOT_EXECUTED; exploratory products are not operational warnings. Heat does not estimate individual exposure. Small atmospheric comparisons must not support reliable trend claims. Image similarity and uncalibrated suggestions do not establish class identity or defects.
+
+Use this release on a trusted host with loopback-only ports. OIDC/PKCE, roles, owner-scoped evidence, private artifacts and independent Education privacy approval remain enforced. No public hosting, TLS ingress or comprehensive outbound network-policy assurance is supplied. Do not upload personal or unauthorized images. Protect `.env`, model caches, downloads and local state. Rotate credentials previously exposed outside the repository before publication. [Security disposition](docs/security/release-security-disposition.md) and [publication review](docs/release/PUBLICATION-REVIEW.md).
+
+## Development with Codex
+
+Requirements, architecture decisions, commands, observed failures and test outcomes are recorded in [task evidence](evidence/evidence-index.md). The [model-usage ledger](evidence/model-usage.csv) separates observed metadata from unavailable model details. [AGENTS.md](AGENTS.md) defines evidence and security rules. Architecture and domain handoffs supported independent work streams; acceptance records, not generated plans, determine validated capability.
+
+## Repository map
+
+```text
+backend/src/       Spring Boot services; Flyway migrations under main/resources/db/migration
+processor/         Scientific and visual processing, tests and runtime image
+frontend/          React/TypeScript UI, API clients and tests
+infrastructure/    Identity bootstrap and deployment components
+scripts/release/   Setup, startup, real-photo loader, verification, shutdown and source archive
+experiments/       Feasibility code and source manifests; local outputs are excluded
+datasets/manifests/ Source provenance and data restrictions
+models/manifests/  Model provenance; no weights bundled
+docs/              Requirements, architecture, algorithms, security, UX and evaluator guides
+evidence/          Dated execution records and development-model ledger
+```
+
+## Licensing and attribution
+
+**No project LICENSE has been selected. Owner approval is required before public redistribution terms can be stated.** Availability of this source package does not imply an MIT, Apache or other code license. Third-party datasets and dependencies retain their own terms; see [third-party notices](docs/release/THIRD-PARTY-NOTICES.md).
+
+The demo uses CC0 classroom and CC BY-SA 4.0 meal photographs with source, author and checksum attribution. Images are downloaded from their recorded sources, not bundled. Restricted satellite products, private uploads, provider tokens and model weights stay outside Git and the source archive. No repository publication has been performed.

@@ -155,6 +155,11 @@ class Loader:
         if claims['civiclens_subject'] == self.subject or 'reviewer' not in claims['roles']:
             raise RuntimeError('Independent authorized reviewer required')
         self.review_subject = claims['civiclens_subject']
+        private_login = self.args.state.with_suffix('.reviewer.env')
+        fd = os.open(private_login, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+        with os.fdopen(fd, 'w') as stream:
+            stream.write('DEMO_REVIEWER_USERNAME=' + username + '\nDEMO_REVIEWER_PASSWORD=' + password + '\n')
+        os.chmod(private_login, 0o600)
         self.state.update(reviewer_id=uid, reviewer_subject=self.review_subject)
         self.save()
 
