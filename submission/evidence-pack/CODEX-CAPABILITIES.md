@@ -19,3 +19,15 @@ The examples describe recorded coding-session activities. They do not establish 
 | Release automation and documentation | Scripts and fresh extraction made the evaluator path repeatable | [Packaging](../../evidence/CL-D06-029A.md), [independent install](../../evidence/CL-D06-029B.md) |
 
 The owner supplied priorities, approved scope and performed some manual environment and test steps. The CL-D01-003D continuation explicitly attributes the tolerance correction and test results to manual execution. CL-D01-006A environment fixes were also reported manually. Treat these as owner reports unless a subsequent record independently verifies them. Git merges demonstrate branch integration, not proof of autonomous subagent orchestration.
+
+## Attribution and quick checks
+
+The task ledger records Codex involvement in implementation, integration and release work. The execution records show outcomes and commands, with varying detail about who ran each command. Treat the following as evidence of activity and scope, not complete session transcripts.
+
+| Inspect | Attribution and boundary |
+| --- | --- |
+| `evidence/CL-D01-003A.md` | Records a reproduced cleanup assertion and regression. The record explicitly says no model was used in that execution; it supports debugging history, not a Codex model claim. |
+| `evidence/CL-D01-003F-02-GEOMETRY.md` | Records bounded provider calls and a replacement baseline. The owner supplied provider access; acquisition results do not identify every command operator. |
+| `evidence/CL-D04-023.md` | Records Codex integration in the ledger, runtime checks, corrections and limits. Model effort is unknown. |
+| `evidence/CL-D06-029A.md` | Records Codex implementation and verification of release work, including a corrected endpoint and repeat-run checks. The owner controls publication and credentials. |
+| `evidence/CL-D06-029B.md` | Records independent extraction and browser acceptance. The host and cached layers were reused; the record does not prove autonomous agent coordination. |

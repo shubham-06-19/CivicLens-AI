@@ -25,3 +25,15 @@ These names follow the committed ledger. No exact provider revision is establish
 The records show focused continuations for failed tests, reuse of cached real observations, separate worktrees, and a freeze before packaging. These choices limited repeated work. Actual token consumption, monetary cost and session duration are unavailable. No claim of a measured saving is made.
 
 For future work, record the model and effort displayed in the session at execution time, the task ID and the observed result. A recommended setting is a proposal and requires separate execution evidence.
+
+## Model-selection summary
+
+| Task type | Recorded configuration | Recommended effort and rationale |
+| --- | --- | --- |
+| Focused test correction | Codex; exact effort unavailable for CL-D01-003D | Medium for a bounded assertion change after reproduction |
+| Architecture and contracts | No verified per-task effort for CL-D01-005A/B/C | High for interacting interfaces and ownership decisions |
+| Integrated implementation | Codex GPT-6 recorded for CL-D04-023; effort unavailable | Medium for scoped implementation with focused checks |
+| UX and security | Codex recorded for CL-D04-024; gpt-6.3-astra recorded for CL-D05-027B; effort unavailable | High for ambiguous journeys, trust boundaries and risk review |
+| Release continuation | Exact model disputed or unavailable for CL-D06-029A-02 | Medium for bounded packaging corrections and verification |
+
+The right column is a retrospective recommendation. The owner's broad Medium/High report is not proof of the setting for any row. Model names follow the committed ledger and supporting records; neither is a complete session configuration export.

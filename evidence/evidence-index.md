@@ -76,3 +76,5 @@ remains pending.
 - [CL-D06-029B](CL-D06-029B.md) — independent source extraction, fresh installation and demo acceptance.
 
 - [CL-D06-030A](CL-D06-030A.md) — consolidated Codex evidence pack and validation.
+
+- [CL-D06-030B](CL-D06-030B.md) — independent evidence quality review and standalone reading copy.
