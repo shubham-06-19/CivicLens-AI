@@ -86,3 +86,5 @@ remains pending.
 - [CL-D06-031B](CL-D06-031B.md) — government demonstration video and validation.
 
 - [CL-D06-031B-R2](CL-D06-031B-R2.md) — Sarvam narration synchronization and validation.
+
+- [CL-D06-032A](CL-D06-032A.md) — judge-facing submission content and publication checklist.
