@@ -10,11 +10,12 @@
     "Dockerfile.bootstrap.dockerignore": "fc26cac4c5657c3daf380bfb8d354fae8d7508f472ad8f2605f413f39e7d834f",
     "Dockerfile.demo": "2c18e78be02cc4b023473782cf9edfa29133970762bdb0c06bc5c33b40b56ae1",
     "Dockerfile.demo.dockerignore": "f9684ad861528d7df243a805da5bb70e51b85ef86b1da171090d44d77f1f3854",
-    "Dockerfile.frontend": "494d271cd8d1a5128ce61582774a37f6e516db108579ba1d31a82ebdf817b748",
-    "Dockerfile.frontend.dockerignore": "483afe446c66ac745fd16d88a9f369761b91a89e8e11603f25749d15f4a55369",
+    "Dockerfile.frontend": "76548351bb284362353031d685f86d8b886c89d237a5cfe999e492ddc81639bb",
+    "Dockerfile.frontend.dockerignore": "9cf4b5887c2d6eaea4de57f22fce69182dc38a31626ef43585b3064f7f4d5ae2",
     "Dockerfile.processor": "3461c154321ec7e04932c3d19e875483275a0969ab4504a0007d192ae7bbb5d2",
     "Dockerfile.processor.dockerignore": "0796840c32a9a5b9395f091da4e3304fe8b3cac111f484a31cd0dae3cdd54e52",
     "civiclens-realm.json": "66ae9284b7926288ca9b6bed5b7e6e42ba730ed84d244a8d2009eccc0c1b983a",
+    "collect-notices.mjs": "e7363179624beac8c1388f0bb9c5d0bfd7b6a2f046854ff4866534c51fb4038f",
     "demo-runner.py": "73e54823f96ab8d7f7a518763749eae692306ee52c051c8868001afa5a0555df",
     "entrypoint.py": "928088e54dcde1201a4ca7574ad8b4d7cbe0885b44d89f6ad4843fe0179ebf5a"
   },
@@ -49,13 +50,13 @@
       "tags": [
         "civiclens-local/civiclens-frontend:1.0.0"
       ],
-      "id": "sha256:88acf98fe50afd8c2f15e1e045a6e40be5e89a4cd02138169d72884431737647",
+      "id": "sha256:c4be89876045d0f3b241594fc4e6c9bf144dd2d65f947127254276224f29765d",
       "repoDigests": [
-        "civiclens-local/civiclens-frontend@sha256:88acf98fe50afd8c2f15e1e045a6e40be5e89a4cd02138169d72884431737647"
+        "civiclens-local/civiclens-frontend@sha256:c4be89876045d0f3b241594fc4e6c9bf144dd2d65f947127254276224f29765d"
       ],
       "os": "linux",
       "architecture": "arm64",
-      "sizeBytes": 22272012
+      "sizeBytes": 22365093
     },
     {
       "tags": [
@@ -133,13 +134,13 @@
       "tags": [
         "civiclens-amd64/civiclens-frontend:1.0.0"
       ],
-      "id": "sha256:322cc7d755e3f1ca2d677bb33d033ef1c6b30538281276713350e51e99df1b67",
+      "id": "sha256:cb5d3bda590b509f168111d64434a85a934184c97cb32a9802946828b78e0cd7",
       "repoDigests": [
-        "civiclens-amd64/civiclens-frontend@sha256:322cc7d755e3f1ca2d677bb33d033ef1c6b30538281276713350e51e99df1b67"
+        "civiclens-amd64/civiclens-frontend@sha256:cb5d3bda590b509f168111d64434a85a934184c97cb32a9802946828b78e0cd7"
       ],
       "os": "linux",
       "architecture": "amd64",
-      "sizeBytes": 21424030
+      "sizeBytes": 21517104
     },
     {
       "tags": [

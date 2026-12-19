@@ -14,7 +14,7 @@
 - [ ] Confirm the competition's actual form fields, word limits, allowed video duration and upload requirements. No exact field limits were found in the repository.
 - [ ] Review the final video with sound, including caption accuracy and the last word. The synchronization check used local automatic transcription and sampled frames.
 - [ ] Decide whether to share a source archive or repository. Approve a project license before making open-source or redistribution claims.
-- [ ] Rotate previously disclosed credentials and review repository history, privacy and third-party notices before any publication. The current-tree review does not certify history.
+- [ ] Revoke previously disclosed provider credentials and approve historical secret/privacy remediation. The active local release was rotated. The old archive and Git history contain a legacy client secret. See [publication clearance](../../docs/release/PUBLICATION-CLEARANCE.md).
 - [ ] Upload approved video, presentation and evidence pack as required. Check permissions from a judge-accessible account.
 - [ ] Add actual repository/source, video, presentation and evidence links to the submission form. All public links remain pending.
 - [ ] Confirm the archive source commit and checksum match the package provided. The independently tested archive is based on `b4e7815f7ae818f111a99a8538ec5d6c69905036`; later documentation and video changes are outside that archive.

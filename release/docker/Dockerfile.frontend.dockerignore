@@ -12,3 +12,6 @@
 !frontend/public/**
 !frontend/tests/
 !frontend/tests/**
+!release/
+!release/docker/
+!release/docker/collect-notices.mjs

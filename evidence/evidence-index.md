@@ -90,3 +90,5 @@ remains pending.
 - [CL-D06-032A](CL-D06-032A.md) — judge-facing submission content and publication checklist.
 
 - [CL-D06-029C](CL-D06-029C.md) — local image-only Docker release acceptance and publication boundary.
+
+- [CL-D06-033A](CL-D06-033A.md) — publication clearance review and outstanding owner actions.
