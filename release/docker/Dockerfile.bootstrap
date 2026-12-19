@@ -1,0 +1,6 @@
+FROM python:3.12.9-slim-bookworm
+WORKDIR /release
+COPY release/docker/entrypoint.py /release/entrypoint.py
+COPY infrastructure/docker/keycloak/bootstrap.py /release/keycloak_bootstrap.py
+COPY release/docker/civiclens-realm.json /release/civiclens-realm.json
+ENTRYPOINT ["python", "/release/entrypoint.py"]

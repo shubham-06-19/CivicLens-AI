@@ -1,0 +1,171 @@
+{
+  "release": "1.0.0",
+  "status": "LOCAL_ONLY_PUBLICATION_PENDING",
+  "applicationSourceBaseline": "d8fb43bf46108c4079352c9097f6e9b564daf41f",
+  "buildDefinitions": "release/docker/Dockerfile.* and matching .dockerignore files",
+  "buildDefinitionSha256": {
+    "Dockerfile.backend": "8d2dcc11efa72e5ac2d9fb0f10b52fd6653d68615b835dfe8ed1456cfc44b334",
+    "Dockerfile.backend.dockerignore": "8698809d9f59c500a8d389e0c8ba3c9b12cee1cf4e37baf3a2f11bef1ceb7b29",
+    "Dockerfile.bootstrap": "c1e037e590ac2b1741df5f90fa7e09481d79f741e8f694b8445ae619d05400a1",
+    "Dockerfile.bootstrap.dockerignore": "fc26cac4c5657c3daf380bfb8d354fae8d7508f472ad8f2605f413f39e7d834f",
+    "Dockerfile.demo": "2c18e78be02cc4b023473782cf9edfa29133970762bdb0c06bc5c33b40b56ae1",
+    "Dockerfile.demo.dockerignore": "f9684ad861528d7df243a805da5bb70e51b85ef86b1da171090d44d77f1f3854",
+    "Dockerfile.frontend": "494d271cd8d1a5128ce61582774a37f6e516db108579ba1d31a82ebdf817b748",
+    "Dockerfile.frontend.dockerignore": "483afe446c66ac745fd16d88a9f369761b91a89e8e11603f25749d15f4a55369",
+    "Dockerfile.processor": "3461c154321ec7e04932c3d19e875483275a0969ab4504a0007d192ae7bbb5d2",
+    "Dockerfile.processor.dockerignore": "0796840c32a9a5b9395f091da4e3304fe8b3cac111f484a31cd0dae3cdd54e52",
+    "civiclens-realm.json": "66ae9284b7926288ca9b6bed5b7e6e42ba730ed84d244a8d2009eccc0c1b983a",
+    "demo-runner.py": "73e54823f96ab8d7f7a518763749eae692306ee52c051c8868001afa5a0555df",
+    "entrypoint.py": "928088e54dcde1201a4ca7574ad8b4d7cbe0885b44d89f6ad4843fe0179ebf5a"
+  },
+  "sizeMeaning": "Docker image inspect Size in bytes; local platform image, not registry transfer size",
+  "digestMeaning": "id is the local image configuration digest. Registry manifest/index digests for custom images are unavailable until authorized publication.",
+  "images": [
+    {
+      "tags": [
+        "civiclens-local/civiclens-backend:1.0.0"
+      ],
+      "id": "sha256:2df7fec3c5898dfea693de539cc50931d48298dad792d0eb078be59edd74d672",
+      "repoDigests": [
+        "civiclens-local/civiclens-backend@sha256:2df7fec3c5898dfea693de539cc50931d48298dad792d0eb078be59edd74d672"
+      ],
+      "os": "linux",
+      "architecture": "arm64",
+      "sizeBytes": 132852833
+    },
+    {
+      "tags": [
+        "civiclens-local/civiclens-processor:1.0.0"
+      ],
+      "id": "sha256:1751813936271996c92c8961f235b3bbdc0eaa2474617cab1f8516dbf22c4e81",
+      "repoDigests": [
+        "civiclens-local/civiclens-processor@sha256:1751813936271996c92c8961f235b3bbdc0eaa2474617cab1f8516dbf22c4e81"
+      ],
+      "os": "linux",
+      "architecture": "arm64",
+      "sizeBytes": 215471343
+    },
+    {
+      "tags": [
+        "civiclens-local/civiclens-frontend:1.0.0"
+      ],
+      "id": "sha256:88acf98fe50afd8c2f15e1e045a6e40be5e89a4cd02138169d72884431737647",
+      "repoDigests": [
+        "civiclens-local/civiclens-frontend@sha256:88acf98fe50afd8c2f15e1e045a6e40be5e89a4cd02138169d72884431737647"
+      ],
+      "os": "linux",
+      "architecture": "arm64",
+      "sizeBytes": 22272012
+    },
+    {
+      "tags": [
+        "civiclens-local/civiclens-bootstrap:1.0.0"
+      ],
+      "id": "sha256:fb09b262e82041c5a2612368d84d68dc7bc9807694996f95a1e1b808049854d0",
+      "repoDigests": [
+        "civiclens-local/civiclens-bootstrap@sha256:fb09b262e82041c5a2612368d84d68dc7bc9807694996f95a1e1b808049854d0"
+      ],
+      "os": "linux",
+      "architecture": "arm64",
+      "sizeBytes": 44980789
+    },
+    {
+      "tags": [
+        "civiclens-local/civiclens-demo:1.0.0"
+      ],
+      "id": "sha256:e0c543b4952bebebcc6c12911e94447e4e4ea9c6a7e01ecf4d0feac61b738d92",
+      "repoDigests": [
+        "civiclens-local/civiclens-demo@sha256:e0c543b4952bebebcc6c12911e94447e4e4ea9c6a7e01ecf4d0feac61b738d92"
+      ],
+      "os": "linux",
+      "architecture": "arm64",
+      "sizeBytes": 44998483
+    },
+    {
+      "tags": [
+        "postgis/postgis:17-3.5"
+      ],
+      "id": "sha256:01a6a70e41e6c4467c8f55f6063555ed72db2d6662cd0d571040d42eadaeb6f6",
+      "repoDigests": [
+        "postgis/postgis@sha256:01a6a70e41e6c4467c8f55f6063555ed72db2d6662cd0d571040d42eadaeb6f6"
+      ],
+      "os": "linux",
+      "architecture": "amd64",
+      "sizeBytes": 218463966
+    },
+    {
+      "tags": [
+        "quay.io/keycloak/keycloak:26.3.3"
+      ],
+      "id": "sha256:6a7217a100bd3e5de4063a27a538ef999a3c5a88c4b4ec0ffc0a642aee7b2597",
+      "repoDigests": [
+        "quay.io/keycloak/keycloak@sha256:6a7217a100bd3e5de4063a27a538ef999a3c5a88c4b4ec0ffc0a642aee7b2597"
+      ],
+      "os": "linux",
+      "architecture": "arm64",
+      "sizeBytes": 243886045
+    },
+    {
+      "tags": [
+        "civiclens-amd64/civiclens-backend:1.0.0"
+      ],
+      "id": "sha256:5fe74181c58be9627bb92b8d55e9c9aab43d9e38ca86807e3a17d291cbcc69ce",
+      "repoDigests": [
+        "civiclens-amd64/civiclens-backend@sha256:5fe74181c58be9627bb92b8d55e9c9aab43d9e38ca86807e3a17d291cbcc69ce"
+      ],
+      "os": "linux",
+      "architecture": "amd64",
+      "sizeBytes": 136095167
+    },
+    {
+      "tags": [
+        "civiclens-amd64/civiclens-processor:1.0.0"
+      ],
+      "id": "sha256:bced9e15972d88f159bddb913d57f88cbcf3fa00841498a414830fb104416c70",
+      "repoDigests": [
+        "civiclens-amd64/civiclens-processor@sha256:bced9e15972d88f159bddb913d57f88cbcf3fa00841498a414830fb104416c70"
+      ],
+      "os": "linux",
+      "architecture": "amd64",
+      "sizeBytes": 220292092
+    },
+    {
+      "tags": [
+        "civiclens-amd64/civiclens-frontend:1.0.0"
+      ],
+      "id": "sha256:322cc7d755e3f1ca2d677bb33d033ef1c6b30538281276713350e51e99df1b67",
+      "repoDigests": [
+        "civiclens-amd64/civiclens-frontend@sha256:322cc7d755e3f1ca2d677bb33d033ef1c6b30538281276713350e51e99df1b67"
+      ],
+      "os": "linux",
+      "architecture": "amd64",
+      "sizeBytes": 21424030
+    },
+    {
+      "tags": [
+        "civiclens-amd64/civiclens-bootstrap:1.0.0"
+      ],
+      "id": "sha256:92010d8f35452f7e6b14d95b2ef59dd9d65fbb09a664e15e0e4bcbac96e55673",
+      "repoDigests": [
+        "civiclens-amd64/civiclens-bootstrap@sha256:92010d8f35452f7e6b14d95b2ef59dd9d65fbb09a664e15e0e4bcbac96e55673"
+      ],
+      "os": "linux",
+      "architecture": "amd64",
+      "sizeBytes": 45407163
+    },
+    {
+      "tags": [
+        "civiclens-amd64/civiclens-demo:1.0.0"
+      ],
+      "id": "sha256:9150ca6330eb4236208efae91f11a066e5fd20c9a45368f582565ac450e1b589",
+      "repoDigests": [
+        "civiclens-amd64/civiclens-demo@sha256:9150ca6330eb4236208efae91f11a066e5fd20c9a45368f582565ac450e1b589"
+      ],
+      "os": "linux",
+      "architecture": "amd64",
+      "sizeBytes": 45424866
+    }
+  ],
+  "platformNotes": "Custom images built and tested linux/arm64. PostGIS runs linux/amd64 via emulation on ARM64. Native custom linux/amd64 builds and published multi-platform indexes remain unverified.",
+  "architectureScope": "Custom images built locally for linux/arm64 and linux/amd64. Custom tags use civiclens-local for ARM64 and civiclens-amd64 for AMD64. No registry index has been published."
+}

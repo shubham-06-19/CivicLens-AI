@@ -1,0 +1,9 @@
+**
+!release/
+!release/docker/
+!release/docker/entrypoint.py
+!release/docker/civiclens-realm.json
+!infrastructure/
+!infrastructure/docker/
+!infrastructure/docker/keycloak/
+!infrastructure/docker/keycloak/bootstrap.py

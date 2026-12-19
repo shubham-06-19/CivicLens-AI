@@ -1,0 +1,8 @@
+FROM python:3.12.9-slim-bookworm
+WORKDIR /opt/civiclens
+COPY release/docker/demo-runner.py /release/demo-runner.py
+COPY scripts/release/load-demo.py scripts/release/load-demo.py
+COPY scripts/testing/e2e-final-domains.py scripts/testing/e2e-batch2.py scripts/testing/e2e-batch1.py scripts/testing/e2e-diagnostic.py scripts/testing/
+COPY experiments/nutrition/source-manifest.json experiments/nutrition/source-manifest.json
+COPY experiments/education/source-manifest.json experiments/education/source-manifest.json
+ENTRYPOINT ["python", "/release/demo-runner.py"]

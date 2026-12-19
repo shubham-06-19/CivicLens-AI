@@ -43,3 +43,4 @@ date,task_id,provider,model,purpose,artifact_or_output,notes
 2026-12-19,CL-D06-031B-R2,OpenAI,Codex,Align demonstration to supplied narration and verify output,evidence/CL-D06-031B-R2.md,Exact model revision and reasoning effort unavailable
 2026-12-19,CL-D06-031B-R2,OpenAI,Whisper tiny.en Q5_1,Offline narration transcription using whisper.cpp 1.8.2,evidence/CL-D06-031B-R2.md,Local audio only
 2026-12-19,CL-D06-032A,OpenAI,Codex,Review evidence and prepare judge-facing submission content,evidence/CL-D06-032A.md,Exact model revision and reasoning effort unavailable; Sarvam narration was supplied externally
+2026-12-19,CL-D06-029C,OpenAI,Codex,Prepare and verify local Docker release candidate,evidence/CL-D06-029C.md,Exact model revision and reasoning effort unavailable

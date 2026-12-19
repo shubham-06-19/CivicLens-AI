@@ -1,0 +1,17 @@
+**
+!release/
+!release/docker/
+!release/docker/demo-runner.py
+!scripts/
+!scripts/release/
+!scripts/release/load-demo.py
+!scripts/testing/
+!scripts/testing/e2e-final-domains.py
+!scripts/testing/e2e-batch2.py
+!scripts/testing/e2e-batch1.py
+!scripts/testing/e2e-diagnostic.py
+!experiments/
+!experiments/nutrition/
+!experiments/nutrition/source-manifest.json
+!experiments/education/
+!experiments/education/source-manifest.json

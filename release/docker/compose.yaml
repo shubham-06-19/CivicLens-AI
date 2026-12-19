@@ -1,0 +1,176 @@
+services:
+  initialize:
+    image: ${CIVICLENS_IMAGE_NAMESPACE:-civiclens-local}/civiclens-bootstrap:1.0.0
+    command: ["init"]
+    network_mode: none
+    environment:
+      DEV_ANALYST_USERNAME: ${DEV_ANALYST_USERNAME:-analyst}
+      DEV_ANALYST_PASSWORD: ${DEV_ANALYST_PASSWORD:?Set a unique analyst password in .env}
+    volumes:
+      - credential-state:/state
+      - database-credentials:/run/civiclens/database
+      - keycloak-credentials:/run/civiclens/keycloak
+      - backend-credentials:/run/civiclens/backend
+      - processor-credentials:/run/civiclens/processor
+      - bootstrap-credentials:/run/civiclens/bootstrap
+      - realm-config:/run/civiclens/realm
+    restart: "no"
+
+  database:
+    image: postgis/postgis:17-3.5
+    platform: linux/amd64
+    entrypoint: ["/bin/sh", "-c", ". /run/civiclens/database/env; export POSTGRES_PASSWORD; exec /usr/local/bin/docker-entrypoint.sh \"$$@\"", "--"]
+    command: ["postgres"]
+    environment:
+      POSTGRES_DB: civiclens
+      POSTGRES_USER: civiclens
+    volumes:
+      - database-data:/var/lib/postgresql/data
+      - database-credentials:/run/civiclens/database:ro
+    depends_on:
+      initialize: {condition: service_completed_successfully}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U civiclens -d civiclens"]
+      interval: 5s
+      timeout: 4s
+      retries: 40
+    restart: unless-stopped
+    networks: [private]
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.3.3
+    entrypoint: ["/bin/sh", "-c", ". /run/civiclens/keycloak/env; export KC_BOOTSTRAP_ADMIN_PASSWORD; exec /opt/keycloak/bin/kc.sh \"$$@\"", "--"]
+    command: ["start-dev", "--import-realm", "--http-port=8080", "--hostname=http://localhost:8180"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_HEALTH_ENABLED: "true"
+      KC_METRICS_ENABLED: "true"
+    ports: ["127.0.0.1:8180:8080"]
+    volumes:
+      - keycloak-data:/opt/keycloak/data
+      - keycloak-credentials:/run/civiclens/keycloak:ro
+      - realm-config:/opt/keycloak/data/import:ro
+    depends_on:
+      initialize: {condition: service_completed_successfully}
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/9000'"]
+      interval: 5s
+      timeout: 4s
+      retries: 40
+      start_period: 30s
+    restart: unless-stopped
+    networks: [private]
+
+  oidc-bootstrap:
+    image: ${CIVICLENS_IMAGE_NAMESPACE:-civiclens-local}/civiclens-bootstrap:1.0.0
+    command: ["oidc"]
+    environment:
+      KEYCLOAK_BASE_URL: http://keycloak:8080
+      FRONTEND_PUBLIC_ORIGINS: http://localhost:5173,http://127.0.0.1:5173
+    volumes:
+      - bootstrap-credentials:/run/civiclens/bootstrap:ro
+    depends_on:
+      keycloak: {condition: service_healthy}
+    restart: "no"
+    networks: [private]
+
+  processor:
+    image: ${CIVICLENS_IMAGE_NAMESPACE:-civiclens-local}/civiclens-processor:1.0.0
+    entrypoint: ["/bin/sh", "-c", "set -a; . /run/civiclens/processor/env; set +a; exec \"$$@\"", "--"]
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+    environment:
+      ARTIFACT_ROOT: /var/lib/civiclens/artifacts
+      OIDC_ISSUER: http://localhost:8180/realms/civiclens
+      PROCESSOR_TOKEN_INTROSPECTION_URL: http://keycloak:8080/realms/civiclens/protocol/openid-connect/token/introspect
+      PROCESSOR_CLIENT_ID: civiclens-backend
+      PROCESSOR_TIMEOUT_SECONDS: "900"
+      MAX_CONCURRENT_EXECUTIONS: "1"
+      SANITATION_DINO_ENABLED: "false"
+      EDUCATION_DINO_ENABLED: "false"
+      CIVICLENS_DINO_ENABLED: "false"
+      HF_HUB_OFFLINE: "1"
+      TRANSFORMERS_OFFLINE: "1"
+    volumes:
+      - artifacts:/var/lib/civiclens/artifacts
+      - processor-credentials:/run/civiclens/processor:ro
+    depends_on:
+      oidc-bootstrap: {condition: service_completed_successfully}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/ready',timeout=2)"]
+      interval: 10s
+      timeout: 4s
+      retries: 15
+    restart: unless-stopped
+    networks: [private]
+
+  backend:
+    image: ${CIVICLENS_IMAGE_NAMESPACE:-civiclens-local}/civiclens-backend:1.0.0
+    entrypoint: ["/bin/sh", "-c", "set -a; . /run/civiclens/backend/env; set +a; exec java -XX:MaxRAMPercentage=70 -jar /app/app.jar"]
+    environment:
+      SERVER_PORT: "8080"
+      DATABASE_URL: jdbc:postgresql://database:5432/civiclens
+      DATABASE_USER: civiclens
+      OIDC_ISSUER_URI: http://localhost:8180/realms/civiclens
+      OIDC_JWK_SET_URI: http://keycloak:8080/realms/civiclens/protocol/openid-connect/certs
+      OIDC_AUDIENCE: civiclens-api
+      OIDC_PRINCIPAL_CLAIM: civiclens_subject
+      ARTIFACT_ROOT: /var/lib/civiclens/artifacts
+      PROCESSOR_BASE_URL: http://processor:8000
+      PROCESSOR_TOKEN_URL: http://keycloak:8080/realms/civiclens/protocol/openid-connect/token
+      PROCESSOR_CLIENT_ID: civiclens-backend
+      CIVICLENS_JOBS_DISPATCH_INTERVAL_MS: "1000"
+    volumes:
+      - artifacts:/var/lib/civiclens/artifacts
+      - backend-credentials:/run/civiclens/backend:ro
+    depends_on:
+      database: {condition: service_healthy}
+      processor: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "http://127.0.0.1:8080/actuator/health/readiness"]
+      interval: 10s
+      timeout: 4s
+      retries: 15
+      start_period: 45s
+    restart: unless-stopped
+    networks: [private]
+
+  frontend:
+    image: ${CIVICLENS_IMAGE_NAMESPACE:-civiclens-local}/civiclens-frontend:1.0.0
+    ports: ["127.0.0.1:5173:5173"]
+    depends_on:
+      backend: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:5173/"]
+      interval: 10s
+      timeout: 4s
+      retries: 15
+    restart: unless-stopped
+    networks: [private]
+
+  demo:
+    profiles: [demo]
+    image: ${CIVICLENS_IMAGE_NAMESPACE:-civiclens-local}/civiclens-demo:1.0.0
+    network_mode: service:frontend
+    volumes:
+      - bootstrap-credentials:/run/civiclens/bootstrap:ro
+      - demo-state:/demo
+    depends_on:
+      frontend: {condition: service_healthy}
+    restart: "no"
+
+volumes:
+  credential-state:
+  database-credentials:
+  keycloak-credentials:
+  backend-credentials:
+  processor-credentials:
+  bootstrap-credentials:
+  realm-config:
+  keycloak-data:
+  database-data:
+  artifacts:
+  demo-state:
+
+networks:
+  private:
+    driver: bridge
