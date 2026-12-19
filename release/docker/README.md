@@ -95,11 +95,11 @@ scoped reviewer.
 From the repository root, maintainers can build local tags with
 
 ```sh
-docker build -f release/docker/Dockerfile.backend -t civiclens-local/civiclens-backend:1.0.0 .
-docker build -f release/docker/Dockerfile.frontend -t civiclens-local/civiclens-frontend:1.0.0 .
-docker build -f release/docker/Dockerfile.bootstrap -t civiclens-local/civiclens-bootstrap:1.0.0 .
-docker build --target release -f release/docker/Dockerfile.processor -t civiclens-local/civiclens-processor:1.0.0 .
-docker build -f release/docker/Dockerfile.demo -t civiclens-local/civiclens-demo:1.0.0 .
+docker build -f release/docker/Dockerfile.backend -t pikachu98/civiclens-backend:1.0.0 .
+docker build -f release/docker/Dockerfile.frontend -t pikachu98/civiclens-frontend:1.0.0 .
+docker build -f release/docker/Dockerfile.bootstrap -t pikachu98/civiclens-bootstrap:1.0.0 .
+docker build --target release -f release/docker/Dockerfile.processor -t pikachu98/civiclens-processor:1.0.0 .
+docker build -f release/docker/Dockerfile.demo -t pikachu98/civiclens-demo:1.0.0 .
 ```
 
 Dockerfile-specific ignore rules restrict build contexts. No local environment
