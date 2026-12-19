@@ -84,3 +84,5 @@ remains pending.
 - [CL-D06-031A-R1](CL-D06-031A-R1.md) — authenticated presentation captures, provenance and visual review.
 
 - [CL-D06-031B](CL-D06-031B.md) — government demonstration video and validation.
+
+- [CL-D06-031B-R2](CL-D06-031B-R2.md) — Sarvam narration synchronization and validation.
