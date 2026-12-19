@@ -82,3 +82,5 @@ remains pending.
 - [CL-D06-031A](CL-D06-031A.md) — government-focused presentation and visual verification.
 
 - [CL-D06-031A-R1](CL-D06-031A-R1.md) — authenticated presentation captures, provenance and visual review.
+
+- [CL-D06-031B](CL-D06-031B.md) — government demonstration video and validation.

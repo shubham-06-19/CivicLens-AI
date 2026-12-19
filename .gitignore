@@ -75,3 +75,7 @@ experiments/vision/output/benchmark/
 # Private local uploads
 uploads/
 private-uploads/
+
+# Local rendered demonstration media
+submission/demo/*.mp4
+submission/demo/VIDEO-THUMBNAIL.png
