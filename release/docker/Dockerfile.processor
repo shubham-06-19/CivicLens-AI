@@ -14,7 +14,7 @@ RUN groupadd --system processor && useradd --system --gid processor --create-hom
     && chmod 2770 /var/lib/civiclens/artifacts
 
 FROM foundation AS dependencies
-COPY requirements.txt ./
+COPY processor/requirements.txt ./
 RUN python -m pip install --no-cache-dir pip==26.3.1 \
     && python -m venv --without-pip /opt/runtime \
     && python -m pip --python /opt/runtime install --only-binary=:all: --no-cache-dir -r requirements.txt \
@@ -29,11 +29,11 @@ RUN apt-get update && apt-get install -y --no-install-recommends libexpat1 \
 
 FROM native AS tests
 COPY --from=dependencies /opt/runtime /opt/runtime
-COPY requirements.txt ./
-COPY requirements-dev.txt ./
+COPY processor/requirements.txt ./
+COPY processor/requirements-dev.txt ./
 RUN python -m pip install --no-cache-dir pip==26.3.1 && python -m pip --python /opt/runtime install --no-cache-dir -r requirements-dev.txt
-COPY app ./app
-COPY tests ./tests
+COPY processor/app ./app
+COPY processor/tests ./tests
 RUN /opt/runtime/bin/python -m pytest tests -q -p no:cacheprovider
 
 FROM dependencies AS visual-deps
@@ -44,7 +44,7 @@ RUN python -m pip --python /opt/runtime install --only-binary=:all: --no-cache-d
 FROM native AS server
 RUN python -m pip uninstall -y pip && rm -rf /usr/local/lib/python3.12/ensurepip
 ENV PATH=/opt/runtime/bin:$PATH HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1
-COPY app ./app
+COPY processor/app ./app
 USER processor
 EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=3s --start-period=10s --retries=3 \
@@ -55,4 +55,5 @@ FROM server AS visual
 COPY --from=visual-deps /opt/runtime /opt/runtime
 
 FROM server AS release
+COPY LICENSE NOTICE THIRD-PARTY-NOTICES.md /usr/share/doc/civiclens/
 COPY --from=dependencies /opt/runtime /opt/runtime

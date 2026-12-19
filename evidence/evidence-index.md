@@ -92,3 +92,5 @@ remains pending.
 - [CL-D06-029C](CL-D06-029C.md) — local image-only Docker release acceptance and publication boundary.
 
 - [CL-D06-033A](CL-D06-033A.md) — publication clearance review and outstanding owner actions.
+
+- [CL-D06-033A-R1](CL-D06-033A-R1.md) — sanitized publication candidate and validation.

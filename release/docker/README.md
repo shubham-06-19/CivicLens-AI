@@ -1,9 +1,7 @@
 # CivicLens AI 1.0.0 — local Docker release candidate
 
-**Publication pending.** The default `civiclens-local` namespace is a local
-build tag. Do not distribute this Compose file as a published release yet.
-The owner must approve licensing and disclosure review, choose the Docker Hub
-namespace and authorize publication. No images have been pushed.
+**Publication pending.** The intended namespace is `pikachu98`. No images have been pushed.
+The source candidate is licensed under Apache-2.0. Publish only after separate authorization and pin registry digests after publication.
 
 ## Evaluator experience after publication
 
@@ -100,7 +98,7 @@ From the repository root, maintainers can build local tags with
 docker build -f release/docker/Dockerfile.backend -t civiclens-local/civiclens-backend:1.0.0 .
 docker build -f release/docker/Dockerfile.frontend -t civiclens-local/civiclens-frontend:1.0.0 .
 docker build -f release/docker/Dockerfile.bootstrap -t civiclens-local/civiclens-bootstrap:1.0.0 .
-docker build --target release -f "$PWD/release/docker/Dockerfile.processor" -t civiclens-local/civiclens-processor:1.0.0 processor
+docker build --target release -f release/docker/Dockerfile.processor -t civiclens-local/civiclens-processor:1.0.0 .
 docker build -f release/docker/Dockerfile.demo -t civiclens-local/civiclens-demo:1.0.0 .
 ```
 

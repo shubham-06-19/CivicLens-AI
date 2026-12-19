@@ -15,3 +15,7 @@
 !release/
 !release/docker/
 !release/docker/collect-notices.mjs
+
+!LICENSE
+!NOTICE
+!THIRD-PARTY-NOTICES.md

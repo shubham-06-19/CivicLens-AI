@@ -1,6 +1,6 @@
 services:
   initialize:
-    image: ${CIVICLENS_IMAGE_NAMESPACE:-civiclens-local}/civiclens-bootstrap:1.0.0
+    image: ${CIVICLENS_IMAGE_NAMESPACE:-pikachu98}/civiclens-bootstrap:1.0.0
     command: ["init"]
     network_mode: none
     environment:
@@ -62,7 +62,7 @@ services:
     networks: [private]
 
   oidc-bootstrap:
-    image: ${CIVICLENS_IMAGE_NAMESPACE:-civiclens-local}/civiclens-bootstrap:1.0.0
+    image: ${CIVICLENS_IMAGE_NAMESPACE:-pikachu98}/civiclens-bootstrap:1.0.0
     command: ["oidc"]
     environment:
       KEYCLOAK_BASE_URL: http://keycloak:8080
@@ -75,7 +75,7 @@ services:
     networks: [private]
 
   processor:
-    image: ${CIVICLENS_IMAGE_NAMESPACE:-civiclens-local}/civiclens-processor:1.0.0
+    image: ${CIVICLENS_IMAGE_NAMESPACE:-pikachu98}/civiclens-processor:1.0.0
     entrypoint: ["/bin/sh", "-c", "set -a; . /run/civiclens/processor/env; set +a; exec \"$$@\"", "--"]
     command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
     environment:
@@ -104,7 +104,7 @@ services:
     networks: [private]
 
   backend:
-    image: ${CIVICLENS_IMAGE_NAMESPACE:-civiclens-local}/civiclens-backend:1.0.0
+    image: ${CIVICLENS_IMAGE_NAMESPACE:-pikachu98}/civiclens-backend:1.0.0
     entrypoint: ["/bin/sh", "-c", "set -a; . /run/civiclens/backend/env; set +a; exec java -XX:MaxRAMPercentage=70 -jar /app/app.jar"]
     environment:
       SERVER_PORT: "8080"
@@ -135,7 +135,7 @@ services:
     networks: [private]
 
   frontend:
-    image: ${CIVICLENS_IMAGE_NAMESPACE:-civiclens-local}/civiclens-frontend:1.0.0
+    image: ${CIVICLENS_IMAGE_NAMESPACE:-pikachu98}/civiclens-frontend:1.0.0
     ports: ["127.0.0.1:5173:5173"]
     depends_on:
       backend: {condition: service_healthy}
@@ -149,7 +149,7 @@ services:
 
   demo:
     profiles: [demo]
-    image: ${CIVICLENS_IMAGE_NAMESPACE:-civiclens-local}/civiclens-demo:1.0.0
+    image: ${CIVICLENS_IMAGE_NAMESPACE:-pikachu98}/civiclens-demo:1.0.0
     network_mode: service:frontend
     volumes:
       - bootstrap-credentials:/run/civiclens/bootstrap:ro

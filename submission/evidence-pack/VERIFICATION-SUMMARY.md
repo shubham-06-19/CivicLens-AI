@@ -8,7 +8,7 @@
 
 [CL-D06-029A](../../evidence/CL-D06-029A.md) records 12 focused demo-loader tests and six additional setup tests. The later run reported 18 focused tests including the original 12. Do not sum them as 30 unique tests.
 
-[CL-D06-029B](../../evidence/CL-D06-029B.md) records four fresh demonstration jobs, 14 verified artifact retrieval paths and unchanged record counts on replay. The source archive was built from b4e7815f7ae818f111a99a8538ec5d6c69905036. Setup and source build/start took 106.51 seconds. First load took 20.64 seconds, repeat 1.90 seconds and diagnostic 6.05 seconds. The same host and cached build layers were used. This is not a clean physical-machine or fully uncached build test.
+[CL-D06-029B](../../evidence/CL-D06-029B.md) records four fresh demonstration jobs, 14 verified artifact retrieval paths and unchanged record counts on replay. The source archive was built from 5f04dbc36da762c2b64bcd745c07b5d80e61bd17. Setup and source build/start took 106.51 seconds. First load took 20.64 seconds, repeat 1.90 seconds and diagnostic 6.05 seconds. The same host and cached build layers were used. This is not a clean physical-machine or fully uncached build test.
 
 ## Performance
 

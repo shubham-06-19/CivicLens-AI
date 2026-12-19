@@ -5,7 +5,7 @@ not a legal opinion. Source ownership and publication approval remain open.
 
 | Material | Disposition | Conditions |
 | --- | --- | --- |
-| CivicLens source | OWNER_ACTION_REQUIRED | Proposed Apache-2.0, subject to rights-holder approval. It does not relicense third-party works. [Apache license](https://www.apache.org/licenses/LICENSE-2.0). |
+| CivicLens source | OWNER_ACTION_REQUIRED | Apache-2.0 approved for authored CivicLens source only. It does not relicense third-party works. [Apache license](https://www.apache.org/licenses/LICENSE-2.0). |
 | Copernicus Sentinel | OWNER_ACTION_REQUIRED | Use the [Copernicus legal notice](https://ewds.climate.copernicus.eu/licences/ec-sentinel) for each published adaptation, including the observation year. Retain source identifiers and attribution. Do not bundle raw local imagery. |
 | USGS Landsat | PASSED | [USGS citation guidance](https://www.usgs.gov/centers/eros/data-citation/) supports crediting USGS for federally created products. Preserve scene provenance and credit. Check any separately sourced elements. |
 | ISRO/NRSC EOS-04 | REMEDIATION_REQUIRED | [Bhoonidhi terms](https://bhoonidhi.nrsc.gov.in/bhoonidhi/htmls/TnC.html) distinguish data access and licensing. Free access is not a blanket redistribution grant. No raw products or source maps in public media; retain only reviewed aggregates pending written permission. |
@@ -17,8 +17,8 @@ not a legal opinion. Source ownership and publication approval remain open.
 | Qwen | PASSED | [Model card](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct) declares Apache-2.0. Optional weights are not in the five release images. Verify any quantized redistribution separately. |
 | Application dependencies | OWNER_ACTION_REQUIRED | Maven, Python and npm dependencies retain their own terms. The frontend image exposes collected npm LICENSE/NOTICE texts, including build-time packages. Review missing notices and preserve JAR and Python license metadata. See [runtime inventory](../security/runtime-dependency-inventory.md). |
 | Base images | OWNER_ACTION_REQUIRED | PostGIS, Keycloak, Temurin, Maven, Python, Node and nginx retain upstream terms and OS notices. Review applicable source-offer and notice obligations for the exact platform images. No public image digests yet. |
-| Presentation | OWNER_ACTION_REQUIRED | [Screenshot provenance](../../submission/presentation/SCREENSHOT-PROVENANCE.md) records sources. Slides were visually sampled. Flood and atmosphere use summaries only. Check final attribution, privacy and any employer restrictions before upload. |
-| Sarvam narration | OWNER_ACTION_REQUIRED | [Media provenance](../../submission/demo/MEDIA-PROVENANCE.md) records externally generated narration. Owner must confirm applicable Sarvam account terms permit public redistribution; no voice generation was performed here. |
+| Presentation | OWNER_ACTION_REQUIRED | Optional presentation assets are excluded from public history. The private source record documents attribution and review. Obtain permission before distributing any slides. |
+| Sarvam narration | OWNER_ACTION_REQUIRED | Optional video and narration assets are excluded from public history. The owner must confirm Sarvam terms before distribution. No voice generation was performed here. |
 
 Keep credentials, source caches, owner uploads, private records, database
 volumes, model weights and raw restricted imagery out of source and images.

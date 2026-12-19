@@ -1,6 +1,6 @@
 # Evidence quality review
 
-Review date 2026-12-19. Baseline 33d6c9a. This is a document and repository review, not a new execution of application tests. No competition score is assigned.
+Review date 2026-12-19. Baseline 0857708. This is a document and repository review, not a new execution of application tests. No competition score is assigned.
 
 | Criterion | Relevance and completeness | Strength, traceability and readability | Finding |
 | --- | --- | --- | --- |

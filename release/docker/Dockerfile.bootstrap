@@ -4,3 +4,5 @@ COPY release/docker/entrypoint.py /release/entrypoint.py
 COPY infrastructure/docker/keycloak/bootstrap.py /release/keycloak_bootstrap.py
 COPY release/docker/civiclens-realm.json /release/civiclens-realm.json
 ENTRYPOINT ["python", "/release/entrypoint.py"]
+
+COPY LICENSE NOTICE THIRD-PARTY-NOTICES.md /usr/share/doc/civiclens/

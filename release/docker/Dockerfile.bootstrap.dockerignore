@@ -7,3 +7,7 @@
 !infrastructure/docker/
 !infrastructure/docker/keycloak/
 !infrastructure/docker/keycloak/bootstrap.py
+
+!LICENSE
+!NOTICE
+!THIRD-PARTY-NOTICES.md

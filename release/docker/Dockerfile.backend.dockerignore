@@ -3,3 +3,7 @@
 !backend/pom.xml
 !backend/src/
 !backend/src/**
+
+!LICENSE
+!NOTICE
+!THIRD-PARTY-NOTICES.md

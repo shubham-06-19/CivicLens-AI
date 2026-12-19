@@ -1,8 +1,6 @@
 CivicLens AI
+Copyright 2026 Shubham Choudhary
 
-This notice identifies the CivicLens project. Project-code licensing is
-pending the rights holder's approval. Third-party components retain their
-own licenses and notices.
-
-See THIRD-PARTY-NOTICES.md and docs/release/THIRD-PARTY-NOTICES.md for
-source, data, model and media attribution.
+Authored CivicLens source is licensed under Apache License 2.0.
+Third-party software, datasets, models, photographs and media retain their
+respective terms. See THIRD-PARTY-NOTICES.md and the linked source inventories.

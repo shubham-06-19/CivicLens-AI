@@ -81,3 +81,9 @@ The working result has a reproducible local demonstration with independently sco
 - [Engineering decisions](ENGINEERING-DECISIONS.md) records failures and corrective actions.
 - [Verification](VERIFICATION-SUMMARY.md) separates overlapping test runs and measured conditions.
 - [Judging traceability](JUDGING-TRACEABILITY.md) maps each supplied category to claims and limitations.
+
+## Publication history
+
+Public commit identifiers are sanitized equivalents. See [commit mapping](../../docs/release/commit-mapping.json). Original test and release conditions remain as recorded.
+
+Understand requirements, Plan architecture, Build modules, Test acceptance, Review security, Document evidence, Ship the release and Automate CI and loaders are mapped to the timeline.

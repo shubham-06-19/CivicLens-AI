@@ -1,4 +1,11 @@
 **
-!requirements.txt
-!app/
-!app/**
+!processor/
+!processor/requirements.txt
+!processor/requirements-dev.txt
+!processor/app/
+!processor/app/**
+!processor/tests/
+!processor/tests/**
+!LICENSE
+!NOTICE
+!THIRD-PARTY-NOTICES.md

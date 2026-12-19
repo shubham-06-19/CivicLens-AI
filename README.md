@@ -119,6 +119,6 @@ evidence/          Dated execution records and development-model ledger
 
 ## Licensing and attribution
 
-**No project LICENSE has been selected. Owner approval is required before public redistribution terms can be stated.** Availability of this source package does not imply an MIT, Apache or other code license. Third-party datasets and dependencies retain their own terms; see [third-party notices](docs/release/THIRD-PARTY-NOTICES.md).
+**Authored CivicLens source is licensed under [Apache-2.0](LICENSE).** Third-party assets retain their own terms. See [notices](THIRD-PARTY-NOTICES.md) and [publication boundaries](docs/release/PUBLICATION-CLEARANCE.md).
 
 The demo uses CC0 classroom and CC BY-SA 4.0 meal photographs with source, author and checksum attribution. Images are downloaded from their recorded sources, not bundled. Restricted satellite products, private uploads, provider tokens and model weights stay outside Git and the source archive. No repository publication has been performed.

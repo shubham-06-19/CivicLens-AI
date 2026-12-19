@@ -18,7 +18,7 @@ Workstreams overlap. Commits identify representative deliverables.
 
 **Validation**  Requirements consistency checks
 
-**Evidence**  [CL-D01-002.md](../../evidence/CL-D01-002.md) · df07417f411c5b8a21ad1f5588214a3a3875abdc
+**Evidence**  [CL-D01-002.md](../../evidence/CL-D01-002.md) · 8848a69e2e1763e748c8875f8bd4249f8f1754cf
 
 **Limit**  No official adoption or independent stakeholder study established
 
@@ -36,7 +36,7 @@ Workstreams overlap. Commits identify representative deliverables.
 
 **Validation**  85 of 85 catalog coverage recorded
 
-**Evidence**  [CL-D01-002.md](../../evidence/CL-D01-002.md) · df07417f411c5b8a21ad1f5588214a3a3875abdc
+**Evidence**  [CL-D01-002.md](../../evidence/CL-D01-002.md) · 8848a69e2e1763e748c8875f8bd4249f8f1754cf
 
 **Limit**  Initially proposed, implementation status varies
 
@@ -54,7 +54,7 @@ Workstreams overlap. Commits identify representative deliverables.
 
 **Validation**  Structure and whitespace checked
 
-**Evidence**  [CL-D01-001-FIX.md](../../evidence/CL-D01-001-FIX.md) · 26bbc5dccec2d3c1170c45cc5095869d7537e3d2
+**Evidence**  [CL-D01-001-FIX.md](../../evidence/CL-D01-001-FIX.md) · f610cf9430089e1bfa590cb722dc4c88d8a66a2b
 
 **Limit**  License pending owner decision
 
@@ -72,7 +72,7 @@ Workstreams overlap. Commits identify representative deliverables.
 
 **Validation**  GeoTIFF float precision failure corrected and regression passed
 
-**Evidence**  [CL-D01-003A.md](../../evidence/CL-D01-003A.md) · e9d5dc9427be42eb6ddbd2700cf62d314dde39f3
+**Evidence**  [CL-D01-003A.md](../../evidence/CL-D01-003A.md) · 81a4c03c64c71b54a5f8da0175d0125efe7e6b31
 
 **Limit**  Docker initially inaccessible and Python 3.9 was a PoC environment
 
@@ -90,7 +90,7 @@ Workstreams overlap. Commits identify representative deliverables.
 
 **Validation**  21 historical tests and 50 satellite tests at Heat closure
 
-**Evidence**  [CL-D01-003G.md](../../evidence/CL-D01-003G.md) · df62811fe79f7272c616cb370f11441cec33033a
+**Evidence**  [CL-D01-003G.md](../../evidence/CL-D01-003G.md) · 28be8ecf8faf6734594e8ecc7fe5df027248c1c3
 
 **Limit**  Flood exploratory with no independent accuracy validation and Heat measures surface temperature
 
@@ -108,7 +108,7 @@ Workstreams overlap. Commits identify representative deliverables.
 
 **Validation**  384-dimensional CPU embeddings and offline reload verified
 
-**Evidence**  [CL-D01-004.md](../../evidence/CL-D01-004.md) · cf0d15cfc1c7ec6487f5c042ee805e4735df1dd7
+**Evidence**  [CL-D01-004.md](../../evidence/CL-D01-004.md) · 058c7a6213318deb7d04779eae47946aa0faf205
 
 **Limit**  No validated defect or food classification
 
@@ -126,7 +126,7 @@ Workstreams overlap. Commits identify representative deliverables.
 
 **Validation**  Contract review and ownership matrix
 
-**Evidence**  [CL-D01-005C.md](../../evidence/CL-D01-005C.md) · 05207b5a5c7641f4c9d208d32a04d606f80d3603
+**Evidence**  [CL-D01-005C.md](../../evidence/CL-D01-005C.md) · 0aeda227970451ec906b0bc2d6c49f8dd41226cd
 
 **Limit**  Java 21 and Gradle proposal later amended to Java 25 and Maven
 
@@ -144,7 +144,7 @@ Workstreams overlap. Commits identify representative deliverables.
 
 **Validation**  Authenticated diagnostic with PostGIS and artifact persistence
 
-**Evidence**  [CL-D01-006D.md](../../evidence/CL-D01-006D.md) · adf1012aa452673086c05370feecfe91c4de2f25
+**Evidence**  [CL-D01-006D.md](../../evidence/CL-D01-006D.md) · 9a70ad03bb504205e795f922e2e4a938b5cc9dcc
 
 **Limit**  Diagnostic is not scientific analysis
 
@@ -162,7 +162,7 @@ Workstreams overlap. Commits identify representative deliverables.
 
 **Validation**  Authenticated workflows after OIDC correction
 
-**Evidence**  [CL-D02-011-R2.md](../../evidence/CL-D02-011-R2.md) · 1c637d586ff9c69994a5b01da4b437e5ff42454b
+**Evidence**  [CL-D02-011-R2.md](../../evidence/CL-D02-011-R2.md) · 7d0d1eb4c0ac8056aea27057b1673ffc5ee07743
 
 **Limit**  Cached inputs and sparse atmospheric support limit claims
 
@@ -180,7 +180,7 @@ Workstreams overlap. Commits identify representative deliverables.
 
 **Validation**  Authenticated batch acceptance
 
-**Evidence**  [CL-D03-019.md](../../evidence/CL-D03-019.md) · c669dad476d1fabc92b2a2d09555cb58a7183f15
+**Evidence**  [CL-D03-019.md](../../evidence/CL-D03-019.md) · 8c69b4e6e396feb90a0507c10162705ec0829ecf
 
 **Limit**  No validated automatic defects or food identification
 
@@ -198,7 +198,7 @@ Workstreams overlap. Commits identify representative deliverables.
 
 **Validation**  Cross-domain authorization and citation checks
 
-**Evidence**  [CL-D03-014.md](../../evidence/CL-D03-014.md) · fdb5cf55fb3fd9c6f9eed9558e2632f4f0b89e1a
+**Evidence**  [CL-D03-014.md](../../evidence/CL-D03-014.md) · a29cd092254709433d981b631a9007e0e3c81150
 
 **Limit**  Initial live local model verification pending
 
@@ -216,7 +216,7 @@ Workstreams overlap. Commits identify representative deliverables.
 
 **Validation**  Ten-domain authenticated runtime acceptance
 
-**Evidence**  [CL-D03-019.md](../../evidence/CL-D03-019.md) · c669dad476d1fabc92b2a2d09555cb58a7183f15
+**Evidence**  [CL-D03-019.md](../../evidence/CL-D03-019.md) · 8c69b4e6e396feb90a0507c10162705ec0829ecf
 
 **Limit**  Human-assisted evidence and exploratory findings
 
@@ -234,7 +234,7 @@ Workstreams overlap. Commits identify representative deliverables.
 
 **Validation**  Real local Qwen and OWL abstention checks
 
-**Evidence**  [CL-D04-023.md](../../evidence/CL-D04-023.md) · 3f55730f16bc37c10483f00a72d5faa2f4582491
+**Evidence**  [CL-D04-023.md](../../evidence/CL-D04-023.md) · 79c8bb8f98cf61d976e329d4469f471e8659e124
 
 **Limit**  Visual accuracy not evaluated and visual overlay excluded
 
@@ -252,7 +252,7 @@ Workstreams overlap. Commits identify representative deliverables.
 
 **Validation**  87 processor tests and 57 artifact checks recorded
 
-**Evidence**  [CL-D04-022.md](../../evidence/CL-D04-022.md) · 5739408756752e2716ef7c3eee40a27b96634926
+**Evidence**  [CL-D04-022.md](../../evidence/CL-D04-022.md) · 7bdb5ce02d97b4b85ef7ab1f7693b3592eecf535
 
 **Limit**  No independent scientific accuracy validation
 
@@ -270,7 +270,7 @@ Workstreams overlap. Commits identify representative deliverables.
 
 **Validation**  Design review and source audit
 
-**Evidence**  [CL-D04-024.md](../../evidence/CL-D04-024.md) · 02284258460e483229dc446afb550f72bc2aeb07
+**Evidence**  [CL-D04-024.md](../../evidence/CL-D04-024.md) · bb8413bf63a6f02998b7dc8561496076a7f62f6b
 
 **Limit**  Design evidence alone does not establish usability
 
@@ -288,7 +288,7 @@ Workstreams overlap. Commits identify representative deliverables.
 
 **Validation**  Authenticated runtime and responsive checks
 
-**Evidence**  [CL-D04-026.md](../../evidence/CL-D04-026.md) · 840730bba200d9e9d1c03038f40483227c3db7ef
+**Evidence**  [CL-D04-026.md](../../evidence/CL-D04-026.md) · 14839d8e95129519553bcef998341c9b82a9e6e1
 
 **Limit**  Formal assistive technology review remains open
 
@@ -306,7 +306,7 @@ Workstreams overlap. Commits identify representative deliverables.
 
 **Validation**  Bounded dependency and access checks
 
-**Evidence**  [CL-D05-027B.md](../../evidence/CL-D05-027B.md) · ba6b1e82c38a9c101934d94653f3b6e705e4a3cb
+**Evidence**  [CL-D05-027B.md](../../evidence/CL-D05-027B.md) · a4681d14acbb3219a0367f9140c215846b5470f9
 
 **Limit**  Residual advisories and incomplete OS coverage
 
@@ -324,7 +324,7 @@ Workstreams overlap. Commits identify representative deliverables.
 
 **Validation**  281 final tests and 33 browser checks
 
-**Evidence**  [CL-D05-028.md](../../evidence/CL-D05-028.md) · 95c4f98772929ef1f5a1f1dc4a28af827e878271
+**Evidence**  [CL-D05-028.md](../../evidence/CL-D05-028.md) · d4cc4a3297881df72e27da12262d0aadc0da7a2c
 
 **Limit**  Ten resource samples on one host and no load guarantee
 
@@ -342,7 +342,7 @@ Workstreams overlap. Commits identify representative deliverables.
 
 **Validation**  281 passed, zero failures or skips
 
-**Evidence**  [CL-D05-028.md](../../evidence/CL-D05-028.md) · 95c4f98772929ef1f5a1f1dc4a28af827e878271
+**Evidence**  [CL-D05-028.md](../../evidence/CL-D05-028.md) · d4cc4a3297881df72e27da12262d0aadc0da7a2c
 
 **Limit**  Public hosting unsupported
 
@@ -360,7 +360,7 @@ Workstreams overlap. Commits identify representative deliverables.
 
 **Validation**  18 focused tests and archive checksum verified
 
-**Evidence**  [CL-D06-029A.md](../../evidence/CL-D06-029A.md) · b4e7815f7ae818f111a99a8538ec5d6c69905036
+**Evidence**  [CL-D06-029A.md](../../evidence/CL-D06-029A.md) · 5f04dbc36da762c2b64bcd745c07b5d80e61bd17
 
 **Limit**  License and credential rotation remain owner decisions
 
@@ -378,6 +378,6 @@ Workstreams overlap. Commits identify representative deliverables.
 
 **Validation**  Four successful demo jobs and 14 artifact paths verified
 
-**Evidence**  [CL-D06-029B.md](../../evidence/CL-D06-029B.md) · 8e62b800718655a92a312f2991b9115bbf808a6e
+**Evidence**  [CL-D06-029B.md](../../evidence/CL-D06-029B.md) · 0e8d27f1f0c7a01462819ee126720bf2a48e64d9
 
 **Limit**  Cached build layers on same host and no clean physical machine test
