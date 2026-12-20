@@ -30,3 +30,7 @@ A GitHub noreply address can be substituted if the owner later requests it.
   profile keeps PostGIS private and does not configure that key for TLS.
 
 The optional presentation and video directories were excluded from every public commit because media permissions remain unresolved.
+
+## Final media clearance, 2026-12-20
+
+The owner confirmed permission and applicable obligations for the exact presentation PDF and synchronized Sarvam-narrated video. These two assets are now cleared for this release. See [attribution](FINAL-MEDIA-ATTRIBUTION.md). Earlier pending-media statements describe the prior review state. Raw products and private source media remain excluded.

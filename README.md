@@ -8,16 +8,27 @@ sources, compare observations, review candidates and ask questions grounded
 in authorized findings. The project supports independent oversight and human
 verification. It has no government endorsement or operational deployment claim.
 
+
+## Start here
+
+- [Four-minute demonstration](https://github.com/shubham-06-19/CivicLens-AI/releases/download/v1.0.0/CIVICLENS-DEMO-SYNCED.mp4)
+- [Government presentation](https://github.com/shubham-06-19/CivicLens-AI/releases/download/v1.0.0/CIVICLENS-PRESENTATION.pdf)
+- [Recommended final evidence PDF](https://github.com/shubham-06-19/CivicLens-AI/releases/download/v1.0.0/CivicLens-Final-Codex-Evidence-Pack.pdf)
+- [Detailed sanitized evidence ZIP](https://github.com/shubham-06-19/CivicLens-AI/releases/download/v1.0.0/CivicLens-Final-Codex-Evidence-Pack.zip)
+- [Download the evaluator package](https://github.com/shubham-06-19/CivicLens-AI/releases/download/v1.0.0/CivicLens-Evaluator.zip)
+
+[Runnable release v1.0.0](https://github.com/shubham-06-19/CivicLens-AI/releases/tag/v1.0.0)
+
 ## Run locally
 
-1. Download `compose.yaml` and `.env.example` from the evaluator ZIP in the
-   [CivicLens AI v1.0.0 release](https://github.com/shubham-06-19/CivicLens-AI/releases/tag/v1.0.0).
-   For separate downloads, GitHub names the template `default.env.example`.
-2. Rename `.env.example` (or `default.env.example`) to `.env`.
-3. Set `DEV_ANALYST_PASSWORD` to a unique password of at least 12 characters.
-   The default username is `analyst`.
-4. Run `docker compose up -d --wait`.
-5. Open [http://localhost:5173](http://localhost:5173) and sign in.
+1. Install and start Docker Desktop.
+2. Download and extract [CivicLens-Evaluator.zip](https://github.com/shubham-06-19/CivicLens-AI/releases/download/v1.0.0/CivicLens-Evaluator.zip).
+3. Rename the included .env.example to .env.
+4. Set DEV_ANALYST_PASSWORD to a unique password of at least 12 characters. The default username is analyst.
+5. Open a terminal inside the extracted folder.
+6. Run `docker compose up -d --wait`.
+7. Open [http://localhost:5173](http://localhost:5173).
+8. Sign in with the configured analyst account.
 
 Docker Engine and Compose v2 are required. First startup needs internet access
 to pull images. Ports 5173 and 8180 must be free. Custom images support
@@ -101,5 +112,4 @@ Authored source is [Apache-2.0](LICENSE). Third-party components retain their
 own terms. See [notices](THIRD-PARTY-NOTICES.md) and
 [redistribution inventory](docs/release/REDISTRIBUTION-MANIFEST.md).
 Raw restricted data, private photographs, credentials and model weights are
-not bundled. Optional presentation and video assets are excluded pending
-separate clearance.
+not bundled. The release includes owner-cleared presentation and video assets. See [media attribution and clearance](docs/release/FINAL-MEDIA-ATTRIBUTION.md).

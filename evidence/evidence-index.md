@@ -98,3 +98,5 @@ remains pending.
 - [CL-D06-033B](CL-D06-033B.md) — public Docker Hub images and signed-out registry installation acceptance.
 
 - [CL-D06-033C](CL-D06-033C.md) — public evaluator release preparation and publication verification.
+
+- [CL-D06-035](CL-D06-035.md) - final evidence and owner-cleared media release.

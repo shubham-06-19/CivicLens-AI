@@ -24,3 +24,7 @@ accepted applicable obligations for cleared material. Unresolved media remains e
 Keep credentials, source caches, owner uploads, private records, database
 volumes, model weights and raw restricted imagery out of source and images.
 The current review is bounded and does not establish complete legal clearance.
+
+## Final media clearance, 2026-12-20
+
+The owner confirmed permission and applicable obligations for the exact presentation PDF and synchronized Sarvam-narrated video. These two assets are now cleared for this release. See [attribution](FINAL-MEDIA-ATTRIBUTION.md). Earlier pending-media statements describe the prior review state. Raw products and private source media remain excluded.
