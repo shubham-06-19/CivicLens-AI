@@ -2,8 +2,10 @@
 
 ## Evaluator quickstart
 
-1. Download `compose.yaml` and `.env.example` from the release.
-2. Rename `.env.example` to `.env`.
+1. Download and extract `CivicLens-Evaluator.zip` from the release. It contains
+   `compose.yaml` and `.env.example`. For separate downloads, GitHub names
+   the template `default.env.example`.
+2. Rename `.env.example` (or `default.env.example`) to `.env`.
 3. Set a unique `DEV_ANALYST_PASSWORD` of at least 12 characters. The default
    username is `analyst`. Keep the file private.
 4. Run `docker compose up -d --wait`.

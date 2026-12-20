@@ -10,9 +10,10 @@ verification. It has no government endorsement or operational deployment claim.
 
 ## Run locally
 
-1. Download `compose.yaml` and `.env.example` from the
+1. Download `compose.yaml` and `.env.example` from the evaluator ZIP in the
    [CivicLens AI v1.0.0 release](https://github.com/shubham-06-19/CivicLens-AI/releases/tag/v1.0.0).
-2. Rename `.env.example` to `.env`.
+   For separate downloads, GitHub names the template `default.env.example`.
+2. Rename `.env.example` (or `default.env.example`) to `.env`.
 3. Set `DEV_ANALYST_PASSWORD` to a unique password of at least 12 characters.
    The default username is `analyst`.
 4. Run `docker compose up -d --wait`.
