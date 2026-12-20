@@ -17,3 +17,7 @@ The [benchmark](../../docs/testing/performance-benchmark.md) reports 2.75 GiB co
 ## Scientific verification
 
 [Geospatial reliability](../../evidence/CL-D04-022.md) recorded 87 processor tests and 57 artifact checks. These overlap other suites and are not added to 281. The [integrated enhancement](../../evidence/CL-D04-023.md) records coverage, uncertainty and abstention. Independent Flood accuracy and visual domain classification remain unvalidated.
+
+## Public Docker images
+
+[CL-D06-033B](../../evidence/CL-D06-033B.md) records signed-out registry pulls and fresh isolated ARM64 and emulated AMD64 installations. Both passed login, migrations, diagnostic integrity and restart checks. The optional demo passed on ARM64. Cached image layers could be reused.

@@ -47,3 +47,4 @@ date,task_id,provider,model,purpose,artifact_or_output,notes
 2026-12-19,CL-D06-033A,OpenAI,Codex,Review release security and publication clearance,evidence/CL-D06-033A.md,Exact model revision and reasoning effort unavailable
 2026-12-19,CL-D06-033A-R1,OpenAI,Codex,Sanitize publication history and prepare release candidate,evidence/CL-D06-033A-R1.md,Exact model revision and reasoning effort unavailable
 2026-12-20,CL-D06-033B,OpenAI,Codex,Publish and validate Docker Hub release,evidence/CL-D06-033B.md,Exact model revision and reasoning effort unavailable
+2026-12-20,CL-D06-033C,OpenAI,Codex,Prepare and verify public evaluator release,evidence/CL-D06-033C.md,Exact model revision and reasoning effort unavailable

@@ -15,3 +15,5 @@ Start with [Codex Evidence Pack](CODEX-EVIDENCE-PACK.md). The report explains th
 ## PDF
 
 From the repository root, run `python3 submission/evidence-pack/render_pdf.py` with ReportLab installed. The script writes the report PDF to the ignored local outputs/pdf directory. The PDF is a standalone reading copy with a contents page and repository-relative source paths. The repository contains the source evidence and detailed references.
+
+The final PDF also maps Understand, Plan, Build, Test, Review, Document, Ship and Automate to the recorded work and includes the Docker Hub acceptance.
