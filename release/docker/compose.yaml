@@ -1,6 +1,6 @@
 services:
   initialize:
-    image: ${CIVICLENS_IMAGE_NAMESPACE:-pikachu98}/civiclens-bootstrap:1.0.0
+    image: pikachu98/civiclens-bootstrap:1.0.0@sha256:7a214b6b1218c1365e6d142ffd20a21614bff2928782e8a32473d750b800ba8b
     command: ["init"]
     network_mode: none
     environment:
@@ -62,7 +62,7 @@ services:
     networks: [private]
 
   oidc-bootstrap:
-    image: ${CIVICLENS_IMAGE_NAMESPACE:-pikachu98}/civiclens-bootstrap:1.0.0
+    image: pikachu98/civiclens-bootstrap:1.0.0@sha256:7a214b6b1218c1365e6d142ffd20a21614bff2928782e8a32473d750b800ba8b
     command: ["oidc"]
     environment:
       KEYCLOAK_BASE_URL: http://keycloak:8080
@@ -75,7 +75,7 @@ services:
     networks: [private]
 
   processor:
-    image: ${CIVICLENS_IMAGE_NAMESPACE:-pikachu98}/civiclens-processor:1.0.0
+    image: pikachu98/civiclens-processor:1.0.0@sha256:5c8c8f4b8ba4665bb5d0613f7af0c3647605301d5c23cab0693e54f3909f94dc
     entrypoint: ["/bin/sh", "-c", "set -a; . /run/civiclens/processor/env; set +a; exec \"$$@\"", "--"]
     command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
     environment:
@@ -104,7 +104,7 @@ services:
     networks: [private]
 
   backend:
-    image: ${CIVICLENS_IMAGE_NAMESPACE:-pikachu98}/civiclens-backend:1.0.0
+    image: pikachu98/civiclens-backend:1.0.0@sha256:17b0e8331cfde17122a4131971bd8f88654f98ad7c07b0b46ca8a1ee3f9f65be
     entrypoint: ["/bin/sh", "-c", "set -a; . /run/civiclens/backend/env; set +a; exec java -XX:MaxRAMPercentage=70 -jar /app/app.jar"]
     environment:
       SERVER_PORT: "8080"
@@ -135,7 +135,7 @@ services:
     networks: [private]
 
   frontend:
-    image: ${CIVICLENS_IMAGE_NAMESPACE:-pikachu98}/civiclens-frontend:1.0.0
+    image: pikachu98/civiclens-frontend:1.0.0@sha256:d82aac754c86aa150c1d51a634af6cdcba341b5c1fd90ff3d23ec0f58694aa27
     ports: ["127.0.0.1:5173:5173"]
     depends_on:
       backend: {condition: service_healthy}
@@ -149,7 +149,7 @@ services:
 
   demo:
     profiles: [demo]
-    image: ${CIVICLENS_IMAGE_NAMESPACE:-pikachu98}/civiclens-demo:1.0.0
+    image: pikachu98/civiclens-demo:1.0.0@sha256:16473aae7787acef4d2aaa3ce5f0dd8263a5757d3a15d00ea4a21bcdc024cb3e
     network_mode: service:frontend
     volumes:
       - bootstrap-credentials:/run/civiclens/bootstrap:ro

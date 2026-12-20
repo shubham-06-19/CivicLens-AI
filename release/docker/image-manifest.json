@@ -1,10 +1,10 @@
 {
   "release": "1.0.0",
-  "status": "LOCAL_ONLY_PUBLICATION_PENDING",
+  "status": "PUBLISHED_DOCKER_HUB",
   "intendedNamespace": "pikachu98",
   "sourceCommit": "e1880e58735318a7546c9ddc103ab50336c1a195",
   "sourceScope": "All custom images built from this sanitized commit with the release Dockerfiles. The source commit precedes this manifest and acceptance record.",
-  "digestMeaning": "id is a local image configuration digest. No registry manifest or multi-platform index has been published.",
+  "digestMeaning": "Registry index and platform manifest digests are verified anonymously. Local image IDs identify the original platform indexes, including build attestations.",
   "sizeMeaning": "Docker image inspect Size in bytes, local platform image.",
   "buildDefinitionSha256": {
     "Dockerfile.backend": "763a7e7e840bd27b7aea6f8996985761567365f80ea53d90b36492c4ccf76024",
@@ -150,5 +150,87 @@
       "sizeBytes": 243886045
     }
   ],
-  "architectureScope": "ARM64 local tags use 1.0.0; AMD64 local tags use 1.0.0-amd64. Publish a multi-platform 1.0.0 index only after owner authorization."
+  "architectureScope": "Published indexes include linux/amd64 and linux/arm64 plus build attestations. PostGIS is linux/amd64 and requires emulation on ARM64.",
+  "registryImages": [
+    {
+      "repository": "pikachu98/civiclens-backend",
+      "indexDigest": "sha256:17b0e8331cfde17122a4131971bd8f88654f98ad7c07b0b46ca8a1ee3f9f65be",
+      "platforms": {
+        "amd64": {
+          "manifestDigest": "sha256:60e119c44e17516009d0ffff6a4396932c1837ffe4b476a3f4fc44cdc9910ebe",
+          "configDigest": "sha256:2e04819568da04c0b696d23eb540dc4ebc78d963d23568726f50aad77f65b4ab",
+          "approvedLocalIndexDigest": "sha256:32e6bd8ace174bb50f9e7bba5ee2bec970fe196f1e9c614b495be3a31454533e"
+        },
+        "arm64": {
+          "manifestDigest": "sha256:fbd0c601a28b1481d5d6f7c212b2fe4c03d764fe44b38d6ebdb90a74b873b17b",
+          "configDigest": "sha256:a99694d6c293e23349043f2859c83a8f0353b09feb230181d1de3bc8ca145f2e",
+          "approvedLocalIndexDigest": "sha256:126a3fc57b2bfa56563e50bda49c7deaab19e569d2f190868dd896d3d71069ef"
+        }
+      }
+    },
+    {
+      "repository": "pikachu98/civiclens-processor",
+      "indexDigest": "sha256:5c8c8f4b8ba4665bb5d0613f7af0c3647605301d5c23cab0693e54f3909f94dc",
+      "platforms": {
+        "amd64": {
+          "manifestDigest": "sha256:95b2e3281a88b337d3ef5ff13197f06d134d0fdeff1bda3e9942ef2c6ef60f5e",
+          "configDigest": "sha256:a632e4ffe1bca9a7c3c27d4a1b73bfb702de3a14be81a3323dce52be8eb679b5",
+          "approvedLocalIndexDigest": "sha256:6c097c7a3a4c5bb9e3967f78f61b87e4d72b28e986e54d756aa740c0d3c10f2d"
+        },
+        "arm64": {
+          "manifestDigest": "sha256:57f7d0ef97a73b5811e8a88273a1f691b4c3aeb66f9d5fd021eb181f8b5cf11a",
+          "configDigest": "sha256:6bfc06fee032d6dfdc365604f67387276b5301cbb11b87e1d2403f0f7da322e1",
+          "approvedLocalIndexDigest": "sha256:db3ced534fbb45e9a673dda4de9119fd3673c83d212b063e80884a49dd6ec2ef"
+        }
+      }
+    },
+    {
+      "repository": "pikachu98/civiclens-frontend",
+      "indexDigest": "sha256:d82aac754c86aa150c1d51a634af6cdcba341b5c1fd90ff3d23ec0f58694aa27",
+      "platforms": {
+        "amd64": {
+          "manifestDigest": "sha256:61aca22d7d8d30cd8980c1a5477c8691c967082f2955c15784a60740ee873298",
+          "configDigest": "sha256:05273b725f2800f0f6b3141811534931fe6bb57b668e0b0b6209a648d2bb77fc",
+          "approvedLocalIndexDigest": "sha256:d37d940f496b3353662d9f44846c604f9b31e66243d77fa7867948d76d9dbd6d"
+        },
+        "arm64": {
+          "manifestDigest": "sha256:9f31837be4916ff34c07c15324b27c5303fc1bea1b5de40314b1596806b1d348",
+          "configDigest": "sha256:095b81742b120af0ee10e316defe41596588cdbba4a496f96fd2d79a637e9907",
+          "approvedLocalIndexDigest": "sha256:891899b04a02f2b8b7862fd2d7d0a027c350be4c183a1b9e2e081ab2f4da4b17"
+        }
+      }
+    },
+    {
+      "repository": "pikachu98/civiclens-bootstrap",
+      "indexDigest": "sha256:7a214b6b1218c1365e6d142ffd20a21614bff2928782e8a32473d750b800ba8b",
+      "platforms": {
+        "amd64": {
+          "manifestDigest": "sha256:04ac6c65cacdaff79f3339514d66f3d568d52947b8e0d672bd62825b6a526a14",
+          "configDigest": "sha256:0aacbc92f76c8b4251b4e0f1a642092359d1c84b14aca1a28a4c27eb92b4efb2",
+          "approvedLocalIndexDigest": "sha256:2a8a30ab0c9474a58e6adf62dfd7c322001a0afb3b3ffb4f55586093dff0eff7"
+        },
+        "arm64": {
+          "manifestDigest": "sha256:9168e443338b71abacbc5a9c026ca586ba62dccf63e767d40a147850dd8d4fc3",
+          "configDigest": "sha256:c1e457e4ab2c1512fc0295c1ddf324bf7205cf4cdc52f6d3a5f315be8a03f7c1",
+          "approvedLocalIndexDigest": "sha256:811cb2a1af4b90658a58bec71114e855efc7cf40ce3a89552c3c31c950fe5d98"
+        }
+      }
+    },
+    {
+      "repository": "pikachu98/civiclens-demo",
+      "indexDigest": "sha256:16473aae7787acef4d2aaa3ce5f0dd8263a5757d3a15d00ea4a21bcdc024cb3e",
+      "platforms": {
+        "amd64": {
+          "manifestDigest": "sha256:cb8ec0212ebc5d26eef581a8fa3d36cbb0f58965213babd063524bb58660d1e7",
+          "configDigest": "sha256:8424d16e6b2a01b07d3f137108c022e375f5a6eaf8f8a266baf7eae32edc2ccd",
+          "approvedLocalIndexDigest": "sha256:daa868762bf9b7529b6f55eb60976eae6e3026e6a32989139b8c86ffaf4d1d48"
+        },
+        "arm64": {
+          "manifestDigest": "sha256:3223324b6be182af2b3d0263d6a1aba661b1a85bc7eb83b53c040dda10b1ec2f",
+          "configDigest": "sha256:70a1314ceac25254e7797972e7a96f04725fcada272b4d05251f0c929d90ae1f",
+          "approvedLocalIndexDigest": "sha256:04dd74f2cee88ab708dd1e1dbf06f4f8b314d0770314df9df35935d170330063"
+        }
+      }
+    }
+  ]
 }

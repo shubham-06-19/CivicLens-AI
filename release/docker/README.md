@@ -1,118 +1,65 @@
-# CivicLens AI 1.0.0 — local Docker release candidate
+# CivicLens AI 1.0.0 — Docker Hub release
 
-**Publication pending.** The intended namespace is `pikachu98`. No images have been pushed.
-The source candidate is licensed under Apache-2.0. Publish only after separate authorization and pin registry digests after publication.
+## Evaluator quickstart
 
-## Evaluator experience after publication
+1. Download `compose.yaml` and `.env.example` from the release.
+2. Rename `.env.example` to `.env`.
+3. Set a unique `DEV_ANALYST_PASSWORD` of at least 12 characters. The default
+   username is `analyst`. Keep the file private.
+4. Run `docker compose up -d --wait`.
+5. Open [http://localhost:5173](http://localhost:5173) and sign in.
 
-The release maintainer must first replace the default namespace in
-`compose.yaml` with the authorized Docker Hub namespace and pin the published
-image digests. The four core custom images and optional demo image must exist
-there. Once published, download only `compose.yaml` and `.env.example`.
+Docker Engine and Compose v2 are required. No source checkout, language
+runtime, build or host-side setup script is needed. Internet access is
+required for initial image pulls. Ports 5173 and 8180 must be free. The custom
+images support Linux AMD64 and ARM64. PostGIS uses AMD64, so ARM64 hosts need
+AMD64 emulation. The frontend and Keycloak bind to loopback. The backend,
+processor and database remain private. This is a trusted local evaluation
+profile, not a public hosting configuration.
 
-Rename `.env.example` to `.env` and set a unique `DEV_ANALYST_PASSWORD` of
-at least 12 characters. Keep the default username or choose a distinct
-3–64 character username using letters, numbers, dots, underscores or hyphens.
-For literal dollar signs or spaces, use single quotes in the Compose
-environment file. Keep this file private.
-
-```sh
-docker compose up -d --wait
-```
-
-Open http://localhost:5173 and sign in with the configured analyst account.
-Docker Engine with Compose v2+ is required. No source checkout, language
-runtime, build or host setup script is required. Internet access is needed
-to pull images on first use. Port 5173 and 8180 must be free. PostGIS uses
-`linux/amd64`; ARM64 hosts need AMD64 emulation. Custom images were built locally for ARM64 and AMD64. The
-Docker Hub multi-platform index remains to be published and verified.
-Fresh local diagnostic acceptance passed on both architectures, using emulation
-for AMD64 on the ARM64 host.
-
-The frontend and Keycloak bind to loopback. Backend, processor and database
-are private. The default profile does not include visual inference or
-provider credentials. It starts an empty local workspace. This is a trusted
-local evaluation profile, not a public hosting configuration.
+Compose initializes internal credentials once in persistent volumes, runs
+migrations and configures Keycloak automatically. The default workspace is
+empty. Visual inference and provider credentials are optional and disabled
+by default.
 
 ## Optional demonstration
+
+After the core stack is healthy, run
 
 ```sh
 docker compose --profile demo run --rm demo
 ```
 
-Run this after the core stack is healthy. It waits for the existing resumable loader, using three approved public
-photographs. It needs internet access to Wikimedia Commons. The loader checks
-the pinned hashes, records attribution and keeps state in a named volume.
-Reviews, menu and locations are explicitly illustrative. No satellite data
-or models are downloaded. Repeating the profile reuses the same state.
+The resumable loader needs internet access to Wikimedia Commons for three
+approved photographs. It verifies pinned hashes and records attribution.
+Reviews, menus and locations are illustrative. No satellite imagery or
+models are downloaded. Repeating the command reuses the named demo state.
 Open School meals, School facilities and Ask CivicLens to inspect the results.
-A failed download stops the demo rather than substituting an image.
+A failed download stops the loader rather than substituting an image.
 
-Alternatively, `docker compose --profile demo up -d --wait` starts the loader
-in the background. The wait can finish before loading completes. Check
-`docker compose --profile demo ps -a demo` for its exit status.
-
-## Password reset
-
-Edit `.env` with the new analyst password, keeping the same username. With the
-stack running, explicitly initialize the new local configuration and reset
-the account:
-
-```sh
-docker compose run --rm --no-deps initialize
-docker compose run --rm --no-deps oidc-bootstrap reset-analyst-password
-```
-
-Normal startup preserves existing user passwords. Changing the file alone
-does not reset an existing account. The generated internal credentials remain
-in named volumes. Do not remove or recreate credential, Keycloak, database,
-artifact or demo volumes to fix a password. Back up these volumes together.
-Changing the analyst username on an existing installation is rejected to
-protect ownership. Docker administrators can inspect container environments
-and volumes; restrict Docker access to trusted operators.
-
-## Stop and resume
+## Stop, resume and reset a password
 
 ```sh
 docker compose stop
 docker compose up -d --wait
 ```
 
-These commands preserve named volumes. Avoid `docker compose down -v` unless
-you deliberately intend to erase this installation and have a backup.
-
-## Local release engineering
-
-The image-only Compose file contains no build directives. Initialization
-generates internal secrets once in `credential-state`. Separate role volumes
-contain only the credentials needed by each service. The bootstrap volume is
-root-readable and contains the configured analyst password for initial
-creation or explicit reset. Keycloak data persists separately. The existing
-OIDC bootstrap reconciles client configuration and creates missing users.
-Viewer credentials are generated, and the demo loader creates a separately
-scoped reviewer.
-
-From the repository root, maintainers can build local tags with
+These commands preserve data. Do not remove volumes to reset a password.
+To reset the analyst password, edit `.env` while keeping the same username,
+then run with the stack up
 
 ```sh
-docker build -f release/docker/Dockerfile.backend -t pikachu98/civiclens-backend:1.0.0 .
-docker build -f release/docker/Dockerfile.frontend -t pikachu98/civiclens-frontend:1.0.0 .
-docker build -f release/docker/Dockerfile.bootstrap -t pikachu98/civiclens-bootstrap:1.0.0 .
-docker build --target release -f release/docker/Dockerfile.processor -t pikachu98/civiclens-processor:1.0.0 .
-docker build -f release/docker/Dockerfile.demo -t pikachu98/civiclens-demo:1.0.0 .
+docker compose run --rm --no-deps initialize
+docker compose run --rm --no-deps oidc-bootstrap reset-analyst-password
 ```
 
-Dockerfile-specific ignore rules restrict build contexts. No local environment
-files, source imagery, model caches or volumes are copied. The build uses
-network access for normal dependencies. The manifest records local image
-configuration digests and sizes. Registry manifest digests are pending.
+Normal startup preserves existing account passwords. Back up the database,
+Keycloak, credential, artifact and demo volumes together.
 
-Before publishing, obtain the owner's namespace and explicit authorization,
-then authenticate locally with Docker Hub without sharing a token in chat.
-Review project licensing, third-party notices and historical credential/privacy
-exposure. The approved upstream PostGIS image includes a Debian default
-Snakeoil TLS key; the local database does not use it for TLS. See the layer
-scan scope and finding in the task evidence. Build and test each target architecture, publish only authorized
-images, record registry index and platform digests, replace the local namespace
-in Compose, and repeat the fresh installation with actual registry pulls.
-See `evidence/CL-D06-029C.md` for the local acceptance scope.
+## Release provenance
+
+The custom image references are pinned to Docker Hub multi-platform index
+digests. [Image manifest](image-manifest.json) records platform digests and
+local build provenance. The release includes Linux AMD64 and ARM64 images;
+upstream PostGIS remains AMD64-only. Third-party terms and attribution apply
+to optional demonstration material.

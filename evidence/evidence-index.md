@@ -94,3 +94,5 @@ remains pending.
 - [CL-D06-033A](CL-D06-033A.md) — publication clearance review and outstanding owner actions.
 
 - [CL-D06-033A-R1](CL-D06-033A-R1.md) — sanitized publication candidate and validation.
+
+- [CL-D06-033B](CL-D06-033B.md) — public Docker Hub images and signed-out registry installation acceptance.
